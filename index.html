@@ -195,16 +195,18 @@ footer{padding-block:2.4rem 6.5rem;border-top:1px solid var(--line)}
 .foot a{color:var(--soft);text-decoration:none}
 
 /* dock */
-.dockfade{position:fixed;left:0;right:0;bottom:0;height:120px;z-index:54;pointer-events:none;background:linear-gradient(to bottom,transparent,rgba(14,10,23,.92) 70%);display:none}
+/* frost: a progressive blur at the top and bottom edges. Each layer blurs twice as much as the last, in its own band,
+   so the page melts into the glass with no line. Each strip reaches 80px past the screen edge, under the clock and the browser bar. */
+.frost{position:fixed;left:0;right:0;pointer-events:none;--ext:80px}
+.frost.top{top:calc(-1 * var(--ext));height:calc(var(--ext) + 118px);z-index:49}
+.frost.bot{bottom:calc(-1 * var(--ext));height:calc(var(--ext) + 170px);z-index:54;display:none}
+.frost i{position:absolute;inset:0;-webkit-backdrop-filter:blur(var(--b));backdrop-filter:blur(var(--b));-webkit-mask-image:var(--m);mask-image:var(--m)}
+.frost::after{content:"";position:absolute;inset:0}
+.frost.top::after{background:linear-gradient(to top,rgba(14,10,23,0.000) 0px,rgba(14,10,23,0.012) 9px,rgba(14,10,23,0.049) 19px,rgba(14,10,23,0.122) 30px,rgba(14,10,23,0.233) 40px,rgba(14,10,23,0.367) 51px,rgba(14,10,23,0.514) 63px,rgba(14,10,23,0.661) 74px,rgba(14,10,23,0.795) 87px,rgba(14,10,23,0.893) 103px,rgba(14,10,23,0.930) 118px,rgba(14,10,23,0.93) 100%)}
+.frost.bot::after{background:linear-gradient(to bottom,rgba(14,10,23,0.000) 0px,rgba(14,10,23,0.010) 14px,rgba(14,10,23,0.040) 27px,rgba(14,10,23,0.100) 42px,rgba(14,10,23,0.190) 58px,rgba(14,10,23,0.300) 73px,rgba(14,10,23,0.420) 90px,rgba(14,10,23,0.540) 107px,rgba(14,10,23,0.650) 126px,rgba(14,10,23,0.730) 148px,rgba(14,10,23,0.760) 170px,rgba(14,10,23,0.76) 100%)}
+@media print{.frost{display:none}}
 .dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;display:none;align-items:center;justify-content:space-between;width:min(400px,calc(100% - 28px));padding:8px 10px;border-radius:100px;background:rgba(24,19,36,.86);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1px solid rgba(255,255,255,.08);box-shadow:0 18px 40px -14px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06)}
-.dock a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:rgba(246,242,255,.5);text-decoration:none;transition:color .2s,background .2s,transform .2s cubic-bezier(.2,.8,.3,1.5)}
-.dock a:active{transform:scale(.9)}
-.dock a svg{width:22px;height:22px}
-.dock a.on{color:#fff;background:rgba(255,255,255,.1)}
-.dock a.me{padding:3px;background:conic-gradient(var(--violet),var(--aqua),var(--peach),var(--violet))}
-.dock a.me span{width:100%;height:100%;border-radius:50%;border:2px solid #181324;background:var(--panel2);display:grid;place-items:center;color:#fff;font-family:Fraunces,Georgia,serif;font-weight:800;font-size:1rem}
-.dock a.me svg{width:18px;height:18px}
-@media(max-width:760px){.dock{display:flex}.dockfade{display:block}}
+@media(max-width:760px){.dock{display:flex}.frost.bot{display:block}}
 
 /* views */
 .view{display:none}.view.on{display:block}
@@ -376,16 +378,6 @@ html{scroll-padding-top:96px}
 /* glass panels on the 3D cards (no backdrop blur inside 3D) */
 .fcard .foot{background:linear-gradient(170deg,rgba(255,255,255,.26),rgba(255,255,255,.06) 45%,rgba(14,10,23,.25));box-shadow:inset 0 1px .5px rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.12)}
 .fcard .chip.dark{background:linear-gradient(170deg,rgba(255,255,255,.28),rgba(255,255,255,.08));box-shadow:inset 0 1px .5px rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.14);border:0}
-/* glass dock with a moving droplet lens */
-.dock{background-color:rgba(24,19,36,.45);overflow:visible;touch-action:none}
-.dock a{position:relative;z-index:1;-webkit-tap-highlight-color:transparent}
-.dock a.on{background:transparent}
-.lens{position:absolute;left:0;top:8px;width:48px;height:48px;border-radius:50%;z-index:0;pointer-events:none;
-  transform:translateX(var(--x,10px)) scale(var(--s,1));transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s;
-  background:radial-gradient(100% 80% at 30% 15%,rgba(255,255,255,.45),rgba(255,255,255,.06) 60%),rgba(255,255,255,.07);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -2px 4px rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.18),0 8px 18px -6px rgba(0,0,0,.6)}
-.dock.press .lens{--s:1.32;transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
-.dock.press a.hov{transform:scale(1.18)}
 
 /* ===== Motion kit, after the reference videos ===== */
 /* liquid and gravity type */
@@ -456,16 +448,45 @@ html{scroll-padding-top:96px}
 .dust.static canvas{display:none}
 
 
-/* three-button dock: home, the session orb, account */
-.dock{width:min(280px,calc(100% - 28px))!important;padding:7px 9px!important}
-.dock a.cta{width:58px;height:58px;margin-block:-6px;color:#fff;background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.4),rgba(255,255,255,0) 50%),var(--hot);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 10px 24px -8px rgba(122,92,255,.9),0 0 0 0 rgba(183,156,255,.45);animation:ctaglow 4s ease-in-out infinite}
-@keyframes ctaglow{50%{box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 10px 24px -8px rgba(122,92,255,.9),0 0 0 7px rgba(183,156,255,0)}0%,100%{box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 10px 24px -8px rgba(122,92,255,.9),0 0 0 0 rgba(183,156,255,.45)}}
 .eq{display:flex;align-items:center;gap:3px;height:24px}
 .eq i{width:3.5px;height:8px;border-radius:3px;background:#fff;animation:eqb 1.6s ease-in-out infinite}
 .eq i:nth-child(1){animation-delay:-.2s;animation-duration:1.9s}.eq i:nth-child(2){animation-delay:-.9s;animation-duration:1.5s}.eq i:nth-child(3){animation-delay:-.4s;animation-duration:1.7s}
 .eq i:nth-child(4){animation-delay:-1.3s;animation-duration:1.4s}.eq i:nth-child(5){animation-delay:-.7s;animation-duration:2s}
 @keyframes eqb{0%,100%{height:6px}50%{height:20px}}
-@media(prefers-reduced-motion:reduce){.eq i{animation:none;height:14px}.dock a.cta{animation:none}}
+@media(prefers-reduced-motion:reduce){.eq i{animation:none;height:14px}}
+
+/* jelly tabs dock: one glass pill springs between the tabs, the chosen tab grows and shows its name */
+.dock{width:max-content;max-width:calc(100% - 24px);padding:6px;gap:2px;justify-content:flex-start;background-color:rgba(24,19,36,.5);overflow:visible;touch-action:none}
+.dock .jblob{position:absolute;left:0;top:6px;width:50px;height:50px;border-radius:100px;z-index:0;pointer-events:none;opacity:0;transition:opacity .3s var(--out);
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 60%),linear-gradient(120deg,rgba(122,92,255,.8),rgba(183,156,255,.6) 60%,rgba(242,181,212,.55));
+  box-shadow:inset 0 1px .5px rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.18),0 8px 20px -8px rgba(122,92,255,.95)}
+.dock .jblob.vis{opacity:1}
+.dock a.tab{position:relative;z-index:1;display:flex;align-items:center;flex:none;height:50px;min-width:50px;padding:0 13px;border-radius:100px;color:rgba(246,242,255,.55);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:color .3s,transform .4s var(--spring)}
+.dock a.tab.on{color:#fff}
+.dock.press a.tab.hov{transform:scale(1.1)}
+.dock .ic{position:relative;width:24px;height:24px;display:grid;place-items:center;flex:none}
+.dock .ic svg{position:absolute;inset:0;width:24px;height:24px;transition:opacity .3s var(--out),transform .5s var(--spring),filter .3s var(--out)}
+.dock .ic .o{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.dock .ic .f{fill:currentColor;opacity:0;transform:scale(.5);filter:blur(4px)}
+.dock a.on .ic .o{opacity:0;transform:scale(1.4);filter:blur(4px)}
+.dock a.on .ic .f{opacity:1;transform:none;filter:none}
+.dock .eq{gap:2.5px;height:22px}
+.dock .eq i{width:3px;background:currentColor;transition:height .3s var(--out)}
+.dock a:not(.on) .eq i{animation:none}
+.dock a:not(.on) .eq i:nth-child(1),.dock a:not(.on) .eq i:nth-child(5){height:7px}.dock a:not(.on) .eq i:nth-child(2){height:12px}.dock a:not(.on) .eq i:nth-child(3){height:16px}.dock a:not(.on) .eq i:nth-child(4){height:11px}
+.dock .av{width:28px;height:28px;border-radius:50%;padding:2px;background:conic-gradient(var(--violet),var(--aqua),var(--peach),var(--violet));display:grid}
+.dock .av span{border-radius:50%;background:var(--panel2);border:2px solid #181324;display:grid;place-items:center;color:#fff;font:800 .8rem/1 Fraunces,Georgia,serif}
+.dock .ic .av svg{position:static;width:14px;height:14px;fill:currentColor;opacity:1;transform:none;filter:none}
+.dock .lb{max-width:0;margin-left:0;opacity:0;overflow:hidden;white-space:nowrap;font-size:.9rem;font-weight:600;filter:blur(4px);
+  transition:max-width .55s var(--spring),margin .55s var(--spring),opacity .2s,filter .2s}
+.dock a.on .lb{max-width:110px;margin-left:8px;opacity:1;filter:none;transition:max-width .55s var(--spring),margin .55s var(--spring),opacity .4s .12s,filter .4s .12s}
+.dock .badge{position:absolute;top:6px;right:6px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#F2B5D4;color:#2a1030;font:700 .68rem/17px Onest,sans-serif;text-align:center;transform:scale(0);box-shadow:0 0 0 2px #1c1530;pointer-events:none}
+.dock .badge.in{animation:bpop .7s var(--boing) forwards}
+.dock .badge.out{animation:bout .35s var(--out) forwards}
+@keyframes bpop{0%{transform:translate(-6px,6px) scale(0)}100%{transform:none}}
+@keyframes bout{0%{transform:none;opacity:1}100%{transform:scale(.3);opacity:0;filter:blur(3px)}}
+@media(prefers-reduced-motion:reduce){.dock .badge.in{animation:none;transform:none}.dock .badge.out{animation:none;opacity:0}}
+html:not(.js) .dock{display:none!important}
 
 /* Without scripts (for example the iPhone file preview): show the home page as a still page */
 html:not(.js) #v-home{display:block}
@@ -497,11 +518,10 @@ input{caret-color:var(--mint)}
 .bw .ink{background:radial-gradient(circle,rgba(122,92,255,.28),rgba(122,92,255,.08) 55%,transparent 70%)}
 @keyframes ink{70%{opacity:1}to{transform:scale(1);opacity:0}}
 /* shine: a slow light sweep across the main calls to action */
-.hero .bhot::before,.p-vip .pfoot .btn::before,#payBtn::before,.dock a.cta::before{content:"";position:absolute;top:0;bottom:0;left:-70%;width:50%;z-index:-1;pointer-events:none;
+.hero .bhot::before,.p-vip .pfoot .btn::before,#payBtn::before{content:"";position:absolute;top:0;bottom:0;left:-70%;width:50%;z-index:-1;pointer-events:none;
   background:linear-gradient(100deg,transparent,rgba(255,255,255,.5) 50%,transparent);transform:skewX(-20deg);animation:shine 6s var(--out) infinite}
-.p-vip .pfoot .btn::before{animation-delay:1.4s}#payBtn::before{animation-delay:.6s}.dock a.cta::before{animation-delay:3s}
+.p-vip .pfoot .btn::before{animation-delay:1.4s}#payBtn::before{animation-delay:.6s}
 @keyframes shine{0%{translate:0}20%,100%{translate:440%}}
-.dock a.cta{overflow:hidden;isolation:isolate}
 /* headings rise word by word out of a soft blur */
 .rise .rw{display:inline-block;opacity:0;transform:translateY(.5em) rotate(3deg);filter:blur(10px);transform-origin:0 100%;
   transition:opacity .7s var(--out),transform 1s var(--spring),filter .8s var(--out);transition-delay:calc(var(--i) * 60ms)}
@@ -584,6 +604,7 @@ label.opt:has(input:checked) .oi{animation:oipop .65s var(--boing)}
   <symbol id="i-m3" viewBox="0 0 100 100"><circle cx="50" cy="52" r="36" fill="url(#mng)"/><circle cx="38" cy="44" r="6" fill="#C9B8F0" opacity=".55"/><circle cx="60" cy="66" r="4.5" fill="#C9B8F0" opacity=".55"/><path d="M84 8l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5zM14 6l1.6 4 4 1.6-4 1.6L14 17l-1.6-4-4-1.6 4-1.6z" fill="#fff"/></symbol>
   <symbol id="i-tick" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
   <symbol id="i-play" viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></symbol>
+  <symbol id="i-hm" viewBox="0 0 24 24"><path d="M4 10.4 12 4l8 6.4V19a1.6 1.6 0 0 1-1.6 1.6H15v-5.4H9v5.4H5.6A1.6 1.6 0 0 1 4 19Z"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" fill="currentColor"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></g></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
@@ -853,7 +874,8 @@ label.opt:has(input:checked) .oi{animation:oipop .65s var(--boing)}
   <div class="row" style="gap:1.3rem"><a href="#home" data-go="plans">Plans</a><a href="#home" data-go="questions">Questions</a><a href="#home">YouTube</a><a href="#home">Contact</a></div>
 </div></footer>
 
-<div class="dockfade" aria-hidden="true"></div>
+<div class="frost top" aria-hidden="true"><i style="--b:1px;--m:linear-gradient(to top,transparent 0px,#000 20px,#000 39px,transparent 59px)"></i><i style="--b:2px;--m:linear-gradient(to top,transparent 20px,#000 39px,#000 59px,transparent 79px)"></i><i style="--b:4px;--m:linear-gradient(to top,transparent 39px,#000 59px,#000 79px,transparent 98px)"></i><i style="--b:8px;--m:linear-gradient(to top,transparent 59px,#000 79px,#000 98px,transparent 118px)"></i><i style="--b:16px;--m:linear-gradient(to top,transparent 79px,#000 98px)"></i></div>
+<div class="frost bot" aria-hidden="true"><i style="--b:1px;--m:linear-gradient(to bottom,transparent 0px,#000 28px,#000 57px,transparent 85px)"></i><i style="--b:2px;--m:linear-gradient(to bottom,transparent 28px,#000 57px,#000 85px,transparent 113px)"></i><i style="--b:4px;--m:linear-gradient(to bottom,transparent 57px,#000 85px,#000 113px,transparent 142px)"></i><i style="--b:8px;--m:linear-gradient(to bottom,transparent 85px,#000 113px,#000 142px,transparent 170px)"></i><i style="--b:16px;--m:linear-gradient(to bottom,transparent 113px,#000 142px)"></i></div>
 <nav class="dock" id="dock" aria-label="Quick links"></nav>
 
 <div class="sv" id="sv" role="dialog" aria-modal="true" aria-label="Coach drop">
@@ -1005,14 +1027,20 @@ $('rail').addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('railNext').c
 function drawNav(h){
   const L=S.user?esc((S.user.name[0]||'A').toUpperCase()):'';
   $('navuser').innerHTML=S.user?`<a class="btn b1 bsm hidem" href="#plan">My program</a><button type="button" class="ib" aria-label="Notifications" data-toast="Prototype: your coach notifications show here."><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" fill="currentColor"/></svg></button><a class="ib" href="#account" aria-label="Account" style="padding:2px;border:0;background:conic-gradient(var(--violet),var(--aqua),var(--peach),var(--violet))"><span style="width:100%;height:100%;border-radius:50%;border:2px solid var(--bg);background:var(--panel2);display:grid;place-items:center;font-family:Fraunces,Georgia,serif;font-weight:800">${L}</span></a>`:'<a class="btn bhot bsm" href="#join">Start</a>';
-  const items=S.user?[['plan','home','My program'],['sess','wave',"Play today's session"],['account','me','Account']]:[['home','home','Home'],['join','wave','Build my program'],['demo','me','Demo client']];
-  if(!$('dock').querySelector('.lens'))$('dock').innerHTML='<span class="lens" aria-hidden="true"></span>';
-  $('dock').querySelectorAll('a').forEach(x=>x.remove());
-  $('dock').insertAdjacentHTML('beforeend',items.map(([k,i,l])=>{const go=['plans','drops'].includes(k),href=go||k==='demo'?'home':k;
-    const inner=i==='me'?`<span>${L||'<svg viewBox="0 0 24 24"><use href="#i-user"/></svg>'}</span>`:i==='wave'?'<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':`<svg viewBox="0 0 24 24"><use href="#i-${i}"/></svg>`;
-    const hr=k==='sess'?'plan':href;
-    return `<a href="#${hr}" ${go?`data-go="${k}"`:''} ${k==='demo'?'data-demo="1"':''} ${k==='sess'?'data-sess="1"':''} class="${i==='wave'?'cta':''}${i==='me'?' me':''}${k===h&&i!=='me'&&i!=='wave'?' on':''}" aria-label="${l}"${k===h?' aria-current="page"':''}>${inner}</a>`}).join(''));
-  requestAnimationFrame(placeLens);
+  const items=S.user?[['plan','home','My program','Program','plan'],['sess','wave',"Play today's session",'Today','plan'],['account','me','Account','Account','account']]
+    :[['home','home','Home','Home','home'],['join','wave','Build my program','Start','join'],['demo','me','Demo client area','Demo','']];
+  const sig=items.map(x=>x[0]).join()+L,d=$('dock');
+  if(d.dataset.sig!==sig){d.dataset.sig=sig;
+    d.innerHTML='<span class="jblob" aria-hidden="true"></span>'+items.map(([k,i,l,lb])=>{
+      const ic=i==='me'?`<span class="av"><span>${L||'<svg viewBox="0 0 24 24"><use href="#i-user"/></svg>'}</span></span>`:i==='wave'?'<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':'<svg class="o" viewBox="0 0 24 24"><use href="#i-hm"/></svg><svg class="f" viewBox="0 0 24 24"><use href="#i-hm"/></svg>';
+      const hr=k==='sess'?'plan':k==='demo'?'home':k,badge=k==='account'&&!S.seenAcct?'<b class="badge" aria-hidden="true">2</b>':'';
+      return `<a class="tab" data-k="${k}" href="#${hr}"${k==='demo'?' data-demo="1"':''}${k==='sess'?' data-sess="1"':''} aria-label="${l}${badge?', 2 new messages from your coach':''}"><span class="ic" aria-hidden="true">${ic}</span><span class="lb" aria-hidden="true">${lb}</span>${badge}</a>`}).join('');
+    const bd=d.querySelector('.badge');if(bd)setTimeout(()=>{if(bd.isConnected&&!S.seenAcct)bd.classList.add('in')},1400);
+  }
+  if(h==='account'&&S.user&&!S.seenAcct){S.seenAcct=true;save();const bd=d.querySelector('.badge');if(bd){bd.classList.remove('in');bd.classList.add('out')}const a=d.querySelector('[data-k=account]');if(a)a.setAttribute('aria-label','Account')}
+  const route2=h==='checkout'?'join':h,cand=items.filter(x=>x[4]&&x[4]===route2).map(x=>x[0]),pick=cand.includes(navPick)?navPick:cand[0];
+  d.querySelectorAll('a.tab').forEach(a=>{const on=a.dataset.k===pick;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  jellyKick();
 }
 
 /* one click handler */
@@ -1514,21 +1542,38 @@ function optFx(l,again){
 $('qBody').addEventListener('change',e=>{if(e.target.type==='radio')optFx(e.target.closest('label.opt'))});
 new MutationObserver(()=>{if($('qErr').textContent){const b=$('qBody');b.classList.remove('shake');b.offsetWidth;b.classList.add('shake');buzz([10,30,10])}}).observe($('qErr'),{childList:true,characterData:true,subtree:true});
 
-/* liquid glass dock: droplet lens follows the finger */
+/* jelly tabs dock: the pill follows the chosen tab (or the finger while held) on a spring, and squashes with speed */
 const dock=$('dock');
-function lensTo(a,press){const l=dock.querySelector('.lens');if(!l)return;
-  if(!a){l.style.opacity=0;return}l.style.opacity=1;l.style.setProperty('--x',(a.offsetLeft+(a.offsetWidth-48)/2)+'px');l.style.top=(a.offsetTop+(a.offsetHeight-48)/2)+'px'}
-function placeLens(){lensTo(dock.querySelector('a.on')||dock.querySelector('a[aria-current]'))}
-const itemAt=x=>{let best=null,bd=1e9;dock.querySelectorAll('a').forEach(a=>{const r=a.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-x);if(d<bd){bd=d;best=a}});return best};
-let dk=null;
-dock.addEventListener('pointerdown',e=>{dk=itemAt(e.clientX);dock.classList.add('press');dock.querySelectorAll('a').forEach(a=>a.classList.toggle('hov',a===dk));lensTo(dk)});
-dock.addEventListener('pointermove',e=>{if(!dk)return;const a=itemAt(e.clientX);if(a!==dk){dk=a;dock.querySelectorAll('a').forEach(x=>x.classList.toggle('hov',x===a));lensTo(a);try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}}});
-const dockEnd=go=>{dock.classList.remove('press');dock.querySelectorAll('a.hov').forEach(a=>a.classList.remove('hov'));const a=dk;dk=null;if(go&&a){a.dataset.ok='1';a.click()}else placeLens()};
+let navPick='',dk=null,jx=0,jw=50,jvx=0,jvw=0,jraf=0,jlast=0,juntil=0,jfirst=true;
+const jStill=matchMedia('(prefers-reduced-motion: reduce)');
+const jTarget=()=>{const a=(dk&&dock.classList.contains('press')&&dk)||dock.querySelector('a.tab.on');return a?{x:a.offsetLeft,w:a.offsetWidth}:null};
+function jDraw(){const b=dock.querySelector('.jblob');if(!b)return;const sy=1-Math.min(.16,Math.abs(jvx)*.00035),sx=1+Math.min(.1,Math.abs(jvx)*.0002),p=dock.classList.contains('press')?1.06:1;
+  b.style.width=jw.toFixed(1)+'px';b.style.transform=`translateX(${jx.toFixed(1)}px) scale(${(sx*p).toFixed(3)},${(sy*p).toFixed(3)})`}
+function jTick(now){const t=jTarget();if(!t){jraf=0;jlast=0;return}
+  const dt=jlast?Math.min(.05,(now-jlast)/1000):1/60;jlast=now;const n=Math.ceil(dt*120),st=dt/n;
+  for(let k=0;k<n;k++){jvx+=(260*(t.x-jx)-19*jvx)*st;jx+=jvx*st;jvw+=(260*(t.w-jw)-19*jvw)*st;jw+=jvw*st}
+  jDraw();
+  if(now<juntil||Math.abs(t.x-jx)+Math.abs(t.w-jw)>.3||Math.abs(jvx)+Math.abs(jvw)>2)jraf=requestAnimationFrame(jTick);else{jx=t.x;jw=t.w;jvx=jvw=0;jDraw();jraf=0;jlast=0}}
+function jSnap(){const t=jTarget();if(t){jx=t.x;jw=t.w;jvx=jvw=0;jDraw()}}
+function jellyKick(){const b=dock.querySelector('.jblob');if(!b)return;const t=jTarget();b.classList.toggle('vis',!!t);if(!t)return;
+  if(jfirst||jStill.matches||!dock.offsetParent){jfirst=!dock.offsetParent;requestAnimationFrame(jSnap);setTimeout(jSnap,80);return}
+  juntil=performance.now()+700;if(!jraf)jraf=requestAnimationFrame(jTick)}
+new ResizeObserver(()=>{if(!jraf){if(jStill.matches||!dock.offsetParent)jSnap();else jellyKick()}}).observe(dock);
+document.fonts&&document.fonts.ready.then(jSnap);
+const itemAt=x=>{let best=null,bd=1e9;dock.querySelectorAll('a.tab').forEach(a=>{const r=a.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-x);if(d<bd){bd=d;best=a}});return best};
+const hovTo=a=>{dock.querySelectorAll('a.tab').forEach(x=>x.classList.toggle('hov',x===a));const b=dock.querySelector('.jblob');if(b)b.classList.add('vis');jellyKick()};
+dock.addEventListener('pointerdown',e=>{dk=itemAt(e.clientX);if(!dk)return;dock.classList.add('press');hovTo(dk)});
+dock.addEventListener('pointermove',e=>{if(!dk)return;const a=itemAt(e.clientX);if(a&&a!==dk){dk=a;hovTo(a);try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}}});
+const dockEnd=go=>{const a=dk;dock.classList.remove('press');dock.querySelectorAll('a.hov').forEach(x=>x.classList.remove('hov'));dk=null;
+  if(go&&a){a.dataset.ok='1';a.click()}else jellyKick()};
 dock.addEventListener('pointerup',()=>dockEnd(true));
 dock.addEventListener('pointercancel',()=>dockEnd(false));
 dock.addEventListener('pointerleave',e=>{if(dk&&e.pointerType==='mouse')dockEnd(false)});
-dock.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(a.dataset.ok){delete a.dataset.ok;return}if(e.detail!==0){e.preventDefault();e.stopPropagation()}},true);
-addEventListener('resize',placeLens);
+dock.addEventListener('click',e=>{const a=e.target.closest('a.tab');if(!a)return;
+  if(!a.dataset.ok&&e.detail!==0){e.preventDefault();e.stopPropagation();return}delete a.dataset.ok;
+  navPick=a.dataset.k;try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
+  if(!a.dataset.demo){dock.querySelectorAll('a.tab').forEach(x=>{const on=x===a;x.classList.toggle('on',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});jellyKick()}},true);
+addEventListener('resize',jSnap);
 
 /* 3D card carousel: hold and drag, spring snap with a little overshoot, lean into the motion, pop and shine on landing */
 let heavyUntil=0;
