@@ -216,7 +216,7 @@ footer{padding-block:2.4rem 6.5rem;border-top:1px solid var(--line)}
    carry on under the clock and the Safari bar. The tint stops short of solid there, so the page still shows through. */
 .edges,.erail{display:contents}
 .frost{position:fixed;left:0;right:0;pointer-events:none;--ext:120px}
-.frost.top{top:calc(-1 * var(--ext));height:calc(var(--ext) + env(safe-area-inset-top,0px) + 90px);z-index:49}
+.frost.top{top:calc(-1 * var(--ext));height:calc(var(--ext) + env(safe-area-inset-top,0px) + 12px);z-index:49}
 .frost.bot{bottom:calc(-1 * var(--ext));height:calc(var(--ext) + env(safe-area-inset-bottom,0px) + 100px);z-index:54;display:none}
 .frost i{position:absolute;inset:0;-webkit-backdrop-filter:blur(var(--b));backdrop-filter:blur(var(--b));-webkit-mask-image:var(--m);mask-image:var(--m)}
 .frost::after{content:"";position:absolute;inset:0}
@@ -224,21 +224,21 @@ footer{padding-block:2.4rem 6.5rem;border-top:1px solid var(--line)}
 .frost.bot::after{background:linear-gradient(to bottom,rgba(14,10,23,0.000) 0px,rgba(14,10,23,0.008) 6px,rgba(14,10,23,0.032) 13px,rgba(14,10,23,0.080) 20px,rgba(14,10,23,0.150) 27px,rgba(14,10,23,0.235) 35px,rgba(14,10,23,0.330) 43px,rgba(14,10,23,0.420) 51px,rgba(14,10,23,0.500) 59px,rgba(14,10,23,0.560) 69px,rgba(14,10,23,0.600) 80px,rgba(14,10,23,0.620) 100px,rgba(14,10,23,0.700) 100%)}
 /* Safari 26 cuts fixed and sticky elements off at the edge of the page, so they never reach under its bars.
    Ordinary page content is drawn there, so where scroll-driven animations work the strips are plain page content.
-   Each strip sits on a rail as tall as the scroll range (--smax, set by the script): the top rail starts at the top of the
-   page and the bottom rail ends at the end of the page. A scroll-linked animation moves each rail by its own height
-   from one end of the scroll to the other, so the strips stay on the screen edges. Safari runs these animations with the
-   scroll itself. The clip on .edges stops the strips from making the page longer. */
+   Both rails start at the top of the page: the top rail has no height and the bottom rail is one screen tall (--vh).
+   A scroll-linked animation moves both rails down by the scroll range, so the strips stay on the screen edges.
+   The script writes that animation with the range in pixels and gives it a new name each time the range changes
+   (for example when you open another view). Safari keeps the sizes an animation started with, so a new name makes it
+   start again with the right ones. Nothing here depends on the height of the page.
+   Safari runs these animations with the scroll itself. The clip on .edges stops the strips from making the page longer. */
 @supports (animation-timeline:scroll()){
   body{position:relative;display:flow-root}
   .edges{display:block;position:absolute;inset:0;overflow:hidden;overflow:clip;pointer-events:none;z-index:49}
-  .erail{display:block;position:absolute;left:0;right:0;height:var(--smax,0px);pointer-events:none;
+  .erail{display:block;position:absolute;left:0;right:0;top:0;pointer-events:none;
     animation-duration:auto!important;animation-timing-function:linear!important;animation-fill-mode:both!important;animation-timeline:scroll(root block)!important}
-  .erail.top{top:0;animation-name:erail-top!important}
-  .erail.bot{bottom:0;animation-name:erail-bot!important}
+  .erail.top{height:0}
+  .erail.bot{height:var(--vh,100vh)}
   .frost{position:absolute}
 }
-@keyframes erail-top{from{transform:translateY(0)}to{transform:translateY(100%)}}
-@keyframes erail-bot{from{transform:translateY(-100%)}to{transform:translateY(0)}}
 /* edge pins: Safari 26 colours its bars from the full width fixed element at the centre of each edge, so the frost strips
    turned the bars into solid boxes. A narrow fixed element on top of each edge centre stops that: Safari then paints no
    tint and the page (with its frost) shows under the clock and the bottom bar. The pins have no size you can see and take no taps. */
@@ -950,9 +950,16 @@ label.opt:has(input:checked) .oi{animation:oipop .65s var(--boing)}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-/* the scroll range, for the frost rails (see .erail) */
-{const de=document.documentElement,set=()=>de.style.setProperty('--smax',Math.max(0,de.scrollHeight-innerHeight)+'px');
-set();addEventListener('resize',set);addEventListener('load',set);
+/* the frost rails (see .erail): one screen tall, moved by the scroll range. The animation is written in pixels and
+   gets a new name whenever the range changes, so Safari starts it again with the new range. */
+{const de=document.documentElement,kf=document.head.appendChild(document.createElement('style')),rails=document.querySelectorAll('.erail');let last='';
+const set=()=>{const vh=innerHeight,r=Math.max(0,Math.round(de.scrollHeight-vh)),k='erail-'+r;
+  de.style.setProperty('--vh',vh+'px');
+  if(k===last)return;last=k;
+  kf.textContent='@keyframes '+k+'{from{transform:translateY(0)}to{transform:translateY('+r+'px)}}';
+  rails.forEach(e=>e.style.setProperty('animation-name',k,'important'))};
+window.edgesSet=set;set();
+addEventListener('resize',set);addEventListener('load',set);addEventListener('pageshow',set);
 if(window.visualViewport)visualViewport.addEventListener('resize',set);
 if(window.ResizeObserver)new ResizeObserver(set).observe(document.body)}
 </script>
@@ -1313,7 +1320,7 @@ function route(){
   if(v==='join')drawQ();
   if(v==='checkout')drawCheckout();
   if(v==='client')drawClient(h);
-  drawNav(v==='home'?'home':h);window.scrollTo(0,0);
+  drawNav(v==='home'?'home':h);window.scrollTo(0,0);if(window.edgesSet)edgesSet();
 }
 addEventListener('hashchange',route);
 
