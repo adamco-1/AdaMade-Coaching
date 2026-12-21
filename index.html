@@ -200,11 +200,11 @@ footer{padding-block:2.4rem 6.5rem;border-top:1px solid var(--line)}
 .edges,.erail{display:contents}
 .frost{position:fixed;left:0;right:0;pointer-events:none;--ext:120px}
 .frost.top{top:calc(-1 * var(--ext));height:calc(var(--ext) + env(safe-area-inset-top,0px) + 118px);z-index:49}
-.frost.bot{bottom:calc(-1 * var(--ext));height:calc(var(--ext) + env(safe-area-inset-bottom,0px) + 190px);z-index:54;display:none}
+.frost.bot{bottom:calc(-1 * var(--ext));height:calc(var(--ext) + env(safe-area-inset-bottom,0px) + 100px);z-index:54;display:none}
 .frost i{position:absolute;inset:0;-webkit-backdrop-filter:blur(var(--b));backdrop-filter:blur(var(--b));-webkit-mask-image:var(--m);mask-image:var(--m)}
 .frost::after{content:"";position:absolute;inset:0}
 .frost.top::after{background:linear-gradient(to top,rgba(14,10,23,0.000) 0px,rgba(14,10,23,0.010) 8px,rgba(14,10,23,0.038) 16px,rgba(14,10,23,0.095) 25px,rgba(14,10,23,0.180) 34px,rgba(14,10,23,0.285) 43px,rgba(14,10,23,0.400) 53px,rgba(14,10,23,0.500) 63px,rgba(14,10,23,0.580) 74px,rgba(14,10,23,0.630) 87px,rgba(14,10,23,0.660) 100px,rgba(14,10,23,0.680) 118px,rgba(14,10,23,0.740) 100%)}
-.frost.bot::after{background:linear-gradient(to bottom,rgba(14,10,23,0.000) 0px,rgba(14,10,23,0.008) 12px,rgba(14,10,23,0.032) 24px,rgba(14,10,23,0.080) 38px,rgba(14,10,23,0.150) 52px,rgba(14,10,23,0.235) 65px,rgba(14,10,23,0.330) 81px,rgba(14,10,23,0.420) 96px,rgba(14,10,23,0.500) 112px,rgba(14,10,23,0.560) 132px,rgba(14,10,23,0.600) 152px,rgba(14,10,23,0.620) 190px,rgba(14,10,23,0.700) 100%)}
+.frost.bot::after{background:linear-gradient(to bottom,rgba(14,10,23,0.000) 0px,rgba(14,10,23,0.008) 6px,rgba(14,10,23,0.032) 13px,rgba(14,10,23,0.080) 20px,rgba(14,10,23,0.150) 27px,rgba(14,10,23,0.235) 35px,rgba(14,10,23,0.330) 43px,rgba(14,10,23,0.420) 51px,rgba(14,10,23,0.500) 59px,rgba(14,10,23,0.560) 69px,rgba(14,10,23,0.600) 80px,rgba(14,10,23,0.620) 100px,rgba(14,10,23,0.700) 100%)}
 /* Safari 26 cuts fixed and sticky elements off at the edge of the page, so they never reach under its bars.
    Ordinary page content is drawn there, so where scroll-driven animations work the strips are plain page content.
    Each strip sits on a rail as tall as the scroll range (--smax, set by the script): the top rail starts at the top of the
@@ -231,7 +231,9 @@ footer{padding-block:2.4rem 6.5rem;border-top:1px solid var(--line)}
 .edgepin.bot{bottom:-120px}
 @media print{.edges{display:none!important}}
 .dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;display:none;align-items:center;justify-content:space-between;width:min(400px,calc(100% - 28px));padding:8px 10px;border-radius:100px;background:rgba(24,19,36,.86);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1px solid rgba(255,255,255,.08);box-shadow:0 18px 40px -14px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06)}
-@media(max-width:760px){.dock{display:flex}.frost.bot{display:block}}
+@media(max-width:760px){.dock{display:flex}.frost.bot{display:block}
+  /* on phones the footer ends well above the bottom frost and the dock, so its links stay sharp at the end of the page */
+  footer{padding-bottom:9.5rem}}
 
 /* views */
 .view{display:none}.view.on{display:block}
@@ -902,7 +904,7 @@ label.opt:has(input:checked) .oi{animation:oipop .65s var(--boing)}
   <div class="row" style="gap:1.3rem"><a href="#home" data-go="plans">Plans</a><a href="#home" data-go="questions">Questions</a><a href="#home">YouTube</a><a href="#home">Contact</a></div>
 </div></footer>
 
-<div class="edges" aria-hidden="true"><div class="erail top"><div class="frost top"><i style="--b:1px;--m:linear-gradient(to top,transparent 0px,#000 20px,#000 39px,transparent 59px)"></i><i style="--b:2px;--m:linear-gradient(to top,transparent 20px,#000 39px,#000 59px,transparent 79px)"></i><i style="--b:4px;--m:linear-gradient(to top,transparent 39px,#000 59px,#000 79px,transparent 98px)"></i><i style="--b:8px;--m:linear-gradient(to top,transparent 59px,#000 79px,#000 98px,transparent 118px)"></i><i style="--b:16px;--m:linear-gradient(to top,transparent 79px,#000 98px)"></i></div></div><div class="erail bot"><div class="frost bot"><i style="--b:1px;--m:linear-gradient(to bottom,transparent 0px,#000 28px,#000 57px,transparent 85px)"></i><i style="--b:2px;--m:linear-gradient(to bottom,transparent 28px,#000 57px,#000 85px,transparent 113px)"></i><i style="--b:4px;--m:linear-gradient(to bottom,transparent 57px,#000 85px,#000 113px,transparent 142px)"></i><i style="--b:8px;--m:linear-gradient(to bottom,transparent 85px,#000 113px,#000 142px,transparent 170px)"></i><i style="--b:16px;--m:linear-gradient(to bottom,transparent 113px,#000 142px)"></i></div></div></div>
+<div class="edges" aria-hidden="true"><div class="erail top"><div class="frost top"><i style="--b:1px;--m:linear-gradient(to top,transparent 0px,#000 20px,#000 39px,transparent 59px)"></i><i style="--b:2px;--m:linear-gradient(to top,transparent 20px,#000 39px,#000 59px,transparent 79px)"></i><i style="--b:4px;--m:linear-gradient(to top,transparent 39px,#000 59px,#000 79px,transparent 98px)"></i><i style="--b:8px;--m:linear-gradient(to top,transparent 59px,#000 79px,#000 98px,transparent 118px)"></i><i style="--b:16px;--m:linear-gradient(to top,transparent 79px,#000 98px)"></i></div></div><div class="erail bot"><div class="frost bot"><i style="--b:1px;--m:linear-gradient(to bottom,transparent 0px,#000 15px,#000 30px,transparent 45px)"></i><i style="--b:2px;--m:linear-gradient(to bottom,transparent 15px,#000 30px,#000 45px,transparent 60px)"></i><i style="--b:4px;--m:linear-gradient(to bottom,transparent 30px,#000 45px,#000 60px,transparent 75px)"></i><i style="--b:8px;--m:linear-gradient(to bottom,transparent 45px,#000 60px,#000 75px,transparent 90px)"></i><i style="--b:16px;--m:linear-gradient(to bottom,transparent 60px,#000 75px)"></i></div></div></div>
 <div class="edgepin top" aria-hidden="true"></div><div class="edgepin bot" aria-hidden="true"></div>
 <nav class="dock" id="dock" aria-label="Quick links"></nav>
 
