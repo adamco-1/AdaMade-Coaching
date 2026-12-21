@@ -481,10 +481,13 @@ html{scroll-padding-top:96px}
 @media(prefers-reduced-motion:reduce){.eq i{animation:none;height:14px}}
 
 /* jelly tabs dock: one glass pill springs between the tabs, the chosen tab grows and shows its name */
-.dock{width:max-content;max-width:calc(100% - 24px);padding:6px;gap:2px;justify-content:flex-start;background-color:rgba(24,19,36,.5);overflow:visible;touch-action:none}
+.dock{width:max-content;max-width:calc(100% - 24px);padding:6px;gap:2px;justify-content:flex-start;background-color:rgba(24,19,36,.5);overflow:visible;touch-action:none;
+  /* a short drop shadow that fades out inside the 14px gap under the dock: Safari cuts fixed elements off at the edge of
+     the page, so a longer shadow left a hard line between the dock and the Safari bar */
+  box-shadow:inset 0 1px .5px rgba(255,255,255,.55),inset 0 -1px .5px rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.08),inset 0 -14px 28px -18px rgba(183,156,255,.45),0 6px 14px -8px rgba(0,0,0,.55)}
 .dock .jblob{position:absolute;left:0;top:6px;width:50px;height:50px;border-radius:100px;z-index:0;pointer-events:none;opacity:0;transition:opacity .3s var(--out);
   background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 60%),linear-gradient(120deg,rgba(122,92,255,.8),rgba(183,156,255,.6) 60%,rgba(242,181,212,.55));
-  box-shadow:inset 0 1px .5px rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.18),0 8px 20px -8px rgba(122,92,255,.95)}
+  box-shadow:inset 0 1px .5px rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.18),0 6px 16px -8px rgba(122,92,255,.95)}
 .dock .jblob.vis{opacity:1}
 .dock a.tab{position:relative;z-index:1;display:flex;align-items:center;flex:none;height:50px;min-width:50px;padding:0 13px;border-radius:100px;color:rgba(246,242,255,.55);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:color .3s,transform .4s var(--spring)}
 .dock a.tab.on{color:#fff}
