@@ -196,19 +196,32 @@ footer{padding-block:2.4rem 6.5rem;border-top:1px solid var(--line)}
 /* dock */
 /* frost: a progressive blur at the top and bottom edges. Each layer blurs twice as much as the last, in its own band,
    so the page melts into the glass with no line. Each strip runs 120px past the edge of the page, so the frost and the tint
-   carry on under the clock and the Safari bar. The tint stops short of solid there, so the page still shows through.
-   Safari 26 cuts fixed elements off at the edge of the page, so the strips do not use position:fixed. Each one hangs from a
-   sticky holder with no height (one at the start of the page, one at the end), and sticky content is drawn under the bars. */
-.fhold{position:sticky;display:flow-root;height:0;pointer-events:none}
-.fhold.top{top:0;z-index:49}
-.fhold.bot{bottom:0;z-index:54;display:none}
-.frost{position:absolute;left:0;right:0;pointer-events:none;--ext:120px}
-.frost.top{top:calc(-1 * var(--ext));height:calc(var(--ext) + env(safe-area-inset-top,0px) + 118px)}
-.frost.bot{bottom:calc(-1 * var(--ext));height:calc(var(--ext) + env(safe-area-inset-bottom,0px) + 190px)}
+   carry on under the clock and the Safari bar. The tint stops short of solid there, so the page still shows through. */
+.edges,.erail{display:contents}
+.frost{position:fixed;left:0;right:0;pointer-events:none;--ext:120px}
+.frost.top{top:calc(-1 * var(--ext));height:calc(var(--ext) + env(safe-area-inset-top,0px) + 118px);z-index:49}
+.frost.bot{bottom:calc(-1 * var(--ext));height:calc(var(--ext) + env(safe-area-inset-bottom,0px) + 190px);z-index:54;display:none}
 .frost i{position:absolute;inset:0;-webkit-backdrop-filter:blur(var(--b));backdrop-filter:blur(var(--b));-webkit-mask-image:var(--m);mask-image:var(--m)}
 .frost::after{content:"";position:absolute;inset:0}
 .frost.top::after{background:linear-gradient(to top,rgba(14,10,23,0.000) 0px,rgba(14,10,23,0.010) 8px,rgba(14,10,23,0.038) 16px,rgba(14,10,23,0.095) 25px,rgba(14,10,23,0.180) 34px,rgba(14,10,23,0.285) 43px,rgba(14,10,23,0.400) 53px,rgba(14,10,23,0.500) 63px,rgba(14,10,23,0.580) 74px,rgba(14,10,23,0.630) 87px,rgba(14,10,23,0.660) 100px,rgba(14,10,23,0.680) 118px,rgba(14,10,23,0.740) 100%)}
 .frost.bot::after{background:linear-gradient(to bottom,rgba(14,10,23,0.000) 0px,rgba(14,10,23,0.008) 12px,rgba(14,10,23,0.032) 24px,rgba(14,10,23,0.080) 38px,rgba(14,10,23,0.150) 52px,rgba(14,10,23,0.235) 65px,rgba(14,10,23,0.330) 81px,rgba(14,10,23,0.420) 96px,rgba(14,10,23,0.500) 112px,rgba(14,10,23,0.560) 132px,rgba(14,10,23,0.600) 152px,rgba(14,10,23,0.620) 190px,rgba(14,10,23,0.700) 100%)}
+/* Safari 26 cuts fixed and sticky elements off at the edge of the page, so they never reach under its bars.
+   Ordinary page content is drawn there, so where scroll-driven animations work the strips are plain page content.
+   Each strip sits on a rail as tall as the scroll range (--smax, set by the script): the top rail starts at the top of the
+   page and the bottom rail ends at the end of the page. A scroll-linked animation moves each rail by its own height
+   from one end of the scroll to the other, so the strips stay on the screen edges. Safari runs these animations with the
+   scroll itself. The clip on .edges stops the strips from making the page longer. */
+@supports (animation-timeline:scroll()){
+  body{position:relative;display:flow-root}
+  .edges{display:block;position:absolute;inset:0;overflow:hidden;overflow:clip;pointer-events:none;z-index:49}
+  .erail{display:block;position:absolute;left:0;right:0;height:var(--smax,0px);pointer-events:none;
+    animation-duration:auto!important;animation-timing-function:linear!important;animation-fill-mode:both!important;animation-timeline:scroll(root block)!important}
+  .erail.top{top:0;animation-name:erail-top!important}
+  .erail.bot{bottom:0;animation-name:erail-bot!important}
+  .frost{position:absolute}
+}
+@keyframes erail-top{from{transform:translateY(0)}to{transform:translateY(100%)}}
+@keyframes erail-bot{from{transform:translateY(-100%)}to{transform:translateY(0)}}
 /* edge pins: Safari 26 colours its bars from the full width fixed element at the centre of each edge, so the frost strips
    turned the bars into solid boxes. A narrow fixed element on top of each edge centre stops that: Safari then paints no
    tint and the page (with its frost) shows under the clock and the bottom bar. The pins have no size you can see and take no taps. */
@@ -216,9 +229,9 @@ footer{padding-block:2.4rem 6.5rem;border-top:1px solid var(--line)}
 .edgepin::after{content:"";position:absolute;inset:0}
 .edgepin.top{top:-120px}
 .edgepin.bot{bottom:-120px}
-@media print{.fhold{display:none}}
+@media print{.edges{display:none!important}}
 .dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;display:none;align-items:center;justify-content:space-between;width:min(400px,calc(100% - 28px));padding:8px 10px;border-radius:100px;background:rgba(24,19,36,.86);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1px solid rgba(255,255,255,.08);box-shadow:0 18px 40px -14px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06)}
-@media(max-width:760px){.dock{display:flex}.fhold.bot{display:flow-root}}
+@media(max-width:760px){.dock{display:flex}.frost.bot{display:block}}
 
 /* views */
 .view{display:none}.view.on{display:block}
@@ -592,7 +605,6 @@ label.opt:has(input:checked) .oi{animation:oipop .65s var(--boing)}
 </style>
 </head>
 <body>
-<div class="fhold top" aria-hidden="true"><div class="frost top"><i style="--b:1px;--m:linear-gradient(to top,transparent 0px,#000 20px,#000 39px,transparent 59px)"></i><i style="--b:2px;--m:linear-gradient(to top,transparent 20px,#000 39px,#000 59px,transparent 79px)"></i><i style="--b:4px;--m:linear-gradient(to top,transparent 39px,#000 59px,#000 79px,transparent 98px)"></i><i style="--b:8px;--m:linear-gradient(to top,transparent 59px,#000 79px,#000 98px,transparent 118px)"></i><i style="--b:16px;--m:linear-gradient(to top,transparent 79px,#000 98px)"></i></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="rg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#7A5CFF"/><stop offset=".5" stop-color="#3FD0D4"/><stop offset="1" stop-color="#F2B5D4"/></linearGradient>
@@ -887,7 +899,7 @@ label.opt:has(input:checked) .oi{animation:oipop .65s var(--boing)}
   <div class="row" style="gap:1.3rem"><a href="#home" data-go="plans">Plans</a><a href="#home" data-go="questions">Questions</a><a href="#home">YouTube</a><a href="#home">Contact</a></div>
 </div></footer>
 
-<div class="fhold bot" aria-hidden="true"><div class="frost bot"><i style="--b:1px;--m:linear-gradient(to bottom,transparent 0px,#000 28px,#000 57px,transparent 85px)"></i><i style="--b:2px;--m:linear-gradient(to bottom,transparent 28px,#000 57px,#000 85px,transparent 113px)"></i><i style="--b:4px;--m:linear-gradient(to bottom,transparent 57px,#000 85px,#000 113px,transparent 142px)"></i><i style="--b:8px;--m:linear-gradient(to bottom,transparent 85px,#000 113px,#000 142px,transparent 170px)"></i><i style="--b:16px;--m:linear-gradient(to bottom,transparent 113px,#000 142px)"></i></div></div>
+<div class="edges" aria-hidden="true"><div class="erail top"><div class="frost top"><i style="--b:1px;--m:linear-gradient(to top,transparent 0px,#000 20px,#000 39px,transparent 59px)"></i><i style="--b:2px;--m:linear-gradient(to top,transparent 20px,#000 39px,#000 59px,transparent 79px)"></i><i style="--b:4px;--m:linear-gradient(to top,transparent 39px,#000 59px,#000 79px,transparent 98px)"></i><i style="--b:8px;--m:linear-gradient(to top,transparent 59px,#000 79px,#000 98px,transparent 118px)"></i><i style="--b:16px;--m:linear-gradient(to top,transparent 79px,#000 98px)"></i></div></div><div class="erail bot"><div class="frost bot"><i style="--b:1px;--m:linear-gradient(to bottom,transparent 0px,#000 28px,#000 57px,transparent 85px)"></i><i style="--b:2px;--m:linear-gradient(to bottom,transparent 28px,#000 57px,#000 85px,transparent 113px)"></i><i style="--b:4px;--m:linear-gradient(to bottom,transparent 57px,#000 85px,#000 113px,transparent 142px)"></i><i style="--b:8px;--m:linear-gradient(to bottom,transparent 85px,#000 113px,#000 142px,transparent 170px)"></i><i style="--b:16px;--m:linear-gradient(to bottom,transparent 113px,#000 142px)"></i></div></div></div>
 <div class="edgepin top" aria-hidden="true"></div><div class="edgepin bot" aria-hidden="true"></div>
 <nav class="dock" id="dock" aria-label="Quick links"></nav>
 
@@ -903,6 +915,13 @@ label.opt:has(input:checked) .oi{animation:oipop .65s var(--boing)}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script>
+/* the scroll range, for the frost rails (see .erail) */
+{const de=document.documentElement,set=()=>de.style.setProperty('--smax',Math.max(0,de.scrollHeight-innerHeight)+'px');
+set();addEventListener('resize',set);addEventListener('load',set);
+if(window.visualViewport)visualViewport.addEventListener('resize',set);
+if(window.ResizeObserver)new ResizeObserver(set).observe(document.body)}
+</script>
 <script>
 {
 const $=id=>document.getElementById(id);
