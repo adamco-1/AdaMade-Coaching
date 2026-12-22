@@ -936,8 +936,9 @@ html.wlock,html.wlock body{overflow:hidden}
 .whl p b{display:block;color:var(--ink);font-weight:600;font-size:.95rem}
 .whl em{font-style:normal;font-size:.72rem;font-weight:700;padding:.3em .7em;border-radius:100px;background:rgba(242,181,212,.18);color:#F7C6E0;white-space:nowrap}
 /* ===== App redesign kit: aurora glass, dot-matrix numbers, buddy ===== */
-.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;opacity:.86}
-.dmw{display:inline-flex;align-items:flex-end;line-height:1}
+.mono{font-family:Onest,ui-sans-serif,system-ui,sans-serif;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;font-weight:600;opacity:.86}
+.dmw{display:inline-block;font-family:Fraunces,Georgia,serif;font-weight:420;font-variation-settings:"SOFT" 100,"WONK" 0,"opsz" 96;font-size:1.34em;line-height:.8;letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.gnum .dmw,.vbig .dmw,.wvol .dmw,.sbento .big .dmw{background:linear-gradient(175deg,#fff 35%,#F4EAFF 62%,#FFD6EA);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.1em .05em .06em;margin:-.1em -.05em -.06em;filter:drop-shadow(0 0 16px rgba(255,255,255,.28))}
 .dm{display:block;height:1em;overflow:visible}
 .aur{position:relative;overflow:hidden;color:#fff;border:0;background:
   radial-gradient(85% 75% at 0% 0%,rgba(63,208,212,.92),transparent 62%),
@@ -990,7 +991,7 @@ html.wlock,html.wlock body{overflow:hidden}
 @keyframes gon{from{opacity:0;transform:scale(.2)}}
 .gauge .lit circle{transform-box:fill-box;transform-origin:center}
 .gnum{position:absolute;left:0;right:0;top:36%;display:flex;flex-direction:column;align-items:center;gap:8px}
-.gnum .dmw{font-size:clamp(52px,14vw,64px)}
+.gnum .dmw{font-size:clamp(70px,19vw,88px)}
 .gnum span.sub{font-size:.76rem;opacity:.8}
 .gdelta{text-align:center;margin-top:-6px}
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;padding:12px 4px}
@@ -1090,6 +1091,10 @@ html.nosq :is(.wico,.wmore,.ck,.wadd button,.whl button):focus-visible{outline:n
 header{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.05));box-shadow:inset 0 1px .5px rgba(255,255,255,.42),inset 0 -1px .5px rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07),0 12px 32px -14px rgba(0,0,0,.7)}
 /* the squircle border picture must never take a style meant for a card's own icons */
 svg.sqo{transform:none!important;animation:none!important;flex:none!important;margin:0!important;max-width:none!important}
+/* calm numbers win over card text rules (the summary tiles set span fonts) */
+span.dmw.dmw{font-family:Fraunces,Georgia,serif;font-weight:420;font-variation-settings:"SOFT" 100,"WONK" 0,"opsz" 96;letter-spacing:-.03em;line-height:.8;font-style:normal;color:inherit}
+.sbento b .dmw{font-size:1.25em}
+.sbento .big b .dmw{color:transparent}
 /*/WO:CSS*/
 </style>
 </head>
@@ -2454,14 +2459,8 @@ $('prs').addEventListener('click',e=>{const b=e.target.closest('[data-info]');if
 $('prs').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-info]')){e.preventDefault();exiOpen(e.target.dataset.info)}});
 $('libBtn').addEventListener('click',()=>catOpen('browse'));
 /* ===== App redesign kit ===== */
-/* dot-matrix numbers: 5 x 7 dots per digit */
-const DMG=(()=>{const G={0:'01110 10001 10011 10101 11001 10001 01110',1:'00100 01100 00100 00100 00100 00100 01110',2:'01110 10001 00001 00010 00100 01000 11111',3:'11110 00001 00001 01110 00001 00001 11110',4:'00010 00110 01010 10010 11111 00010 00010',
-  5:'11111 10000 11110 00001 00001 10001 01110',6:'00110 01000 10000 11110 10001 10001 01110',7:'11111 00001 00010 00100 01000 01000 01000',8:'01110 10001 10001 01110 10001 10001 01110',9:'01110 10001 10001 01111 00001 00010 01100',
-  ',':'00 00 00 00 01 01 10','.':'0 0 0 0 0 0 1',':':'0 0 1 0 1 0 0','+':'00000 00100 00100 11111 00100 00100 00000','-':'0000 0000 0000 1111 0000 0000 0000','/':'00001 00010 00010 00100 01000 01000 10000','k':'1000 1000 1001 1010 1100 1010 1001','%':'11001 11010 00010 00100 01000 01011 10011',' ':'0 0 0 0 0 0 0'};
-  const o={};for(const k in G){const r=G[k].split(' ');o[k]={w:r[0].length,b:r.join('')}}return o})();
-function dm(v){const s=String(v);let x=0,d='';
-  for(const ch of s){const g=DMG[ch];if(!g){x+=2;continue}for(let r=0;r<7;r++)for(let c=0;c<g.w;c++)if(g.b[r*g.w+c]==='1')d+=`<circle cx="${x+c+.5}" cy="${r+.5}" r=".43"/>`;x+=g.w+1}
-  x=Math.max(1,x-1);return `<span class="dmw" role="img" aria-label="${esc(s)}"><svg class="dm" viewBox="0 0 ${x} 7" style="width:${(x/7).toFixed(3)}em" fill="currentColor" aria-hidden="true">${d}</svg></span>`}
+/* calm numbers: soft rounded serif (Fraunces SOFT), the brand display font */
+const dm=v=>`<span class="dmw">${esc(String(v))}</span>`;
 const kfmt=v=>v>=1000?(Math.round(v/100)/10)+'k':String(Math.round(v));
 function tweenDm(el,a,b,f){f=f||fmtN;if(still||a===b){el.innerHTML=dm(f(b));return}const t0=performance.now();cancelAnimationFrame(el._r);
   const st=t=>{const k=Math.min(1,(t-t0)/700),v=a+(b-a)*(1-(1-k)**3);el.innerHTML=dm(f(Math.round(v)));if(k<1)el._r=requestAnimationFrame(st)};el._r=requestAnimationFrame(st)}
