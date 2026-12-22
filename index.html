@@ -26,6 +26,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Onest:wght@300..800&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('js','nosq')</script>
+<script>
+/* app mode: index.html?app=1 is the iPhone Home Screen app. It opens on the client area. The normal website does not change */
+if(/[?&]app\b/.test(location.search)){document.documentElement.classList.add('app');
+  document.write('<link rel="manifest" href="app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex">')}
+</script>
 <style>
 :root{color-scheme:dark;
   --bg:#0E0A17;--panel:#18112A;--panel2:#221838;--line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.2);
@@ -615,6 +620,11 @@ input{caret-color:var(--mint)}
 label.opt:has(input:checked) .oi{animation:oipop .65s var(--boing)}
 /* quiz: every answer fits on one screen with Back and Next. Icon on the left, text on the right, height follows the screen */
 #qErr{margin:0 0 10px}
+/* app mode: no website footer or links, and no browser style text selection */
+html.app{overscroll-behavior-y:none}
+html.app body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;min-height:100vh;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 90px)}
+html.app :is(input,textarea){-webkit-user-select:text;user-select:text}
+html.app :is(footer,.navl){display:none}
 @media(min-width:761px){
   #v-join{padding-top:clamp(28px,8vh,110px)}
   #qBody .opts:has(label.opt:nth-child(4)){grid-template-columns:1fr 1fr}
@@ -1857,7 +1867,7 @@ function drawAccount(){
 }
 $('cancelBtn').addEventListener('click',()=>{S.status=S.status==='active'?'cancelled':'active';save();drawAccount();toast(S.status==='active'?'Welcome back. Your plan is active again.':'Cancelled. You keep access until the date shown.')});
 $('retake').addEventListener('click',()=>{S.step=0;save()});
-$('logout').addEventListener('click',()=>{S=blank();save();location.hash='home';toast('Logged out. Demo data cleared.')});
+$('logout').addEventListener('click',()=>{S=blank();save();location.hash='home';toast(APP?'Demo reset.':'Logged out. Demo data cleared.')});
 
 /*WO:JS*/
 /* exercise poses: side view, facing right. Angles: 0 down, 90 forward, 180 up, 270 back */
@@ -2594,8 +2604,12 @@ function drawWkc(){const H=hist(),D=864e5,now=new Date(),dow=(now.getDay()+6)%7,
 $('wkc').addEventListener('click',e=>{const b=e.target.closest('[data-vc]');if(!b||b.dataset.vc===vcMode)return;vcMode=b.dataset.vc;drawWkc();buzz(6)});
 /*/WO:JS*/
 /* router */
+const APP=document.documentElement.classList.contains('app');
+if(APP)$('logout').textContent='Reset demo';
 function route(){
-  const h=location.hash.slice(1)||'home',client=['plan','progress','account'];
+  let h=location.hash.slice(1)||'home';const client=['plan','progress','account'];
+  if(APP){if(!client.includes(h)&&h!=='join'&&h!=='checkout')h='plan';
+    if(!S.user&&client.includes(h)){const same=location.hash==='#plan';startDemo();if(!same)return;h='plan'}}
   if(client.includes(h)&&!S.user){location.hash='join';return}
   if(h==='checkout'&&!S.pending&&!S.user){location.hash='join';return}
   if(S.step>=Q.length)S.step=0;
@@ -3031,6 +3045,11 @@ hot?.snapshot(()=>{const{pending,...r}=S;return r});
 const boot=d=>{if(d&&d.ans)S={...S,...d};route()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
+/* app mode: keep a copy of the app and its fonts so it opens without a connection */
+if(document.documentElement.classList.contains('app')&&'serviceWorker' in navigator)addEventListener('load',()=>{
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async g=>{
+    await document.fonts.ready;
+    g.active.postMessage(performance.getEntriesByType('resource').map(e=>e.name).filter(u=>/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u)))}).catch(()=>{})});
 </script>
 </body>
 </html>
