@@ -1095,10 +1095,27 @@ svg.sqo{transform:none!important;animation:none!important;flex:none!important;ma
 span.dmw.dmw{font-family:Fraunces,Georgia,serif;font-weight:420;font-variation-settings:"SOFT" 100,"WONK" 0,"opsz" 96;letter-spacing:-.03em;line-height:.8;font-style:normal;color:inherit}
 .sbento b .dmw{font-size:1.25em}
 .sbento .big b .dmw{color:transparent}
+
+/* Aurora breath: the site background. Three soft brand glows that drift very slowly behind every page */
+.aura{position:fixed;inset:-120px 0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+.aura b{position:absolute;border-radius:50%;will-change:transform;animation:aura var(--t) ease-in-out infinite alternate}
+.aura b:nth-child(1){left:-30%;top:-8%;width:110%;height:62%;--t:24s;--dx:8%;--dy:5%;background:radial-gradient(closest-side,rgba(122,92,255,.46),rgba(122,92,255,.16) 58%,transparent)}
+.aura b:nth-child(2){left:38%;top:24%;width:90%;height:50%;--t:28s;--dx:-8%;--dy:4%;background:radial-gradient(closest-side,rgba(63,208,212,.26),rgba(63,208,212,.09) 58%,transparent)}
+.aura b:nth-child(3){left:-12%;top:62%;width:110%;height:52%;--t:20s;--dx:6%;--dy:-5%;background:radial-gradient(closest-side,rgba(242,181,212,.24),rgba(242,181,212,.08) 58%,transparent)}
+.aura::after{content:"";position:absolute;inset:0;opacity:.06;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes aura{0%{transform:translate(0,0) scale(1)}50%{transform:translate(var(--dx),var(--dy)) scale(1.12)}100%{transform:translate(calc(var(--dx) * -.6),calc(var(--dy) * .8)) scale(.94)}}
+@media (min-width:900px){.aura b:nth-child(1){left:-10%;width:70%}.aura b:nth-child(2){left:52%;width:60%}.aura b:nth-child(3){left:10%;width:80%}}
+@media (prefers-reduced-motion:reduce){.aura b{animation:none}}
+/* full-screen sheets keep the same glow, fixed in place */
+.wo,.ws{background:radial-gradient(70% 40% at 10% 0%,rgba(122,92,255,.30),transparent 70%),radial-gradient(60% 35% at 95% 45%,rgba(63,208,212,.14),transparent 70%),radial-gradient(70% 35% at 40% 100%,rgba(242,181,212,.14),transparent 70%),var(--bg)}
+/* the curved top of the blue band is now cut out with a mask, so the aurora shows above it */
+.blue::before{display:none}
+.blue{-webkit-mask-image:radial-gradient(60% 90px at 50% 0,transparent calc(100% - 1.5px),#000 100%);mask-image:radial-gradient(60% 90px at 50% 0,transparent calc(100% - 1.5px),#000 100%)}
 /*/WO:CSS*/
 </style>
 </head>
 <body>
+<div class="aura" aria-hidden="true"><b></b><b></b><b></b></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="rg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#7A5CFF"/><stop offset=".5" stop-color="#3FD0D4"/><stop offset="1" stop-color="#F2B5D4"/></linearGradient>
