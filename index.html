@@ -26,6 +26,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Onest:wght@300..800&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('js','nosq');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('mo')</script>
+<script>
+/* app mode: index.html?app=1 is the iPhone Home Screen app. It opens on the client area. The normal website does not change */
+if(/[?&]app\b/.test(location.search)){document.documentElement.classList.add('app');
+  document.write('<link rel="manifest" href="app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex">')}
+</script>
 <style>
 :root{color-scheme:dark;
   --bg:#0E0A17;--panel:#18112A;--panel2:#221838;--line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.2);
@@ -594,6 +599,32 @@ input{caret-color:var(--mint)}
 .opts label.opt:nth-child(2){animation-delay:.06s}.opts label.opt:nth-child(3){animation-delay:.12s}.opts label.opt:nth-child(4){animation-delay:.18s}
 @keyframes optin{from{opacity:0;transform:translateY(22px) scale(.96)}}
 label.opt:has(input:checked) .oi{animation:oipop .65s var(--boing)}
+/* quiz: every answer fits on one screen with Back and Next. Icon on the left, text on the right, height follows the screen */
+#qErr{margin:0 0 10px}
+/* app mode: no website footer or links, and no browser style text selection */
+html.app{overscroll-behavior-y:none}
+html.app body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;min-height:100vh;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 90px)}
+html.app :is(input,textarea){-webkit-user-select:text;user-select:text}
+html.app :is(footer,.navl){display:none}
+@media(min-width:761px){
+  #v-join{padding-top:clamp(28px,8vh,110px)}
+  #qBody .opts:has(label.opt:nth-child(4)){grid-template-columns:1fr 1fr}
+  #qBody .opts:has(label.opt:nth-child(4)) label.opt{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-content:center;line-height:1.35}
+  #qBody .opts:has(label.opt:nth-child(4)) .oi{grid-row:1/3;align-self:center;margin:0}
+}
+@media(max-width:760px),(max-height:600px){
+  #v-join{padding-top:16px}
+  #v-join .steps-bar{margin:12px 0 clamp(12px,2.6vh,24px)}
+  #qBody h2{font-size:clamp(1.5rem,4.2vh,2.1rem)}
+  #qBody .opts{gap:clamp(6px,1.2vh,12px);margin:clamp(10px,2vh,20px) 0 clamp(6px,1.4vh,14px)}
+  #qBody label.opt{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-content:center;min-height:clamp(52px,9.4vh,88px);padding:4px 14px;border-radius:26px;font-size:.88rem;line-height:1.3}
+  #qBody label.opt .oi{grid-row:1/3;align-self:center;margin:0;width:42px;height:42px}
+  #qBody label.opt .oi svg{width:28px;height:28px}
+  #qBody label.opt b{font-size:1.12rem;line-height:1.2;margin:0}
+  #qErr{min-height:0;margin:0 0 6px}#qErr:empty{display:none}
+}
+@media(max-height:600px) and (min-width:600px){#qBody .opts{grid-template-columns:1fr 1fr}}
+@media(max-height:600px) and (max-width:760px){#v-join{padding-top:2px}#v-join .steps-bar{margin:8px 0 10px}#qBody label.opt{min-height:46px;padding-block:2px}#qBody label.opt .oi{width:36px;height:36px}}
 @keyframes oipop{0%{transform:scale(.55) rotate(-12deg)}100%{transform:none}}
 .shake{animation:shake .5s var(--out)}
 @keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
@@ -2110,7 +2141,7 @@ function drawAccount(){
 }
 $('cancelBtn').addEventListener('click',()=>{S.status=S.status==='active'?'cancelled':'active';save();drawAccount();toast(S.status==='active'?'Welcome back. Your plan is active again.':'Cancelled. You keep access until the date shown.')});
 $('retake').addEventListener('click',()=>{S.step=0;save()});
-$('logout').addEventListener('click',()=>{S=blank();save();location.hash='home';toast('Logged out. Demo data cleared.')});
+$('logout').addEventListener('click',()=>{S=blank();save();location.hash='home';toast(APP?'Demo reset.':'Logged out. Demo data cleared.')});
 
 /*WO:JS*/
 /* exercise poses: side view, facing right. Angles: 0 down, 90 forward, 180 up, 270 back */
@@ -2847,8 +2878,12 @@ function drawWkc(){const H=hist(),D=864e5,now=new Date(),dow=(now.getDay()+6)%7,
 $('wkc').addEventListener('click',e=>{const b=e.target.closest('[data-vc]');if(!b||b.dataset.vc===vcMode)return;vcMode=b.dataset.vc;drawWkc();buzz(6)});
 /*/WO:JS*/
 /* router */
+const APP=document.documentElement.classList.contains('app');
+if(APP)$('logout').textContent='Reset demo';
 function drawRoute(){
-  const h=location.hash.slice(1)||'home',client=['plan','progress','account'];
+  let h=location.hash.slice(1)||'home';const client=['plan','progress','account'];
+  if(APP){if(!client.includes(h)&&h!=='join'&&h!=='checkout')h='plan';
+    if(!S.user&&client.includes(h)){const same=location.hash==='#plan';startDemo();if(!same)return;h='plan'}}
   if(client.includes(h)&&!S.user){location.hash='join';return}
   if(h==='checkout'&&!S.pending&&!S.user){location.hash='join';return}
   if(S.step>=Q.length)S.step=0;
@@ -3470,6 +3505,11 @@ hot?.snapshot(()=>{const{pending,...r}=S;return r});
 const boot=d=>{if(d&&d.ans)S={...S,...d};route()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
+/* app mode: keep a copy of the app and its fonts so it opens without a connection */
+if(document.documentElement.classList.contains('app')&&'serviceWorker' in navigator)addEventListener('load',()=>{
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async g=>{
+    await document.fonts.ready;
+    g.active.postMessage(performance.getEntriesByType('resource').map(e=>e.name).filter(u=>/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u)))}).catch(()=>{})});
 </script>
 </body>
 </html>
