@@ -639,9 +639,9 @@ html.wlock,html.wlock body{overflow:hidden}
 .whl{display:flex;flex-direction:column;gap:10px;min-width:0}
 .wvol{display:flex;align-items:flex-end;gap:6px;font-size:44px;line-height:1;transform-origin:left bottom}
 .wvol small{font:600 .9rem Onest,sans-serif;opacity:.85;margin-bottom:1px}
-.wbud{width:92px;height:92px;align-self:start;margin-top:-4px;cursor:default}
+.wbud{width:104px;height:104px;align-self:start;margin:-8px 0 -18px -8px;cursor:default}
 .wsay{grid-column:1/-1;justify-self:end;margin-top:12px;font-size:.86rem;max-width:100%}
-.whero .wsay::after{left:auto;right:34px;top:-6px}
+.whero .wsay{transform:rotate(1.4deg)}.whero .wsay::after{left:auto;right:42px}
 .wseg{grid-column:1/-1;display:flex;gap:4px;margin-top:14px}
 .wseg i{display:block;height:12px;border-radius:12px;background:rgba(14,10,23,.32);overflow:hidden;min-width:10px}
 .wseg u{display:block;height:100%;border-radius:12px;background:#fff;transition:width .6s var(--out)}
@@ -848,7 +848,7 @@ html.wlock,html.wlock body{overflow:hidden}
 .ws.on .wsc>.wcol{animation:wup .55s var(--out)}
 .shero{text-align:center;padding:calc(env(safe-area-inset-top) + 30px) 0 6px}
 .medal{width:150px;height:150px;margin:0 auto;position:relative}
-.medal .rays{position:absolute;inset:-40px;border-radius:50%;background:repeating-conic-gradient(rgba(183,156,255,.18) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:wspin 18s linear infinite}
+.medal .rays{position:absolute;inset:-40px;border-radius:50%;background:repeating-conic-gradient(rgba(183,156,255,.09) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:wspin 18s linear infinite}
 @keyframes wspin{to{transform:rotate(1turn)}}
 .medal svg{position:relative;width:100%;height:100%;animation:wmedal 1s var(--boing)}
 @keyframes wmedal{0%{transform:scale(.2) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
@@ -862,10 +862,10 @@ html.wlock,html.wlock body{overflow:hidden}
 .sbento b small{font:600 .85rem Onest,sans-serif;opacity:.85}
 .sbento .mono{color:var(--soft)}
 .sbento .big .mono{color:#fff}
-.medal .bud{position:relative;width:100%;height:100%}
-.sbub{margin-top:4px;max-width:30ch}
-.shero .sbub::after{left:50%;margin-left:-7px}
-.shero .bubble{color:#1A1230}
+.medal .bud{position:relative;width:100%;height:100%}.mo .medal .bud svg{animation:wmedal 1s var(--boing),bbob 6.4s 1s infinite}
+.sbub{margin-top:-20px;max-width:30ch}
+.shero .sbub::after{left:36%}
+.shero .bubble{color:#F8F5FF}
 .sbento span{font-size:.78rem;color:var(--soft)}
 .sbento .big{grid-column:1/-1;border:0;color:#fff;padding:18px;border-radius:28px}
 .sbento .big b{font-size:clamp(2.6rem,2rem + 3vw,3.2rem);margin:14px 0 10px}
@@ -940,18 +940,19 @@ html.wlock,html.wlock body{overflow:hidden}
 .dchip{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:650;padding:.34em .8em;border-radius:100px;background:rgba(255,255,255,.2);color:#fff;white-space:nowrap;}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 
-/* buddy */
+/* buddy: it breathes slowly (in for 2.6 seconds, out for 3.8). The whole picture moves as one layer, so it costs almost nothing */
 .bud{display:block;position:relative}
-.bud svg{width:100%;height:100%;overflow:visible;display:block}
-.bud .bb{animation:bbob 3.6s ease-in-out infinite;transform-origin:60px 100px}
-@keyframes bbob{50%{transform:translateY(-4px) scale(1.02,.98)}}
-.bud.pop .bb{animation:bpop .75s var(--boing)}
+.bud svg{width:100%;height:100%;overflow:visible;display:block;transform-origin:50% 88%}
+.bud svg.old{position:absolute;inset:0}
+.mo .bud svg{animation:bbob 6.4s infinite}
+@keyframes bbob{0%,100%{transform:none;animation-timing-function:cubic-bezier(.45,.05,.4,1)}41%{transform:translateY(-1.6%) scale(1.022,1.045);animation-timing-function:cubic-bezier(.4,0,.35,1)}}
+.mo .bud.pop{animation:bswell .9s cubic-bezier(.3,1.35,.5,1)}
+@keyframes bswell{0%{transform:scale(.93)}45%{transform:translateY(-4px) scale(1.05)}100%{transform:none}}
 @keyframes bpop{0%{transform:scale(.82)}45%{transform:translateY(-8px) scale(1.12)}100%{transform:none}}
-.bubble{position:relative;display:inline-block;background:#fff;color:#1A1230;border-radius:18px;padding:9px 13px;font-size:.84rem;font-weight:600;line-height:1.35;box-shadow:0 14px 34px -14px rgba(0,0,0,.65)}
-.bubble::after{content:"";position:absolute;left:24px;top:-6px;width:14px;height:14px;background:#fff;border-radius:3px;transform:rotate(45deg)}
-.bubble.up::after{top:auto;bottom:-6px}
-.bubble.in{animation:bin .45s var(--boing)}
-@keyframes bin{from{transform:scale(.85);opacity:0}}
+.bubble{position:relative;z-index:1;display:inline-block;background:linear-gradient(170deg,rgba(46,34,84,.94),rgba(24,16,48,.94));color:#F8F5FF;border-radius:17px;padding:10px 15px;font-size:.86rem;font-weight:600;line-height:1.38;text-wrap:balance;transform:rotate(-2.2deg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.14),0 16px 34px -16px rgba(5,3,10,.8)}
+.bubble::after{content:"";position:absolute;left:28px;top:-10px;width:18px;height:11px;background:#2F2356;clip-path:path('M0 11C6 9.500 10.500 6 12.500 0C13 5.500 14.500 9 18 11Z')}
+.bubble.in{animation:bin .5s var(--out)}
+@keyframes bin{from{transform:translateY(-6px) rotate(0) scale(.94);opacity:0}}
 
 /* dashboard */
 #dash{margin-bottom:1.2rem}
@@ -983,14 +984,15 @@ html.wlock,html.wlock body{overflow:hidden}
 .sgrid>div:first-child{border:0}
 .sgrid b{display:flex;align-items:flex-end;gap:4px;font-size:22px;font-weight:600}
 .sgrid b small{font:600 .7rem Onest,sans-serif;opacity:.8}
-.budc{border-radius:30px;padding:18px;background:radial-gradient(120% 80% at 50% 0%,rgba(122,92,255,.28),transparent 60%),var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.budc{border-radius:30px;padding:18px;background:radial-gradient(120% 80% at 50% 0%,var(--bt,rgba(122,92,255,.3)),transparent 62%),var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
 .budc .mood{font-size:.74rem;padding:.3em .8em}
 .budc .mood i{background:var(--mint)}
-.budw{position:relative;width:150px;height:150px;margin:2px auto 0}
-.budw .orbit{position:absolute;inset:0;border-radius:50%;border:2px dotted rgba(183,156,255,.45);animation:wspin 30s linear infinite}
-.budw .bud{position:absolute;inset:16px}
-.budc .bubble{align-self:center;text-align:center;max-width:30ch}
-.budc .bubble::after{left:50%;margin-left:-7px}
+.budw{width:176px;height:176px;margin:4px auto 0}
+.budw .bud{width:100%;height:100%}
+.budc[data-m=happy]{--bt:rgba(63,208,212,.26)}.budc[data-m=proud]{--bt:rgba(242,163,199,.28)}
+.budc[data-m=happy] .mood i{background:var(--aqua)}.budc[data-m=proud] .mood i{background:#F2A3C7}
+.budc .bubble{align-self:center;text-align:center;text-wrap:balance;max-width:29ch;margin:-34px 0 4px}
+.budc .bubble::after{left:32%}
 .hearts{display:flex;align-items:center;gap:5px;justify-content:center}
 .hearts svg{width:20px;height:20px}
 .hearts .lvl{margin-left:6px;font-size:.72rem;font-weight:700;padding:.25em .7em;border-radius:100px;background:rgba(255,255,255,.08);color:var(--soft)}
@@ -1569,7 +1571,7 @@ html.quiz body{min-height:0;padding-bottom:0}
 .brg{position:absolute;border-radius:50%;inset:12%;transform:scale(var(--b));background:radial-gradient(circle at 40% 32%,rgba(183,156,255,.55),rgba(63,208,212,.22) 70%)}
 .brg.b{inset:20%;transform:scale(calc(.35 + var(--b)*.72));background:radial-gradient(circle at 40% 32%,rgba(201,184,255,.6),rgba(92,103,255,.35) 75%)}
 .brg.c{inset:3%;background:radial-gradient(circle,transparent 58%,rgba(143,227,207,.22) 100%);transform:scale(calc(.2 + var(--b)*.78))}
-.brw .bud{width:44%;height:44%;transform:scale(calc(.5 + var(--b)*.52))}.brw .bud .bb{animation:none}
+.brw .bud{width:44%;height:44%;transform:scale(calc(.5 + var(--b)*.52))}.mo .brw .bud svg{animation:none}
 .brk{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4),inset 0 0 0 9px #fff,inset 0 0 0 20px #3FD0D4;cursor:grab;transition:scale .4s var(--spring)}
 .brw.held .brk{scale:1.35}.brk:focus-visible{outline:3px solid var(--aqua);outline-offset:3px}
 .brc{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:1.7rem;min-height:1.3em;letter-spacing:-.02em}
@@ -1597,7 +1599,6 @@ html.quiz body{min-height:0;padding-bottom:0}
 .wef h2{font-size:clamp(2.1rem,9vw,2.8rem);text-wrap:balance}
 .efl{font-size:1.1rem;font-weight:600;min-height:1.6em}.efl b{display:inline-block;font-family:Fraunces,Georgia,serif;font-size:1.5rem;margin-right:.2em}
 .efbud{width:min(46vw,190px,26vh);aspect-ratio:1;margin:6px auto 10px;transform:scale(calc(.94 + var(--ek,.5)*.16))}
-.efbud .bb{animation-duration:3.4s}
 .sw1{animation:swt 1.5s ease-in infinite}.sw2{animation:swt 1.5s .7s ease-in infinite}@keyframes swt{0%{transform:translateY(-4px);opacity:0}30%{opacity:1}100%{transform:translateY(16px);opacity:0}}
 .efb{position:relative;display:flex;align-items:flex-end;gap:5px;height:138px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .efb input[type=range]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;pointer-events:none;margin:0;padding:0;border:0}
@@ -1717,8 +1718,8 @@ html.wlock .toast{bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .mo .pwk i.cur{animation:cur 2.6s 1.2s ease-in-out infinite}@keyframes cur{50%{opacity:.45}}
 
 /* the buddy blinks and looks at your finger */
-.bud .fa{transition:transform .35s var(--out)}
-.mo .bud .e-calm{animation:blink 5.200s infinite;transform-box:fill-box;transform-origin:50% 50%}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+.bud .fa{transition:transform .7s var(--out)}
+.bud .ey{transform-box:fill-box;transform-origin:50% 50%}.wrest .bx,.wmini .bx{display:none}
 @media(prefers-reduced-motion:reduce){.wpr{clip-path:inset(0 0 0 0 round 29px)}#wFin.ready,.sw1,.sw2,.wsr.hit::after,.wsr.pr .pv em{animation:none}.wsr.hit::after{display:none}}
 /*/AM:CSS*/
 </style>
@@ -1729,8 +1730,28 @@ html.wlock .toast{bottom:calc(env(safe-area-inset-bottom) + 96px)}
   <defs>
     <linearGradient id="rg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#7A5CFF"/><stop offset=".5" stop-color="#3FD0D4"/><stop offset="1" stop-color="#F2B5D4"/></linearGradient>
     <linearGradient id="xg" gradientUnits="userSpaceOnUse" x1="14" y1="10" x2="86" y2="92"><stop offset="0" stop-color="#7A5CFF"/><stop offset=".55" stop-color="#2EC5CE"/><stop offset="1" stop-color="#F09BC6"/></linearGradient>
-    <radialGradient id="bdg" cx=".38" cy=".3" r=".78"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#EDE6FF"/><stop offset="1" stop-color="#BCA8FF"/></radialGradient>
-    <linearGradient id="bdc" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8A6CFF"/><stop offset="1" stop-color="#3FD0D4"/></linearGradient>
+    <!-- the buddy: body, soft edge and glow for each mood -->
+    <linearGradient id="bb-calm" gradientUnits="userSpaceOnUse" x1="0" y1="19" x2="0" y2="115"><stop offset="0" stop-color="#E2DBFF"/><stop offset="0.2" stop-color="#9184FF"/><stop offset="0.54" stop-color="#7058F0"/><stop offset="0.64" stop-color="#7058F0" stop-opacity="0.88"/><stop offset="0.74" stop-color="#7058F0" stop-opacity="0.62"/><stop offset="0.84" stop-color="#7058F0" stop-opacity="0.32"/><stop offset="0.93" stop-color="#7058F0" stop-opacity="0.1"/><stop offset="1" stop-color="#7058F0" stop-opacity="0"/></linearGradient>
+    <linearGradient id="bs-calm" gradientUnits="userSpaceOnUse" x1="0" y1="19" x2="0" y2="115"><stop offset="0.1" stop-color="#9184FF" stop-opacity="0"/><stop offset="0.5" stop-color="#7058F0" stop-opacity="0.2"/><stop offset="0.74" stop-color="#7058F0" stop-opacity="0.18"/><stop offset="1" stop-color="#7058F0" stop-opacity="0"/></linearGradient>
+    <radialGradient id="bg-calm"><stop offset="0.3" stop-color="#8A74FF" stop-opacity="0.42"/><stop offset="0.66" stop-color="#8A74FF" stop-opacity="0.14"/><stop offset="1" stop-color="#8A74FF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bb-happy" gradientUnits="userSpaceOnUse" x1="0" y1="19" x2="0" y2="115"><stop offset="0" stop-color="#D9FCF4"/><stop offset="0.2" stop-color="#3CBBC6"/><stop offset="0.54" stop-color="#4585E4"/><stop offset="0.64" stop-color="#4585E4" stop-opacity="0.88"/><stop offset="0.74" stop-color="#4585E4" stop-opacity="0.62"/><stop offset="0.84" stop-color="#4585E4" stop-opacity="0.32"/><stop offset="0.93" stop-color="#4585E4" stop-opacity="0.1"/><stop offset="1" stop-color="#4585E4" stop-opacity="0"/></linearGradient>
+    <linearGradient id="bs-happy" gradientUnits="userSpaceOnUse" x1="0" y1="19" x2="0" y2="115"><stop offset="0.1" stop-color="#3CBBC6" stop-opacity="0"/><stop offset="0.5" stop-color="#4585E4" stop-opacity="0.2"/><stop offset="0.74" stop-color="#4585E4" stop-opacity="0.18"/><stop offset="1" stop-color="#4585E4" stop-opacity="0"/></linearGradient>
+    <radialGradient id="bg-happy"><stop offset="0.3" stop-color="#3FD0D4" stop-opacity="0.42"/><stop offset="0.66" stop-color="#3FD0D4" stop-opacity="0.14"/><stop offset="1" stop-color="#3FD0D4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bb-proud" gradientUnits="userSpaceOnUse" x1="0" y1="19" x2="0" y2="115"><stop offset="0" stop-color="#FFE8F3"/><stop offset="0.2" stop-color="#E285BE"/><stop offset="0.54" stop-color="#A56BEC"/><stop offset="0.64" stop-color="#A56BEC" stop-opacity="0.88"/><stop offset="0.74" stop-color="#A56BEC" stop-opacity="0.62"/><stop offset="0.84" stop-color="#A56BEC" stop-opacity="0.32"/><stop offset="0.93" stop-color="#A56BEC" stop-opacity="0.1"/><stop offset="1" stop-color="#A56BEC" stop-opacity="0"/></linearGradient>
+    <linearGradient id="bs-proud" gradientUnits="userSpaceOnUse" x1="0" y1="19" x2="0" y2="115"><stop offset="0.1" stop-color="#E285BE" stop-opacity="0"/><stop offset="0.5" stop-color="#A56BEC" stop-opacity="0.2"/><stop offset="0.74" stop-color="#A56BEC" stop-opacity="0.18"/><stop offset="1" stop-color="#A56BEC" stop-opacity="0"/></linearGradient>
+    <radialGradient id="bg-proud"><stop offset="0.3" stop-color="#F2A3C7" stop-opacity="0.42"/><stop offset="0.66" stop-color="#F2A3C7" stop-opacity="0.14"/><stop offset="1" stop-color="#F2A3C7" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bb-sleepy" gradientUnits="userSpaceOnUse" x1="0" y1="19" x2="0" y2="115"><stop offset="0" stop-color="#B4BCF8"/><stop offset="0.2" stop-color="#6468DA"/><stop offset="0.54" stop-color="#5547C4"/><stop offset="0.64" stop-color="#5547C4" stop-opacity="0.88"/><stop offset="0.74" stop-color="#5547C4" stop-opacity="0.62"/><stop offset="0.84" stop-color="#5547C4" stop-opacity="0.32"/><stop offset="0.93" stop-color="#5547C4" stop-opacity="0.1"/><stop offset="1" stop-color="#5547C4" stop-opacity="0"/></linearGradient>
+    <linearGradient id="bs-sleepy" gradientUnits="userSpaceOnUse" x1="0" y1="19" x2="0" y2="115"><stop offset="0.1" stop-color="#6468DA" stop-opacity="0"/><stop offset="0.5" stop-color="#5547C4" stop-opacity="0.2"/><stop offset="0.74" stop-color="#5547C4" stop-opacity="0.18"/><stop offset="1" stop-color="#5547C4" stop-opacity="0"/></linearGradient>
+    <radialGradient id="bg-sleepy"><stop offset="0.3" stop-color="#6F6BEA" stop-opacity="0.42"/><stop offset="0.66" stop-color="#6F6BEA" stop-opacity="0.14"/><stop offset="1" stop-color="#6F6BEA" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bb-warm" gradientUnits="userSpaceOnUse" x1="0" y1="19" x2="0" y2="115"><stop offset="0" stop-color="#FFE3D8"/><stop offset="0.2" stop-color="#F58A8E"/><stop offset="0.54" stop-color="#D45FA6"/><stop offset="0.64" stop-color="#D45FA6" stop-opacity="0.88"/><stop offset="0.74" stop-color="#D45FA6" stop-opacity="0.62"/><stop offset="0.84" stop-color="#D45FA6" stop-opacity="0.32"/><stop offset="0.93" stop-color="#D45FA6" stop-opacity="0.1"/><stop offset="1" stop-color="#D45FA6" stop-opacity="0"/></linearGradient>
+    <linearGradient id="bs-warm" gradientUnits="userSpaceOnUse" x1="0" y1="19" x2="0" y2="115"><stop offset="0.1" stop-color="#F58A8E" stop-opacity="0"/><stop offset="0.5" stop-color="#D45FA6" stop-opacity="0.2"/><stop offset="0.74" stop-color="#D45FA6" stop-opacity="0.18"/><stop offset="1" stop-color="#D45FA6" stop-opacity="0"/></linearGradient>
+    <radialGradient id="bg-warm"><stop offset="0.3" stop-color="#FF9FA8" stop-opacity="0.42"/><stop offset="0.66" stop-color="#FF9FA8" stop-opacity="0.14"/><stop offset="1" stop-color="#FF9FA8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="bg-w"><stop offset=".4" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b-hl"><stop offset="0" stop-color="#fff" stop-opacity="0.8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b-aq"><stop offset="0" stop-color="#5BE0E0" stop-opacity="0.55"/><stop offset="1" stop-color="#5BE0E0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b-pk"><stop offset="0" stop-color="#FFA9D2" stop-opacity="0.6"/><stop offset="1" stop-color="#FFA9D2" stop-opacity="0"/></radialGradient>
+    <linearGradient id="b-ey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#EAE3FF"/></linearGradient>
+    <linearGradient id="b-hp" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="80"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#D6CBFF"/></linearGradient>
     <linearGradient id="kbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3150"/><stop offset="1" stop-color="#120b20"/></linearGradient>
     <linearGradient id="hpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9d2ff"/></linearGradient>
     <linearGradient id="mng" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3D6"/><stop offset="1" stop-color="#D9C8FF"/></linearGradient>
@@ -2952,12 +2973,12 @@ function woTick(){
   const t=clock(Date.now()-S.wo.t0);$('wTime').textContent=t;$('wPillT').textContent=t;
   const r=S.wo.rest,R=$('wRest');
   if(r){const left=(r.end-Date.now())/1000;
-    if(left<=0){if(!R.classList.contains('end')){R.classList.add('end');$('wRestBud').innerHTML=buddy('happy');say('calm','Rest done. Ready when you are.');$('wRestT').textContent='Go';$('wRestS').textContent='Next set when ready.';$('wRestR').style.strokeDashoffset=0;buzz([30,60,30]);r.done=Date.now()}
+    if(left<=0){if(!R.classList.contains('end')){R.classList.add('end');budSet($('wRestBud'),'happy');say('calm','Rest done. Ready when you are.');$('wRestT').textContent='Go';$('wRestS').textContent='Next set when ready.';$('wRestR').style.strokeDashoffset=0;buzz([30,60,30]);r.done=Date.now()}
       if(Date.now()-(r.done||0)>3500){S.wo.rest=null;save();R.hidden=true}}
     else{R.hidden=false;R.classList.remove('end');$('wRestT').textContent=clock(left*1000+999);$('wRestS').textContent=left>r.dur*.5?'In for 4, out for 6.':'Next set soon.';$('wRestR').style.strokeDashoffset=(1-left/r.dur).toFixed(4)}}
   else R.hidden=true;
 }
-function woRest(sec){if(!S.wo)return;S.wo.rest={end:Date.now()+sec*1000,dur:sec};save();$('wRest').classList.remove('end');$('wRestBud').innerHTML=buddy('sleepy');woTick()}
+function woRest(sec){if(!S.wo)return;S.wo.rest={end:Date.now()+sec*1000,dur:sec};save();$('wRest').classList.remove('end');budSet($('wRestBud'),'sleepy');woTick()}
 function woRestEnd(){if(!S.wo)return;S.wo.rest=null;save();woTick()}
 function woPill(){const p=$('wPill'),show=!!(S.wo&&S.user&&!$('wo').classList.contains('on')&&$('v-client').classList.contains('on'));if(show&&p.hidden&&!still)p.classList.add('in');p.hidden=!show;if(show){$('wPillN').textContent=S.wo.name;woTickOn()}}
 
@@ -2979,7 +3000,7 @@ function woHud(bump){
   $('wVolM').textContent=vol?fmtN(vol)+' kg':`${done} of ${all}`;$('wLine').style.transform=`scaleX(${all?(done/all).toFixed(4):0})`;$('wFin').classList.toggle('ready',done>0&&done===all);
   woCar();
 }
-function say(m,t){W.mood=m;W.say=t;const b=$('wBud'),p=$('wSay');$('wMini').innerHTML=buddy(m);if(!b)return;b.innerHTML=buddy(m);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');p.textContent=t;p.classList.remove('in');void p.offsetWidth;p.classList.add('in')}
+function say(m,t){W.mood=m;W.say=t;const b=$('wBud'),p=$('wSay');budSet($('wMini'),m);if(!b)return;budSet(b,m);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');p.textContent=t;p.classList.remove('in');void p.offsetWidth;p.classList.add('in')}
 const CHEER=['Nice set.','Smooth. Keep that tempo.','Lovely control.','Strong and steady.','That’s it. Breathe out as you push.','Good work. Shoulders soft.'];
 function woCar(){const c=$('wCar');if(!S.wo||!S.wo.ex.length){c.hidden=true;c.innerHTML='';c.dataset.sig='';return}c.hidden=false;
   const cur=S.wo.ex.findIndex(e=>e.sets.some(s=>!s.ok)),sig=S.wo.ex.map(e=>e.id).join();
@@ -3265,21 +3286,22 @@ const kfmt=v=>v>=1000?(Math.round(v/100)/10)+'k':String(Math.round(v));
 function tweenDm(el,a,b,f){f=f||fmtN;if(still||a===b){el.innerHTML=dm(f(b));return}const t0=performance.now();cancelAnimationFrame(el._r);
   const st=t=>{const k=Math.min(1,(t-t0)/700),v=a+(b-a)*(1-(1-k)**3);el.innerHTML=dm(f(Math.round(v)));if(k<1)el._r=requestAnimationFrame(st)};el._r=requestAnimationFrame(st)}
 
-/* the buddy: a breath orb with headphones */
-function buddy(m){m=m||'calm';const E='#1C1440';
-  const eyes={calm:`<ellipse cx="47" cy="61" rx="4.6" ry="6.2" fill="${E}"/><ellipse cx="73" cy="61" rx="4.6" ry="6.2" fill="${E}"/><circle cx="48.8" cy="58.4" r="1.7" fill="#fff"/><circle cx="74.8" cy="58.4" r="1.7" fill="#fff"/>`,
-    happy:`<path d="M41 63q6-8.5 12 0M67 63q6-8.5 12 0" stroke="${E}" stroke-width="3.8" fill="none" stroke-linecap="round"/>`,
-    proud:[47,73].map(x=>`<path transform="translate(${x} 60)" d="M0-8l2.4 5 5.4.7-4 3.7 1.1 5.4L0 4.1l-4.9 2.7 1.1-5.4-4-3.7 5.4-.7z" fill="#FFC94D" stroke="#E8A21C" stroke-width=".8"/>`).join(''),
-    sleepy:`<path d="M41 61q6 5.5 12 0M67 61q6 5.5 12 0" stroke="${E}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`}[m]||'';
-  const mouth=m==='sleepy'?`<ellipse cx="60" cy="75" rx="3" ry="3.4" fill="${E}"/>`:m==='calm'?`<path d="M53.5 72q6.5 5.5 13 0" stroke="${E}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`
-    :`<path d="M51.5 70h17q-1 11-8.5 11t-8.5-11z" fill="${E}"/><path d="M55.5 77.5q4.5 3.4 9 0" fill="#F27BA8"/>`;
-  return `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="25" ry="4.5" fill="#000" opacity=".28"/><g class="bb">
-    <circle cx="60" cy="64" r="38" fill="url(#bdg)"/><ellipse cx="45" cy="42" rx="12" ry="6.5" fill="#fff" opacity=".7" transform="rotate(-28 45 42)"/>
-    <path d="M27 60a33 33 0 0 1 66 0" fill="none" stroke="#2B2160" stroke-width="5.5" stroke-linecap="round"/>
-    <rect x="16" y="52" width="15" height="25" rx="7.5" fill="url(#bdc)"/><rect x="89" y="52" width="15" height="25" rx="7.5" fill="url(#bdc)"/>
-    <ellipse cx="39.5" cy="72" rx="6" ry="3.6" fill="#F2B5D4" opacity=".95"/><ellipse cx="80.5" cy="72" rx="6" ry="3.6" fill="#F2B5D4" opacity=".95"/><g class="fa"><g class="ey e-${m}">${eyes}</g>${mouth}</g></g>
-    ${m==='sleepy'?'<text x="94" y="30" font-size="15" font-weight="800" fill="#B79CFF" font-family="Onest,sans-serif">z</text><text x="104" y="18" font-size="10" font-weight="800" fill="#B79CFF" opacity=".7" font-family="Onest,sans-serif">z</text>':''}
-    ${m==='proud'?'<path d="M14 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM102 34l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#FFE3A3"/>':''}</svg>`}
+/* the buddy: a small soft light with headphones. The body melts into mist, and the colour shows the mood:
+   violet is calm, aqua is happy, pink is proud, night blue is resting */
+const BD='M60 19C88 19 106 39 106.500 66C107.500 91 92 115 60 115S12.500 91 13.500 66C14 39 32 19 60 19Z',BW='fill="none" stroke="#fff" stroke-linecap="round"';
+const budBody=m=>[1.13,1.085,1.04].map(k=>`<path d="${BD}" transform="translate(${(60-60*k).toFixed(1)} ${(72-72*k).toFixed(1)}) scale(${k})" fill="url(#bs-${m})"/>`).join('')+`<path d="${BD}" fill="url(#bb-${m})"/>`;
+const BHP='<path d="M12.800 64C12.800 36 32.500 16.500 60 16.500S107.200 36 107.200 64" fill="none" stroke="url(#b-hp)" stroke-width="4.200" stroke-linecap="round"/><rect x="7" y="54" width="13" height="26" rx="6.500" fill="url(#b-hp)"/><rect x="100" y="54" width="13" height="26" rx="6.500" fill="url(#b-hp)"/>';
+const budTint='<ellipse cx="32" cy="80" rx="26" ry="24" fill="url(#b-aq)" opacity=".65"/><ellipse cx="88" cy="80" rx="26" ry="24" fill="url(#b-pk)" opacity=".65"/>',budShine='<ellipse cx="60" cy="32" rx="29" ry="12" fill="url(#b-hl)"/>';
+function buddy(m){m=m||'calm';const arc=(y,d,w)=>`<path d="M35.500 ${y}q8 ${d} 16 0M68.500 ${y}q8 ${d} 16 0" ${BW} stroke-width="${w}"/>`,joy=m==='happy'||m==='proud';
+  const eyes=joy?arc(67,-12,5):m==='sleepy'?arc(63,8.500,4.400):'<ellipse cx="43.500" cy="63" rx="8" ry="10.200" fill="url(#b-ey)"/><ellipse cx="76.500" cy="63" rx="8" ry="10.200" fill="url(#b-ey)"/>';
+  const mouth=joy?`<path d="M55 72.500q5 6 10 0" ${BW} stroke-width="3"/>`:m==='sleepy'?'<ellipse cx="60" cy="75.500" rx="2.200" ry="2.500" fill="#fff" opacity=".9"/>':`<path d="M56.500 73.500q3.500 3.400 7 0" ${BW} stroke-width="2.800"/>`;
+  return `<svg viewBox="0 0 120 120" data-m="${m}" aria-hidden="true"><ellipse cx="60" cy="68" rx="64" ry="58" fill="url(#bg-${m})"/>${budBody(m)}${m==='calm'?budTint:''}${budShine}${BHP}
+    <g class="fa"><ellipse cx="34" cy="77" rx="6.400" ry="3.900" fill="#FFB8DA" opacity=".8"/><ellipse cx="86" cy="77" rx="6.400" ry="3.900" fill="#FFB8DA" opacity=".8"/><g class="ey e-${m}">${eyes}</g>${mouth}</g>
+    ${m==='sleepy'?`<g class="bx" fill="none" stroke="#C9C0FF" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M103 24h7.500l-7.500 8.500h7.500"/><path d="M114 9h5.500l-5.500 6.500h5.500" opacity=".7"/></g>`:''}${m==='proud'?'<path class="bx" d="M9 22l2.200 5.300 5.300 2.200-5.300 2.200L9 37l-2.200-5.300-5.300-2.200 5.300-2.200zM111 14l1.700 4.300 4.300 1.700-4.300 1.700-1.700 4.300-1.700-4.300-4.300-1.700 4.300-1.700z" fill="#FFE9B8"/>':''}</svg>`}
+/* a new mood: the new colour and face fade in over the old ones, so nothing jumps */
+function budSet(el,m){if(!el)return;const o=el.lastElementChild;if(o&&o.dataset.m===m)return;if(!o||still||!o.animate||!el.offsetWidth){el.innerHTML=buddy(m);return}
+  [...el.children].forEach(c=>c!==o&&c.remove());o.classList.add('old');o.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>o.remove();
+  el.insertAdjacentHTML('beforeend',buddy(m));el.lastElementChild.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'})}
 const HEART=f=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="${f?'#F2A3C7':'none'}" stroke="${f?'#F2A3C7':'rgba(246,242,255,.35)'}" stroke-width="2"/></svg>`;
 
 /* rolling 7-day training score: sessions, volume against the 7 days before, and records */
@@ -3318,8 +3340,8 @@ function drawDash(plan,anim){ensureHist();
           <span class="gwhy" aria-hidden="true">${[['Sessions',55],['Volume',25],['Records',20]].map(([l,m],i)=>`<span style="--i:${i}"><i></i>${l}<b>${Math.round(T.q[i])}<small>/${m}</small></b></span>`).join('')}</span></button>
         <div class="gdelta"><span class="dchip">${d>0?`<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>+${d} vs the week before`:sc>=70?'Strong, steady rhythm':'Every session lifts this score'}</span></div>
         <div class="sgrid glass"><div><span class="mono">Sessions</span><b>${dm(T.w.n)}</b></div><div><span class="mono">Volume</span><b>${dm(kfmt(T.w.vol))}<small>kg</small></b></div><div><span class="mono">Streak</span><b>${dm(S.streak)}<small>wk</small></b></div></div></div>
-      <div class="budc"><div class="srow"><span class="mono">Your buddy</span><span class="chip mood"><i></i>${{calm:'Calm',happy:'Happy',proud:'Proud'}[mood]}</span></div>
-        <div class="budw"><span class="orbit" aria-hidden="true"></span><div class="bud" id="dBud">${buddy(mood)}</div></div>
+      <div class="budc" data-m="${mood}"><div class="srow"><span class="mono">Your buddy</span><span class="chip mood"><i></i>${{calm:'Calm',happy:'Happy',proud:'Proud'}[mood]}</span></div>
+        <div class="budw"><div class="bud" id="dBud">${buddy(mood)}</div></div>
         <p class="bubble">${msg}</p>
         <div class="hearts" role="img" aria-label="${doneN} of ${plan.length} sessions this week, level ${lvl(x)}">${plan.map((_,i)=>HEART(S.done[i])).join('')}<span class="lvl">Lvl ${lvl(x)}</span></div>
         <div class="xpb"><i style="width:${(x%500)/5}%"></i></div><p class="small">${500-x%500} XP to level ${lvl(x)+1}</p></div>
@@ -4100,8 +4122,8 @@ function brClose(done,y){const b=$('wBr');if(b.hidden||b.classList.contains('bye
 function brDraw(u){BR.u=u;const a=u*2*Math.PI-Math.PI/2;$('brR').style.strokeDashoffset=(1-u).toFixed(4);$('brK').style.translate=`${(Math.cos(a)*146/160*50).toFixed(2)}cqw ${(Math.sin(a)*146/160*50).toFixed(2)}cqw`}
 function brTick(t){const b=$('wBr'),r=S.wo&&S.wo.rest;if(b.hidden)return;if(!r&&!BR.end){brClose(1);return}
   const left=r?(r.end-Date.now())/1000:0,w=$('brW');
-  if(left<=0){if(!BR.end){BR.end=t;b.classList.add('go');$('brT').textContent='Go';brSay('Your turn');$('brBud').innerHTML=buddy('happy');brDraw(1);buzz([30,60,30]);w.style.setProperty('--b',1.12);snd.breath('',0)}if(t-BR.end>1100){brClose(1);return}BR.raf=requestAnimationFrame(brTick);return}
-  brDraw(clamp(left/r.dur));const s=Math.ceil(left);if(s!==BR.n){BR.n=s;$('brT').textContent=s>3?clock(s*1000):s;const k=$('brK');k.setAttribute('aria-valuemax',Math.round(r.dur));k.setAttribute('aria-valuenow',s);k.setAttribute('aria-valuetext',clock(s*1000));if(s<=3){if(s===3){$('brBud').innerHTML=buddy('calm')}anim($('brT'),[{transform:'scale(1.7)',opacity:.2},{transform:'none',opacity:1}],{duration:520,ez:'--spring'});buzz(12)}}
+  if(left<=0){if(!BR.end){BR.end=t;b.classList.add('go');$('brT').textContent='Go';brSay('Your turn');budSet($('brBud'),'happy');brDraw(1);buzz([30,60,30]);w.style.setProperty('--b',1.12);snd.breath('',0)}if(t-BR.end>1100){brClose(1);return}BR.raf=requestAnimationFrame(brTick);return}
+  brDraw(clamp(left/r.dur));const s=Math.ceil(left);if(s!==BR.n){BR.n=s;$('brT').textContent=s>3?clock(s*1000):s;const k=$('brK');k.setAttribute('aria-valuemax',Math.round(r.dur));k.setAttribute('aria-valuenow',s);k.setAttribute('aria-valuetext',clock(s*1000));if(s<=3){if(s===3){budSet($('brBud'),'calm')}anim($('brT'),[{transform:'scale(1.7)',opacity:.2},{transform:'none',opacity:1}],{duration:520,ez:'--spring'});buzz(12)}}
   if(!still){const e=(t-BR.t0)/1000%10,inn=e<4,k=inn?e/4:1-(e-4)/6;w.style.setProperty('--b',(.8+.32*(k*k*(3-2*k))).toFixed(4));if(BR.ph!==+inn){BR.ph=+inn;brSay(inn?'Breathe in':'Breathe out');snd.breath(inn?'in':'out',inn?4:6)}}else brSay('In for 4, out for 6');
   BR.raf=requestAnimationFrame(brTick)}
 $('wRestO').addEventListener('click',()=>{if($('wRest').classList.contains('end'))woRestEnd();else brOpen()});
@@ -4128,19 +4150,18 @@ const EFS=[[24,132,144],[84,94,236],[142,92,222],[200,70,130],[212,80,68]];
 const effCol=n=>{const k=clamp((n-1)/9)*(EFS.length-1),i=Math.min(EFS.length-2,Math.floor(k)),a=EFS[i],b=EFS[i+1];return`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*(k-i))).join(',')})`};
 const effTip=n=>n<=4?'There is more in you. Add a little weight next time.':n<=8?'The right zone. This is where you grow.':'A big effort. Sleep well and take the next one easier.';
 /* one face, drawn from the effort: eyes, brows, mouth, cheeks and sweat all move together */
-function effFace(k){const E='#1C1440',L=(p)=>{for(let i=1;i<p.length;i++)if(k<=p[i][0]){const a=p[i-1],b=p[i],u=(k-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*u}return p[p.length-1][1]},f=v=>v.toFixed(2);
-  const ry=L([[0,1.2],[.3,6.200],[.6,5.200],[.85,3],[1,1.300]]),by=L([[0,-3],[.45,-1],[1,3.400]]),bt=L([[0,-1.500],[.4,0],[1,4.600]]),bo=L([[0,0],[.35,0],[.55,1],[1,1]]),mw=L([[0,6],[.4,8],[.7,7],[1,6.400]]),mc=L([[0,5],[.45,7],[.7,2],[1,-1]]),mo=L([[0,0],[.45,0],[.72,2.600],[1,6.600]]),sw=L([[0,0],[.62,0],[.8,1],[1,1]]),hot=L([[0,0],[.4,0],[1,.62]]);
-  return`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="25" ry="4.500" fill="#000" opacity=".28"/><g class="bb"><circle cx="60" cy="64" r="38" fill="url(#bdg)"/><circle cx="60" cy="64" r="38" fill="#FF5E7E" opacity="${f(hot)}"/><ellipse cx="45" cy="42" rx="12" ry="6.500" fill="#fff" opacity=".7" transform="rotate(-28 45 42)"/>
-    <path d="M27 60a33 33 0 0 1 66 0" fill="none" stroke="#2B2160" stroke-width="5.500" stroke-linecap="round"/><rect x="16" y="52" width="15" height="25" rx="7.500" fill="url(#bdc)"/><rect x="89" y="52" width="15" height="25" rx="7.500" fill="url(#bdc)"/>
-    <ellipse cx="39.500" cy="73" rx="${f(6+k*2)}" ry="${f(3.600+k*1.200)}" fill="#F2B5D4" opacity=".95"/><ellipse cx="80.500" cy="73" rx="${f(6+k*2)}" ry="${f(3.600+k*1.200)}" fill="#F2B5D4" opacity=".95"/>
-    <ellipse cx="47" cy="61" rx="4.800" ry="${f(ry)}" fill="${E}"/><ellipse cx="73" cy="61" rx="4.800" ry="${f(ry)}" fill="${E}"/><circle cx="48.800" cy="58.500" r="${f(Math.min(1.700,ry*.3))}" fill="#fff"/><circle cx="74.800" cy="58.500" r="${f(Math.min(1.700,ry*.3))}" fill="#fff"/>
-    <path d="M41 ${f(50+by-bt*.4)}L53 ${f(50+by+bt)}M79 ${f(50+by-bt*.4)}L67 ${f(50+by+bt)}" stroke="${E}" stroke-width="3" stroke-linecap="round" opacity="${f(bo)}"/>
-    <path d="M${f(60-mw)} ${f(74-mo*.3)}Q60 ${f(74+mc)} ${f(60+mw)} ${f(74-mo*.3)}Q60 ${f(74+mc+mo*2.200)} ${f(60-mw)} ${f(74-mo*.3)}Z" fill="${E}" stroke="${E}" stroke-width="3.200" stroke-linejoin="round"/></g>
-    <g opacity="${f(sw)}" fill="#A8E6F5"><path class="sw1" d="M97 36c3.500 5 5 7.400 5 9.800a5 5 0 0 1-10 0c0-2.400 1.500-4.800 5-9.800z"/><path class="sw2" d="M22 30c2.600 3.700 3.700 5.500 3.700 7.300a3.700 3.700 0 0 1-7.400 0c0-1.800 1.100-3.600 3.700-7.300z"/></g></svg>`}
+function effFace(k){const L=(p)=>{for(let i=1;i<p.length;i++)if(k<=p[i][0]){const a=p[i-1],b=p[i],u=(k-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*u}return p[p.length-1][1]},f=v=>v.toFixed(2);
+  const ry=L([[0,10.600],[.45,9.800],[.75,7.600],[1,4.200]]),bt=L([[0,0],[.5,0],[1,-3]]),bo=L([[0,0],[.5,0],[.75,.85],[1,.9]]),by=L([[0,46],[.6,48.500],[1,52]]),mc=L([[0,5],[.45,3.400],[.66,.6],[1,0]]),ms=L([[0,1],[.6,1],[.74,0],[1,0]]),mo=L([[0,1.600],[.64,1.600],[1,4.800]]),aq=L([[0,1],[.34,0],[1,0]]),hot=L([[0,0],[.42,0],[.9,1],[1,1]]),sw=L([[0,0],[.66,0],[.84,1],[1,1]]);
+  return`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="66" rx="78" ry="72" fill="url(#bg-w)"/><g>${budBody('calm')}</g><g opacity="${f(aq)}">${budBody('happy')}</g><g opacity="${f(hot)}">${budBody('warm')}</g>${budShine}${BHP}
+    <g class="fa"><ellipse cx="34" cy="77" rx="${f(6.400+k*1.600)}" ry="${f(3.900+k)}" fill="#FFB8DA" opacity=".85"/><ellipse cx="86" cy="77" rx="${f(6.400+k*1.600)}" ry="${f(3.900+k)}" fill="#FFB8DA" opacity=".85"/>
+    <ellipse cx="43.500" cy="63" rx="8" ry="${f(ry)}" fill="#fff"/><ellipse cx="76.500" cy="63" rx="8" ry="${f(ry)}" fill="#fff"/>
+    <path d="M37 ${f(by-bt*.5)}L50 ${f(by+bt)}M83 ${f(by-bt*.5)}L70 ${f(by+bt)}" ${BW} stroke-width="3.400" opacity="${f(bo)}"/>
+    <path d="M55.500 74q4.500 ${f(mc)} 9 0" ${BW} stroke-width="3" opacity="${f(ms)}"/><ellipse cx="60" cy="77" rx="${f(mo*.86)}" ry="${f(mo)}" fill="#fff" opacity="${f(1-ms)}"/></g>
+    <g opacity="${f(sw)}" fill="#D5F3FF"><path class="sw1" d="M114 24c3.500 5 5 7.400 5 9.800a5 5 0 0 1-10 0c0-2.400 1.500-4.800 5-9.800z"/><path class="sw2" d="M7 24c2.600 3.700 3.700 5.500 3.700 7.300a3.700 3.700 0 0 1-7.400 0c0-1.800 1.100-3.600 3.700-7.300z"/></g></svg>`}
 const EF={v:6,cb:null};
 function effSet(n,k){n=clamp(n,1,10);const ch=n!==EF.v||k===undefined;EF.v=n;const w=$('wEf'),u=k===undefined?(n-1)/9:k;w.style.setProperty('--ec',effCol(1+u*9));w.style.setProperty('--ek',u.toFixed(3));
   if(!$('efBud').firstChild||ch||k!==undefined){const b=$('efBud'),h=effFace(u);if(!b.firstChild)b.innerHTML=h;else{const t=document.createElement('div');t.innerHTML=h;const A=b.querySelectorAll('ellipse,circle,path,g'),B=t.querySelectorAll('ellipse,circle,path,g');A.forEach((a,i)=>{for(const x of B[i].attributes)if(a.getAttribute(x.name)!==x.value)a.setAttribute(x.name,x.value)})}
-    const g=b.querySelector('.bb').getAnimations()[0];if(g)g.playbackRate=1+u*2.600}
+    const g=b.firstElementChild.getAnimations?b.firstElementChild.getAnimations()[0]:0;if(g)g.playbackRate=1+u*1.800}
   if(!ch)return;$('efR').value=n;$('efR').setAttribute('aria-valuetext',`${n} of 10, ${EFL[n]}`);[...$('efB').querySelectorAll('i')].forEach((b,i)=>{b.classList.toggle('on',i<n);b.classList.toggle('cur',i===n-1)});const l=$('efL');l.innerHTML=`<b>${n}</b> ${EFL[n]}`;anim(l,[{transform:'translateY(8px)',opacity:.3},{transform:'none',opacity:1}],{duration:300,ez:'--spring'})}
 function effOpen(){const w=$('wEf');menuClose();padClose();w.hidden=false;lockSync();effSet(6);const r=rectOf($('wFin'));grow(w,r,22);w.querySelectorAll('.efc>*').forEach((c,i)=>anim(c,[{transform:'translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:640,delay:120+i*50,fill:'backwards',ez:'--spring'}));[...$('efB').querySelectorAll('i')].forEach((b,i)=>anim(b,[{transform:'scaleY(0)'},{transform:'none'}],{duration:620,delay:240+i*34,fill:'backwards',ez:'--spring'}));setTimeout(()=>$('efR').focus({preventScroll:true}),60)}
 {const b=$('efB');let on=0;const f=e=>{const r=b.getBoundingClientRect(),k=clamp((e.clientX-r.left)/r.width),n=Math.min(10,Math.floor(k*10)+1);if(n!==EF.v)buzz(4+n);effSet(n,clamp((k*10-.5)/9))};
@@ -4262,9 +4283,12 @@ function chSel(i,hand){const v=CH.v;if(!v)return;i=clamp(i,0,v.length-1);const w
 /* ---- account: the membership is a card that you can hold */
 function drawPass(t){const w=weekNo();$('pass').innerHTML=`<div class="srow"><span class="mono">Membership</span><span class="dchip">${S.status==='active'?'Active':'Cancelled'}</span></div><h2>${esc(t.name)}</h2><p>${esc(S.user.name)}</p><div class="pwk" role="img" aria-label="Week ${w} of ${t.weeks}">${Array.from({length:t.weeks},(_,i)=>`<i class="${i<w?'on':''}${i===w-1?' cur':''}" style="--i:${i}"></i>`).join('')}</div><div class="srow"><span>Week ${w} of ${t.weeks}</span><span>${Math.round(w/t.weeks*100)}%</span></div>`}
 
-/* ---- the buddy looks at your finger */
+/* ---- the buddy looks at your finger. When nothing happens it blinks, and sometimes it looks to the side */
 if(!still){let q=0,ev=null,t=0;const look=()=>{q=0;document.querySelectorAll('.bud .fa').forEach(f=>{const r=f.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)return;if(!ev){f.style.transform='';return}const x=ev.clientX-r.left-r.width/2,y=ev.clientY-r.top-r.height/2,d=Math.hypot(x,y)||1,m=Math.min(1,d/160);f.style.transform=`translate(${(x/d*4.500*m).toFixed(2)}px,${(y/d*3.500*m).toFixed(2)}px)`})};
-  const f=e=>{if(!$('v-client').classList.contains('on'))return;ev=e;clearTimeout(t);t=setTimeout(()=>{ev=null;look()},1500);if(!q)q=requestAnimationFrame(look)};addEventListener('pointerdown',f,{passive:true});addEventListener('pointermove',f,{passive:true})}
+  const f=e=>{if(!$('v-client').classList.contains('on'))return;ev=e;clearTimeout(t);t=setTimeout(()=>{ev=null;look()},1500);if(!q)q=requestAnimationFrame(look)};addEventListener('pointerdown',f,{passive:true});addEventListener('pointermove',f,{passive:true});
+  const wink=e=>e.animate&&e.animate([{transform:'none'},{transform:'scaleY(.07)',offset:.42},{transform:'none'}],{duration:230,easing:'ease-in-out'});
+  const live=()=>{setTimeout(live,2800+Math.random()*3600);if(document.hidden||!$('v-client').classList.contains('on'))return;const g=!ev&&Math.random()<.3,x=Math.random()<.5?-3.600:3.600;
+    document.querySelectorAll('.bud .e-calm').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)return;wink(e);if(Math.random()<.18)setTimeout(()=>wink(e),300);if(g){const a=e.parentNode;a.style.transform=`translate(${x}px,.6px)`;setTimeout(()=>{if(!ev)a.style.transform=''},1500)}})};setTimeout(live,2400)}
 /*/AM:JS*/
 const hot=window.claude?.hot;
 hot?.snapshot(()=>{const{pending,...r}=S;return r});
