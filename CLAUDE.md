@@ -1,6 +1,6 @@
 # AdaMade Coaching
 
-The website is one file: `index.html`. GitHub Pages publishes it from `main`.
+The website is one file: `index.html`. Its fonts are in `fonts/`. GitHub Pages publishes it from `main`.
 
 ## Publish rule
 
