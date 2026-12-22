@@ -110,7 +110,7 @@ header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 7
 .mo .fcard{opacity:0}.fan.dealt .fcard{opacity:1}/* hidden until the script deals them, so they never show in the wrong place */
 .fcard svg.art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fcard>*{position:relative}
-.fcard::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,0) 38%)}
+.fcard::after,.fcard .gl{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,0) 38%)}
 /* the cards are solid. A side card gets darker, it does not become transparent, so nothing shines through when they cross */
 .fcard .shade{position:absolute;inset:0;z-index:2;background:#0E0A17;opacity:0;will-change:opacity;pointer-events:none}
 .fcard .shn{position:absolute;top:-20%;bottom:-20%;left:0;width:42%;z-index:3;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.34) 50%,transparent);transform:translateX(-170%) skewX(-16deg)}
@@ -391,7 +391,7 @@ html.nosq :is(.banner,.feat,.plan,.card,.stat,.day):focus-visible{outline:none;-
 /* corner radius the script uses (smoothing 60 per cent, like iOS) */
 .banner,.feat,.plan,.card,.day{--sqr:48}.stat{--sqr:26}.cap,.note{--sqr:16}
 /* boxes that move use a plain radius: a clip path on a moving layer is slow */
-.fcard{border-radius:28px}.fcard .foot{border-radius:18px}.fcard::after{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)}
+.fcard{border-radius:28px}.fcard .foot{border-radius:18px}.fcard::after,.fcard .gl{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)}
 .slide{border-radius:38px}.prs div{border-radius:22px}.banner .icon{border-radius:20px}.svc{border-radius:34px}
 
 /* ===== Liquid glass ===== */
@@ -1135,8 +1135,15 @@ header{transition:opacity .8s}
 @media(min-width:901px){.hgrid{grid-template-columns:minmax(0,1.24fr) minmax(0,.9fr)}#heroH{font-size:clamp(3rem,.8rem + 4.1vw,4.7rem)}}
 .fan .fcard{cursor:inherit}
 
-/* coaching drops: the circles pop in once */
+/* coaching drops: the circles pop in once. The first three stay empty until the hero cards fly in */
 #v-home{position:relative}
+.flyers{position:absolute;inset:0;z-index:2;overflow:clip;pointer-events:none}
+.flybox{position:absolute}.flybox>div,.flybox>div>div{position:absolute;inset:0;will-change:transform}
+.flyers .fcard{opacity:1;will-change:transform}
+.flyers .fcard::after{display:none}.flyers .tint{position:absolute;inset:0;opacity:0}
+.fan .fanbar{transition:opacity .3s}.fan.away{pointer-events:none}.fan.away .stage{visibility:hidden}.fan.away .fanbar{opacity:0}
+.story{transition:color .3s}.story.slot{color:var(--faint)}
+.story.slot .ring{background:none!important;outline:1.5px dashed rgba(246,242,255,.26);outline-offset:-2px}.story.slot .ring div{opacity:0}
 .story{border-radius:26px}.story:focus-visible{outline-offset:8px}
 .mo #stories:not(.in) .ring{opacity:0}
 .mo #stories.in .ring{animation:land .6s var(--spring) backwards}
@@ -2302,7 +2309,7 @@ function drawPlans(){
   if(!drawPlans.seen&&!still){drawPlans.seen=1;near($('planGrid'),()=>$('planGrid').querySelectorAll('.amount').forEach(e=>{if(!e.querySelector('.odo'))odo(e,'$',0,+e.dataset.amt)}),-60)}
 }
 /* the front hero card grows into the app */
-const openDemo=()=>{if(homeOn())morphFrom=[...document.querySelectorAll('.fcard')].find(c=>c.getAttribute('aria-hidden')!=='true');startDemo()};
+const openDemo=()=>{if(homeOn()&&!$('fan').classList.contains('away'))morphFrom=[...document.querySelectorAll('.fcard')].find(c=>c.getAttribute('aria-hidden')!=='true');startDemo()};
 $('demoBtn').addEventListener('click',openDemo);
 
 function drawNav(h){
@@ -3637,6 +3644,7 @@ const snd=(()=>{let C=null,M=null,on=false;const N={};
       g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.004);g.gain.exponentialRampToValueAtTime(.0004,t+.11);o.connect(g);g.connect(M);o.start(t);o.stop(t+.13)}}})();
 document.addEventListener('click',e=>{if(e.target.closest('[data-snd]'))snd.set(!snd.on)});
 
+const fanX={rest(){},wake(){}};/* the hero cards: stop and start the slow turn */
 /* scroll engine: the scroll is read once per frame, only while the page scrolls. sc.at is the time of the last scroll, so the
    drawn scenes can step back while the finger moves the page */
 const sc={y:scrollY,vh:innerHeight,vw:innerWidth,jobs:[],raf:0,at:-1e4},moving=(ms=160)=>performance.now()-sc.at<ms,
@@ -3868,7 +3876,7 @@ addEventListener('resize',jSnap);
 
 /* card carousel: hold and drag, spring snap with a little overshoot, lean into the motion, pop and shine on landing.
    Each card is one flat, solid layer that moves round a circle: the back card is hidden behind the front card, so no card has to
-   jump, fade or cross through another one. The cards never react to the scroll, and they do not turn while the page moves */
+   jump, fade or cross through another one. The scroll never moves the cards one by one, and they do not turn while the page moves */
 {
   const fan=$('fan'),cards=[...fan.querySelectorAll('.fcard')],N=cards.length,dots=$('dots');
   const prev=cards.map(()=>({z:null,h:null,s:null}));
@@ -3926,14 +3934,52 @@ addEventListener('resize',jSnap);
   fan.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){go(target+1);stopIdle()}if(e.key==='ArrowLeft'){go(target-1);stopIdle()}if(e.key==='Enter'&&e.target===fan)openCard()});
   dots.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const cur=((Math.round(target)%N)+N)%N;let d=+b.dataset.k-cur;if(d>N/2)d-=N;if(d<-N/2)d+=N;go(target+d);startIdle(8000)});
   function stopIdle(){clearTimeout(idleT)}
-  function startIdle(ms=4200){stopIdle();if(still)return;idleT=setTimeout(function step(){if(moving(1500)){idleT=setTimeout(step,1500);return}if(!drag&&seen&&!document.hidden&&homeOn()&&!$('sv').classList.contains('on'))go(target+1);idleT=setTimeout(step,5200)},ms)}
+  function startIdle(ms=4200){stopIdle();if(still)return;idleT=setTimeout(function step(){if(moving(1500)){idleT=setTimeout(step,1500);return}if(!drag&&seen&&!document.hidden&&homeOn()&&!fan.classList.contains('away')&&!$('sv').classList.contains('on'))go(target+1);idleT=setTimeout(step,5200)},ms)}
   fan.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')stopIdle()});
   fan.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hx=hy=0;kick();if(!drag)startIdle(3000)}});
   new ResizeObserver(()=>{w=cards[0].offsetWidth||w;paint()}).observe(fan);
   if(window.IntersectionObserver)new IntersectionObserver(e=>{seen=e[0].isIntersecting},{threshold:.75}).observe(fan);/* they turn by themselves only when you see them well */
   paint();startIdle();fan.classList.add('dealt');
   if(!still){sp1=1;kick()}
+  fanX.rest=()=>{stopIdle();drag=null;fan.classList.remove('held');pos=target;vel=bump=bv=hx=hy=tiltX=tiltY=spv=0;sp=1;landed=true;paint()};fanX.wake=()=>startIdle(5200);
 }
+
+/* the cards turn into the circles. When the circles come up on the screen, each card becomes round, flies down and lands in its ring.
+   When you scroll back up, the circles turn into the cards again. The scroll only starts the flight: the browser plays it by itself, so a
+   finger on the page cannot shake it. One solid copy of the card does all of it, so nothing fades through anything else */
+if(!still&&Element.prototype.animate){const fan=$('fan'),C=[...fan.querySelectorAll('.fcard')],home=$('v-home'),CARD=[0,2,1],ly=document.createElement('div');ly.className='flyers';ly.setAttribute('aria-hidden','true');home.append(ly);
+ let A=0,B=0,RY=0,W=0,on=false,was=false,hold=false,at='cards',fl=null;
+ const ring=c=>$('stories').children[CARD[c]],slot=(c,v)=>ring(c).classList.toggle('slot',v),drop=()=>{if(fl){fl.F.forEach(f=>f.a.forEach(a=>{a.onfinish=null;a.cancel()}));fl=null}ly.textContent=''};
+ const put=to=>{const v=on&&to==='rings',ch=fan.classList.contains('away')!==v;drop();at=to;if(ch){fan.classList.toggle('away',v);fanX.rest();if(!v)fanX.wake()}C.forEach((_,c)=>slot(c,on&&to==='cards'))};/* at once, without a flight */
+ const done=f=>{if(!fl||f.a[0].playState!=='finished')return;fl.n++;
+   if(fl.to==='rings'){slot(f.c,false);f.el.style.visibility='hidden';buzz(6);ring(f.c).querySelector('.ring').animate([{scale:1},{scale:1.13,offset:.3},{scale:.98,offset:.65},{scale:1}],{duration:520,easing:'ease-out'})}
+   if(fl.n<C.length)return;if(fl.to==='cards'){fan.classList.remove('away');fanX.wake()}drop()};
+ const fly=to=>{at=to;
+   if(fl){fl.to=to;fl.n=0;fl.F.forEach(f=>{if(to==='cards'){f.el.style.visibility='';slot(f.c,true)}f.a.forEach(a=>a.reverse())});return}
+   const H=home.getBoundingClientRect(),r=fan.getBoundingClientRect(),bx=document.createElement('div'),D=880;bx.className='flybox';bx.style.cssText=`left:${r.left-H.left}px;top:${r.top-H.top}px;width:${r.width}px;height:${r.height}px`;
+   const me=fl={to,n:0,F:[]},ord=C.map((_,c)=>c).sort((a,b)=>C[b].style.zIndex-C[a].style.zIndex);
+   C.forEach((card,c)=>{const el=document.createElement('div'),fy=document.createElement('div'),k=card.cloneNode(true),d=DROPS[CARD[c]],T=document.createElement('i');el.append(fy);fy.append(k);bx.append(el);el.style.zIndex=card.style.zIndex;
+     const w=card.offsetWidth,h=card.offsetHeight,u=w/300,us=card.querySelector('use'),n=q=>+us.getAttribute(q),cy=(n('y')+n('height')/2)*u,q=ring(c).querySelector('.ring'),i=q.firstElementChild,qr=q.getBoundingClientRect(),
+       z=i.clientWidth*.7/(n('width')*u),rad=i.clientWidth/2/z,dx=qr.left+qr.width/2-r.left-r.width/2,dy=qr.top+qr.height/2-r.top-r.height*.46-(cy-h/2)*z;
+     /* the colour of the ring, placed so that it is the same in the circle as in the ring */
+     const L=w*.5+h*.866,l=rad*2.732,o=(cy-h/2)*.866,p=v=>(50+(o+v*l/2)/L*100).toFixed(1)+'%';T.className='tint';T.style.background=`linear-gradient(150deg,${d.bg[0]} ${p(-1)},${d.bg[1]} ${p(1)})`;k.prepend(T);const G=document.createElement('i');G.className='gl';k.append(G);
+     const wait=ord.indexOf(c)*85,go=(e,K,easing='cubic-bezier(.5,0,.2,1)')=>e.animate(K,{duration:D,delay:wait,fill:'both',easing}),px=v=>v.toFixed(1)+'px',
+       cl=(t,s,b,R)=>`inset(${px(t)} ${px(s)} ${px(b)} ${px(s)} round ${px(R)})`;
+     const a=[go(k,[{transform:card.style.transform},{transform:`translate3d(-50%,-50%,0px) translate3d(0px,0px,0px) perspective(1100px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(${z.toFixed(4)},${z.toFixed(4)})`}]),
+       go(el,[{transform:'translateX(0px)'},{transform:`translateX(${px(dx)})`}],'cubic-bezier(.4,0,.2,1)'),go(fy,[{transform:'translateY(0px)'},{transform:`translateY(${px(dy)})`}],'cubic-bezier(.5,-.16,.25,1)'),
+       go(k,[{clipPath:cl(-50,-50,-50,78)},{clipPath:cl(0,0,0,28),offset:.05},{clipPath:cl(cy-rad,w/2-rad,h-cy-rad,rad),offset:.8},{clipPath:cl(cy-rad,w/2-rad,h-cy-rad,rad)}]),
+       go(T,[{opacity:0},{opacity:1,offset:.75},{opacity:1}]),go(G,[{opacity:1},{opacity:0,offset:.8},{opacity:0}])];
+     k.querySelectorAll('.row,.chip,.foot,.shade,.art circle').forEach(e=>{if(e.parentNode.matches('.row'))return;const sh=e.matches('.shade');a.push(go(e,[{opacity:sh?e.style.opacity||0:e.getAttribute('opacity')||1},{opacity:0,offset:sh?.8:.4},{opacity:0}]))});
+     const f={c,el,a};a[0].onfinish=()=>{if(fl===me)done(f)};me.F.push(f)});
+   if(to==='cards'){C.forEach((_,c)=>slot(c,true));me.F.forEach(f=>f.a.forEach(a=>{a.currentTime=D+170;a.reverse()}))}
+   ly.append(bx);if(to==='rings'){fan.classList.add('away');fanX.rest()}};
+ scrub(s=>{if(!homeOn()){was=false;return}if(!on)return;const to=hold||s.y<B?'cards':s.y>A?'rings':at;
+   if(!was){was=true;put(to);return}if(to===at)return;
+   if(to==='rings'?RY-s.y<-40:RY-s.y>s.vh*2.2)put(to);else fly(to)},
+ s=>{if(!homeOn()||$('stories').children.length<3)return;const q=ring(0).querySelector('.ring').getBoundingClientRect(),w=fan.offsetWidth,ph=s.vw<=760;RY=q.top+q.height/2+s.y;A=RY-(ph?s.vh-158:s.vh*.8);B=A-Math.max(90,s.vh*.13);
+   const ok=B>20;if(ok!==on||(fl&&w!==W)){on=ok;was=false;if(!ok)put('cards')}W=w});
+ /* the keyboard can always reach the cards */
+ fan.addEventListener('focusin',()=>{if(fan.classList.contains('away')){hold=true;sc.kick()}});fan.addEventListener('focusout',()=>{if(hold){hold=false;sc.kick()}})}
 
 /* waveform: three strands on one small canvas, 30 frames a second, and only while you can see it */
 {const cv=document.querySelector('.wave canvas'),cx=cv&&cv.getContext('2d');
