@@ -216,7 +216,7 @@ footer{padding-block:2.4rem 6.5rem;border-top:1px solid var(--line)}
    carry on under the clock and the Safari bar. The tint stops short of solid there, so the page still shows through. */
 .edges,.erail{display:contents}
 .frost{position:fixed;left:0;right:0;pointer-events:none;--ext:120px}
-.frost.top{top:calc(-1 * var(--ext));height:calc(var(--ext) + env(safe-area-inset-top,0px) + 12px);z-index:49}
+.frost.top{top:calc(-1 * var(--ext));height:calc(var(--ext) + env(safe-area-inset-top,0px) + 8px);z-index:49}
 .frost.bot{bottom:calc(-1 * var(--ext));height:calc(var(--ext) + env(safe-area-inset-bottom,0px) + 100px);z-index:54;display:none}
 .frost i{position:absolute;inset:0;-webkit-backdrop-filter:blur(var(--b));backdrop-filter:blur(var(--b));-webkit-mask-image:var(--m);mask-image:var(--m)}
 .frost::after{content:"";position:absolute;inset:0}
@@ -392,7 +392,7 @@ label.opt:has(input:checked),.day.done{--bc:#B79CFF}
 .fcard .foot,.fcard .chip{--bc:rgba(255,255,255,.3)}
 .stat.hot{--bc:transparent}
 /* corner radius the script uses (smoothing 60 per cent, like iOS) */
-.fcard,.banner,.feat,.plan,.slide,.card,.day{--sqr:34}.svc{--sqr:34}
+.fcard,.banner,.feat,.plan,.slide,.card,.day{--sqr:48}.svc{--sqr:34}
 .fcard{--sqr:24}.plan{--sqr:48}label.opt,.stat{--sqr:26}.prs div{--sqr:20}.fcard .foot{--sqr:14}.banner .icon{--sqr:18}.cap,label.opt .oi,.note{--sqr:16}
 
 /* ===== Liquid glass ===== */
@@ -950,7 +950,7 @@ html.wlock,html.wlock body{overflow:hidden}
   radial-gradient(80% 80% at 100% 10%,rgba(201,139,192,.95),transparent 64%),
   linear-gradient(160deg,#B0629E,#5B3C9E)}
 .aur::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.22) 1px,transparent 1.4px) 0 0/14px 14px;-webkit-mask:linear-gradient(180deg,#000,transparent 70%);mask:linear-gradient(180deg,#000,transparent 70%);pointer-events:none;opacity:.5}
-.aur>*{position:relative}
+.aur>*:not(.sqo){position:relative}
 .glass{background:rgba(14,10,23,.34);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);border-radius:20px}
 .dchip{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:650;padding:.34em .8em;border-radius:100px;background:rgba(255,255,255,.2);color:#fff;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -974,13 +974,13 @@ html.wlock,html.wlock body{overflow:hidden}
 .wstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:8px;border-radius:24px;background:var(--panel);border:1px solid var(--line);margin-bottom:12px}
 .wd{display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px 0 8px;border-radius:18px;font-size:.7rem;color:var(--faint);font-weight:600}
 .wd i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.86rem;font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
-.wd.plan i{border:2px dashed rgba(183,156,255,.55)}
+.wd.wdp i{border:2px dashed rgba(183,156,255,.55)}
 .wd.done i{background:linear-gradient(135deg,#9B7BFF,#3FD0D4);color:#0E0A17;box-shadow:0 6px 18px -6px rgba(63,208,212,.8)}
 .wd.done i svg{width:16px;height:16px;fill:none;stroke:#0E0A17;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .wd.rest i{opacity:.5}
 .wd.today{background:#fff;color:#1A1230}
 .wd.today i{color:#1A1230}
-.wd.today.plan i{border-color:#9B7BFF}
+.wd.today.wdp i{border-color:#9B7BFF}
 .dgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
 @media(max-width:760px){.dgrid{grid-template-columns:1fr}}
 .score{border-radius:30px;padding:18px}
@@ -1024,7 +1024,7 @@ html.wlock,html.wlock body{overflow:hidden}
 .feat .fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .feat h2{font-size:clamp(2rem,1.5rem + 2.4vw,3.2rem);margin:0 0 14px}
 .fstack{display:flex;align-items:center;margin-bottom:10px}
-.fstack .wico{width:52px;height:52px;border-radius:50%;border:3px solid rgba(255,255,255,.85);margin-right:-12px;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
+.fstack .fic{display:block;overflow:hidden;background:linear-gradient(150deg,#F3EFFF,#E0D7FF);width:52px;height:52px;border-radius:50%;border:3px solid rgba(255,255,255,.85);margin-right:-12px;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
 .fstack .more{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(14,10,23,.6);border:3px solid rgba(255,255,255,.85);font-weight:700;font-size:.9rem;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .feat .fex{font-size:.92rem;opacity:.92;margin-bottom:16px;max-width:52ch}
 
@@ -1062,6 +1062,34 @@ html.wlock,html.wlock body{overflow:hidden}
 .mempty{font-size:.86rem;color:var(--soft);padding:16px 0}
 .mnote{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.04);font-size:.82rem;color:var(--soft);line-height:1.35}
 .mnote b{color:var(--ink);font-weight:600}
+
+/* ===== squircles for the app: the same script draws them (see the squircle section of the main styles) ===== */
+:where(.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wmore,.wbeat,.wsr:not(.wh),.sn,.ck,.wadd button,.wempty,.wpr,.wpr .tro,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input){--bc:transparent;--bw:1;--bd:none}
+html.nosq :is(.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wmore,.wbeat,.wsr:not(.wh),.sn,.ck,.wadd button,.wempty,.wpr,.wpr .tro,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input){border-color:transparent!important;border-radius:0!important;box-shadow:none!important}
+html.nosq :is(.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wbeat,.wsr,.sn,.ck,.wadd button,.wempty,.wpr .tro,.wqc,.xi,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wmore){position:relative}
+html.nosq :is(.wsr input.wi,.xsc .xsearch input){background-repeat:no-repeat;background-size:100% 100%;background-origin:border-box}
+html.nosq :is(.wico,.wmore,.ck,.wadd button,.whl button):focus-visible{outline:none;--bc:#3FD0D4;--bw:3}
+.score,.budc,.vch,.mbal,.whero{--sqr:44}
+.wstrip{--sqr:28;--bc:var(--line)}.wd{--sqr:18}.sgrid{--sqr:24;--bc:rgba(255,255,255,.16)}.mnote{--sqr:18}
+.budc,.mbal{--bc:var(--line)}
+.wex{--sqr:34;--bc:var(--line)}.wex.done{--bc:rgba(143,227,207,.5);--bw:1.5}
+.wico{--sqr:18}.sprl .wico,.sexl .wico{--sqr:15}.xib .wico{--sqr:19}
+.wmore{--sqr:14}.wbeat{--sqr:15}.wsr{--sqr:15}.sn{--sqr:10}
+.ck{--sqr:14;--bc:var(--line2);--bw:1.5}.wsr.ok .ck{--bc:transparent}
+.wsr input.wi{--sqr:13;--bc:var(--line)}.wsr input.wi:focus{--bc:#3FD0D4;--bw:2}.wsr.ok input.wi{--bc:transparent}
+.xsc .xsearch input{--sqr:17;--bc:var(--line)}.xsc .xsearch input:focus{--bc:#3FD0D4;--bw:2}
+.wadd button{--sqr:14}.wempty{--sqr:32;--bc:var(--line2);--bw:1.5;--bd:6 5}
+.wpr{--sqr:28}.wpr .tro{--sqr:16}.wmenu{--sqr:20;--bc:var(--line2)}.wqc{--sqr:32;--bc:var(--line2)}
+.xi{--sqr:20}.xhero{--sqr:30}.xmap{--sqr:28;--bc:var(--line)}.xrec div{--sqr:22;--bc:var(--line)}.xrec div:first-child{--bc:transparent}
+.xspark{--sqr:24;--bc:var(--line)}.xcue{--sqr:24}.xhist div{--sqr:18}
+.sbento>div{--sqr:26;--bc:var(--line)}.sbento .big{--sqr:34;--bc:transparent}.sbento .gold{--bc:rgba(242,181,212,.35)}
+.slvl{--sqr:28;--bc:var(--line)}.sprl div{--sqr:22;--bc:rgba(242,181,212,.25)}.smus{--sqr:28;--bc:var(--line)}.sexl>div{--sqr:22;--bc:var(--line)}
+.whl button{--sqr:20;--bc:var(--line)}.whl .dt{--sqr:16}
+
+/* header: one even glass colour, so no light band shows over its top half */
+header{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.05));box-shadow:inset 0 1px .5px rgba(255,255,255,.42),inset 0 -1px .5px rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07),0 12px 32px -14px rgba(0,0,0,.7)}
+/* the squircle border picture must never take a style meant for a card's own icons */
+svg.sqo{transform:none!important;animation:none!important;flex:none!important;margin:0!important;max-width:none!important}
 /*/WO:CSS*/
 </style>
 </head>
@@ -1694,7 +1722,7 @@ function drawPlan(anim=true){
   $('feat').className='feat aur';$('feat').style.background='';
   const fxs=next<0?[]:f.ex.map(([n])=>exByName(n)).filter(Boolean);
   $('feat').innerHTML=`<div class="body"><div class="fhead"><span class="mono">${next<0?'Week complete':'Up next · '+f.day}</span>${next<0?'':`<span class="dchip">${f.ex.length} exercises · ${esc(S.ans.len||'45')} min</span>`}</div><h2>${next<0?'You did every session.':f.name}</h2>
-    ${next<0?'<p class="fex">Press “Start next week” when you are ready. Rest is part of the programme.</p>':`<div class="fstack" aria-hidden="true">${fxs.slice(0,5).map(x=>`<span class="wico">${icoS(x.id)}</span>`).join('')}${fxs.length>5?`<span class="more">+${fxs.length-5}</span>`:''}</div><p class="fex">${f.ex.map(x=>x[0]).join(' · ')}</p>`}
+    ${next<0?'<p class="fex">Press “Start next week” when you are ready. Rest is part of the programme.</p>':`<div class="fstack" aria-hidden="true">${fxs.slice(0,5).map(x=>`<span class="fic">${icoS(x.id)}</span>`).join('')}${fxs.length>5?`<span class="more">+${fxs.length-5}</span>`:''}</div><p class="fex">${f.ex.map(x=>x[0]).join(' · ')}</p>`}
     <div class="row">${S.wo?`<button type="button" class="btn bw" data-wo=""><i class="live" style="background:#3FD0D4" aria-hidden="true"></i>Resume workout</button>`:next<0?'':`<button type="button" class="btn bw" data-wo="${fi}"><svg viewBox="0 0 10 10" style="width:12px;height:12px;fill:#120b20" aria-hidden="true"><use href="#i-play"/></svg>Start workout</button>`}<button type="button" class="btn" style="color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)" data-play="${fi}"><svg viewBox="0 0 10 10" style="width:12px;height:12px;fill:#fff" aria-hidden="true"><use href="#i-play"/></svg>Walkthrough · ${f.mins} min</button></div></div>`;
   let why=`Rest ${RX[S.ans.goal].rest} between sets. When every set hits the top of the rep range, I move the weight up next week.`;
   if(S.ans.sleep==='low')why+=' You sleep under 6 hours, so on a rough night drop the last set and play your wind-down audio.';
@@ -1859,21 +1887,71 @@ const XD=a=>{const r=a*Math.PI/180;return[Math.sin(r),Math.cos(r)]},XA=(p,a,l)=>
 function xik(S,T,a,b,bend){let dx=T[0]-S[0],dy=T[1]-S[1],d=Math.hypot(dx,dy);d=Math.max(Math.abs(a-b)+.01,Math.min(a+b-.01,d));
   const base=Math.atan2(dy,dx),al=Math.acos((a*a+d*d-b*b)/(2*a*d))*(bend||1),E=[S[0]+Math.cos(base+al)*a,S[1]+Math.sin(base+al)*a];
   const dd=Math.hypot(T[0]-E[0],T[1]-E[1])||1;return[E,[E[0]+(T[0]-E[0])/dd*b,E[1]+(T[1]-E[1])/dd*b]]}
-/* muscle -> body part */
-const XHI={chest:'tu',upperback:'tu',lats:'tu',shoulders:'so',biceps:'ua',triceps:'ua',forearms:'fa',abs:'tl',obliques:'tl',lowerback:'tl',glutes:'gl',quads:'th',hamstrings:'th',adductors:'th',calves:'sh',full:'all'};
+/* detailed body kit: tapered segments with muscle bellies, a shaped torso, and the target muscles drawn on the right part */
+const XSEG={th:[10.8,10.2,7,.42,.9,.5],sh:[7.2,7.4,4.4,.3,.15,1.35],ua:[7.9,7.3,5.6,.42,.8,.55],fa:[6.6,6,3.9,.28,.45,.35],nk:[4.8,4.5,4.4,.5,0,0],ft:[5.6,5,3.8,.5,.1,0]};
+function xframe(A,B){const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1,d=[dx/l,dy/l],n=[d[1],-d[0]];return{l,d,n,P:(u,v)=>[A[0]+d[0]*l*u+n[0]*v,A[1]+d[1]*l*u+n[1]*v]}}
+function xsmooth(pts,closed){const n=pts.length,g=i=>pts[closed?(i+n)%n:Math.max(0,Math.min(n-1,i))],c=[['M',pts[0]]];
+  for(let i=0;i<(closed?n:n-1);i++){const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);c.push(['C',[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6],p2])}
+  if(closed)c.push(['Z']);return c}
+const xlerp=(T,u)=>{if(u<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(T[i][0]>=u){const a=T[i-1],b=T[i];return a[1]+(b[1]-a[1])*(u-a[0])/((b[0]-a[0])||1)}return T[T.length-1][1]};
+function xsides(sp){const[wa,wm,wb,pm,bf,bb]=sp,ra=wa/2,rb=wb/2,cu=2*pm-.5,cf=2*(wm/2+bf)-(ra+rb)/2,cb=2*(wm/2+bb)-(ra+rb)/2;
+  const mk=c=>{const T=[];for(let i=0;i<=16;i++){const t=i/16;T.push([2*t*(1-t)*cu+t*t,(1-t)*(1-t)*ra+2*t*(1-t)*c+t*t*rb])}return u=>xlerp(T,u)};return{ra,rb,cu,cf,cb,f:mk(cf),b:mk(cb)}}
+function xseg(pr,A,B,sp,c,z){const F=xframe(A,B),S=xsides(sp),k=1.33,P=F.P,l=F.l,{ra,rb,cu,cf,cb}=S;
+  pr.push({k:'p',z,c,d:[['M',P(0,ra)],['Q',P(cu,cf),P(1,rb)],['C',P(1+k*rb/l,rb),P(1+k*rb/l,-rb),P(1,-rb)],['Q',P(cu,-cb),P(0,-ra)],['C',P(-k*ra/l,-ra),P(-k*ra/l,ra),P(0,ra)],['Z']]});return{F,S}}
+/* a muscle on a segment: f front, b back, c centre lens; dp is how far across it reaches */
+function xover(pr,G,side,u0,u1,dp,c,z,op,line){const{F,S}=G,P=F.P,N=10,o=[],q=[],m=[];
+  for(let i=0;i<=N;i++){const u=u0+(u1-u0)*i/N,sn=Math.pow(Math.sin(Math.PI*i/N),.7),sf=S.f(u),sb=S.b(u),W=sf+sb;
+    if(side==='f'){o.push(P(u,sf-.25));q.push(P(u,sf-.25-dp*W*sn));m.push(P(u,sf-.25-dp*W*sn*.5))}
+    else if(side==='b'){o.push(P(u,.25-sb));q.push(P(u,.25-sb+dp*W*sn));m.push(P(u,.25-sb+dp*W*sn*.5))}
+    else{const c0=(sf-sb)/2,h=dp*W/2*sn;o.push(P(u,c0+h));q.push(P(u,c0-h));m.push(P(u,c0))}}
+  pr.push({k:'p',z,c,op,d:xsmooth([...o,...q.slice(1,-1).reverse()],true)});
+  if(line)pr.push({k:'p',z,c:'none',st:'#fff',sw:.55,op:.42,d:xsmooth(m.slice(2,-2),false)})}
+function xcap(pr,G,u1,c,z,op){const{F,S}=G,P=F.P,ra=S.ra*1.04,pts=[];
+  for(let i=0;i<=3;i++){const u=u1*(1-i/3);pts.push(P(u,S.f(u)-.15))}
+  for(let i=1;i<8;i++){const a=Math.PI*i/8;pts.push(P(-Math.sin(a)*ra/F.l,Math.cos(a)*ra))}
+  for(let i=0;i<=3;i++){const u=u1*i/3;pts.push(P(u,.15-S.b(u)))}
+  pts.push(P(u1+.14,(S.f(u1)-S.b(u1))/2));pr.push({k:'p',z,c,op,d:xsmooth(pts,true)})}
+/* fine anatomy lines on the body (lighter ink), drawn before the target muscles */
+function xdef(pr,G,part,z,c){const{F,S}=G,P=F.P,ln=(pts,w)=>pr.push({k:'p',z,c:'none',st:c,sw:w||.6,op:.9,d:xsmooth(pts,false)}),at=(u,f)=>{const sf=S.f(u),sb=S.b(u);return P(u,sf-(sf+sb)*f)};
+  if(part==='ua'){ln([at(.36,0),at(.42,.35),at(.38,.8)]);ln([at(.5,.48),at(.72,.5),at(.92,.5)])}
+  else if(part==='fa'){ln([at(.1,.4),at(.35,.45),at(.62,.5)])}
+  else if(part==='th'){ln([at(.14,.55),at(.45,.6),at(.86,.58)]);ln([at(.88,.08),at(.96,.3),at(.9,.55)],.5)}
+  else if(part==='sh'){ln([at(.08,.72),at(.32,.62),at(.62,.7)])}
+  else if(part==='t'){ln([at(.1,.05),at(.4,.15),at(.44,.6)]);[.58,.72,.86].forEach(u=>ln([at(u,.02),at(u,.22)],.5));ln([at(.2,.8),at(.48,.74),at(.7,.78)],.5)}}
+const XTF=[[-.12,2.6],[.04,5.4],[.22,7],[.4,6.3],[.62,5.2],[.84,5.8],[1.02,5.2],[1.12,3.2]],XTB=[[-.12,2.6],[.02,5.6],[.16,6.5],[.34,5.9],[.56,4.7],[.78,5.3],[.98,6.7],[1.1,5.2]];
+const XMO={chest:[['t','f',.0,.48,.72]],upperback:[['t','b',-.04,.36,.62]],lats:[['t','b',.12,.66,.74]],lowerback:[['t','b',.5,.94,.5]],abs:[['t','f',.42,1,.42,'abs']],obliques:[['t','c',.42,.98,.5]],
+  glutes:[['t','b',.84,1.12,.8],['th','b',0,.24,.55]],shoulders:[['ua','cap',.36]],biceps:[['ua','f',.2,.92,.72]],triceps:[['ua','b',.1,.86,.72]],forearms:[['fa','f',.04,.66,.9]],
+  quads:[['th','f',.06,.94,.92,'line']],hamstrings:[['th','b',.12,.9,.78]],adductors:[['th','c',.08,.6,.5]],calves:[['sh','b',.05,.62,.9]]};
+XMO.full=[...XMO.quads,...XMO.glutes,...XMO.calves,...XMO.chest,...XMO.shoulders,...XMO.abs];
 function poseSVG(k,mus,imp){
-  const o=PO[k]||PO.stand,hi=new Set((mus||[]).map(m=>XHI[m]));const all=hi.has('all');const on=p=>all||hi.has(p);
-  const INK='#2B2160',FAR='#A59CD3',GR='url(#xg)',EQ='#2B2160',PAD='#B9ADEA';
-  const prims=[];/* [type, ...] in local space; z: 0 back,1 far,2 body,3 near,4 front */
+  const o=PO[k]||PO.stand,MO=[];(mus||[]).forEach(m=>(XMO[m]||[]).forEach(x=>MO.push(x)));
+  const INK='#2B2160',FAR='#A59CD3',GR='url(#xg)',EQ='#2B2160',PAD='#B9ADEA',HAIR='#160E33',HAIRF='#8C82C4';
+  const prims=[];/* z: 0 back, 1 far, 2 body, 3 near, 4 front */
   const L=(a,b,w,c,z)=>prims.push({k:'l',a,b,w,c,z}),C=(p,r,c,z,ex)=>prims.push({k:'c',p,r,c,z,ex});
+  const head=(N,H,c,hc,z,front)=>{const hd=[(H[0]-N[0])/(Math.hypot(H[0]-N[0],H[1]-N[1])||1),(H[1]-N[1])/(Math.hypot(H[0]-N[0],H[1]-N[1])||1)],fv=[-hd[1],hd[0]];
+    const Q=(u,v)=>[H[0]+hd[0]*u+fv[0]*v,H[1]+hd[1]*u+fv[1]*v];xseg(prims,N,Q(-4.4,0),XSEG.nk,c,z);C(H,6.3,c,z);
+    if(front){const hp=[];for(let i=0;i<=8;i++){const a=Math.PI*(-.62+1.24*i/8);hp.push(Q(Math.cos(a)*6.8,Math.sin(a)*6.8))}hp.push(Q(2.4,4.6),Q(3.6,0),Q(2.4,-4.6));prims.push({k:'p',z,c:hc,d:xsmooth(hp,true)});
+      C(Q(-.6,6.2),1.3,c,z);C(Q(-.6,-6.2),1.3,c,z);return}
+    const hp=[];[-125,-95,-55,-15,25,58].forEach(g=>{const a=g*Math.PI/180;hp.push(Q(Math.cos(a)*6.8,Math.sin(a)*6.8))});hp.push(Q(3.1,2.4),Q(1.7,-1.5),Q(-2.6,-5.2));
+    prims.push({k:'p',z,c:hc,d:xsmooth(hp,true)});C(Q(-.5,-.9),1.4,'#4B3F92',z);C(Q(-.7,6.05),1.25,c,z)};
+  const fist=(E,W,c,z)=>{const l=Math.hypot(W[0]-E[0],W[1]-E[1])||1;C([W[0]+(W[0]-E[0])/l*1.7,W[1]+(W[1]-E[1])/l*1.7],2.75,c,z)};
+  const shoe=(F,T,c,z,sole)=>{const l=Math.hypot(T[0]-F[0],T[1]-F[1])||1,hl=[F[0]-(T[0]-F[0])/l*1.7,F[1]-(T[1]-F[1])/l*1.7],G=xseg(prims,hl,T,XSEG.ft,c,z);xover(prims,G,'b',.02,.98,.32,sole,z)};
+  const muscles=(G,part,z,op)=>MO.forEach(([pt,sd,u0,u1,dp,ex])=>{if(pt!==part||!G)return;if(sd==='cap')return xcap(prims,G,u0,GR,z,op);xover(prims,G,sd,u0,u1,dp,GR,z,op,ex==='line');
+    if(ex==='abs'){const{F,S}=G;[.56,.7,.84].forEach(u=>{const v=S.f(u)-.25,W=S.f(u)+S.b(u);prims.push({k:'p',z,c:'none',st:'#fff',sw:.55,op:.45,d:[['M',F.P(u,v-.2)],['L',F.P(u,v-.36*W)]]})})}});
   if(o.front){/* front view: symmetric */
-    const P=[0,0],N=[0,-24],H=[0,-34.6],sw=7.4,hw=4.6,aU=o.arm[0],aF=o.arm[1],lg=o.leg;
-    [[1,INK],[-1,INK]].forEach(([s])=>{const Sx=[N[0]+s*sw,N[1]+1.5],E=XA(Sx,s*aU,XLEN.ua),W=XA(E,s*aF,XLEN.fa),Hp=[s*hw,0],K=XA(Hp,s*lg,XLEN.th),F=XA(K,s*lg*.6,XLEN.sh);
-      L(Hp,K,XW.th,on('th')?GR:INK,3);L(K,F,XW.sh,on('sh')?GR:INK,3);L(F,[F[0]+s*3.2,F[1]],XW.ft,INK,3);
-      L(Sx,E,XW.ua,on('ua')?GR:INK,3);L(E,W,XW.fa,on('fa')?GR:INK,3);if(on('so'))C(Sx,5,GR,4);
+    const N=[0,-24],H=[0,-34.4],sw=7.6,hw=4.4,aU=o.arm[0],aF=o.arm[1],lg=o.leg;
+    const TR=[[0,-26.4],[4.2,-25.6],[8.8,-23.6],[8.4,-19],[6.9,-14],[5.6,-8.6],[6.5,-3],[6.1,1.2],[2.6,3.4],[0,2.8]],out=[...TR,...TR.slice(1,-1).reverse().map(([x,y])=>[-x,y])];
+    [1,-1].forEach(s=>{const Hp=[s*hw,0],K=XA(Hp,s*lg,XLEN.th),F=XA(K,s*lg*.6,XLEN.sh);const g1=xseg(prims,Hp,K,XSEG.th,INK,3),g2=xseg(prims,K,F,XSEG.sh,INK,3);shoe(F,[F[0]+s*4.2,F[1]+.9],INK,3,'#7C70C4');
+      muscles(g1,'th',3,1);muscles(g2,'sh',3,1)});
+    prims.push({k:'p',z:2,c:INK,d:xsmooth(out,true)});head([0,-25],H,INK,HAIR,2,1);
+    MO.forEach(([pt])=>{if(pt!=='t')return});
+    const has=m=>(mus||[]).includes(m)||(mus||[]).includes('full');
+    if(has('chest'))[1,-1].forEach(s=>prims.push({k:'p',z:2,c:GR,d:xsmooth([[s*.8,-22.6],[s*4.6,-23.4],[s*7.6,-21.6],[s*7,-18],[s*4,-16.4],[s*.9,-17.4]],true)}));
+    if(has('abs')){prims.push({k:'p',z:2,c:GR,d:xsmooth([[-3.3,-15.6],[3.3,-15.6],[3.6,-8],[3,-1.2],[0,.4],[-3,-1.2],[-3.6,-8]],true)});[-12.6,-9.4,-6.2].forEach(y=>prims.push({k:'p',z:2,c:'none',st:'#fff',sw:.5,op:.45,d:[['M',[-3.1,y]],['L',[3.1,y]]]}));prims.push({k:'p',z:2,c:'none',st:'#fff',sw:.5,op:.45,d:[['M',[0,-15]],['L',[0,-1.5]]]})}
+    [1,-1].forEach(s=>{const Sx=[N[0]+s*sw,N[1]+1.6],E=XA(Sx,s*aU,XLEN.ua),W=XA(E,s*aF,XLEN.fa);const g1=xseg(prims,Sx,E,XSEG.ua,INK,3),g2=xseg(prims,E,W,XSEG.fa,INK,3);fist(E,W,INK,3);
+      if(has('shoulders'))xcap(prims,g1,.4,GR,3.5,1);if(has('biceps'))xover(prims,g1,'c',.2,.9,.62,GR,3.5,1);if(has('forearms'))xover(prims,g2,'c',.05,.7,.7,GR,3.5,1);
       if(k==='latraise')prims.push({k:'db',p:W,c:EQ,z:4})});
-    L([0,-21],[0,-12],16,on('tu')?GR:INK,2);L([0,-10],[0,-2],13.5,on('tl')?GR:INK,2);L([-sw,-22.5],[sw,-22.5],7,on('so')?GR:INK,2);
-    C(H,6.4,INK,2);return xfit(prims,o.g)}
+    return xfit(prims,o.g)}
   const P=[0,0],N=XA(P,o.t,XLEN.t),M=[(P[0]+N[0])/2,(P[1]+N[1])/2],H=XA(N,o.t+(o.h||0),XLEN.hd);
   const J={P,N,M,H};const ref=r=>typeof r==='string'?J[r]:typeof r[0]==='string'?[J[r[0]][0]+(r[1]||0),J[r[0]][1]+(r[2]||0)]:r;
   const arm=s=>{if(Array.isArray(s)){const E=XA(N,s[0],XLEN.ua);return[E,XA(E,s[1],XLEN.fa)]}return xik(N,ref(s.to),XLEN.ua,XLEN.fa,s.b)};
@@ -1898,20 +1976,23 @@ function poseSVG(k,mus,imp){
     else if(t==='fly'){C(ref(r),7,PAD,0)}
   });
   /* far limbs */
-  L(P,K2,XW.th,on('th')?GR:FAR,1);L(K2,F2,XW.sh,on('sh')?GR:FAR,1);L(F2,T2,XW.ft,FAR,1);
-  L(N,E2,XW.ua,on('ua')?GR:FAR,1);L(E2,W2,XW.fa,on('fa')?GR:FAR,1);
-  /* body */
-  L(N,M,XW.t,on('tu')?GR:INK,2);L(M,P,XW.t,on('tl')?GR:INK,2);C(H,6.3,INK,2);
-  if(on('gl'))C(P,6.6,GR,2.5);
+  const gf1=xseg(prims,P,K2,XSEG.th,FAR,1),gf2=xseg(prims,K2,F2,XSEG.sh,FAR,1);shoe(F2,T2,FAR,1,'#CFC8EE');
+  const gf3=xseg(prims,N,E2,XSEG.ua,FAR,1),gf4=xseg(prims,E2,W2,XSEG.fa,FAR,1);fist(E2,W2,FAR,1);
+  muscles(gf1,'th',1,.82);muscles(gf2,'sh',1,.82);muscles(gf3,'ua',1,.82);muscles(gf4,'fa',1,.82);
+  /* torso, neck and head */
+  const TF=xframe(N,P),TS={f:u=>xlerp(XTF,u),b:u=>xlerp(XTB,u)};
+  prims.push({k:'p',z:2,c:INK,d:xsmooth([[-.17,0],...XTF,[1.17,-.6],...XTB.slice().reverse().map(([u,v])=>[u,-v])].map(([u,v])=>TF.P(u,v)),true)});
+  xdef(prims,{F:TF,S:TS},'t',2,'#4C4196');muscles({F:TF,S:TS},'t',2,1);
+  head(N,H,INK,HAIR,2);
   /* near limbs */
-  L(P,K,XW.th,on('th')?GR:INK,3);L(K,F,XW.sh,on('sh')?GR:INK,3);L(F,T,XW.ft,INK,3);
-  L(N,E,XW.ua,on('ua')?GR:INK,3);L(E,W,XW.fa,on('fa')?GR:INK,3);if(on('so'))C(N,5.2,GR,3.5);
+  const gn1=xseg(prims,P,K,XSEG.th,INK,3),gn2=xseg(prims,K,F,XSEG.sh,INK,3);shoe(F,T,INK,3,'#7C70C4');xdef(prims,gn1,'th',3,'#4C4196');xdef(prims,gn2,'sh',3,'#4C4196');muscles(gn1,'th',3,1);muscles(gn2,'sh',3,1);
+  const gn3=xseg(prims,N,E,XSEG.ua,INK,3),gn4=xseg(prims,E,W,XSEG.fa,INK,3);fist(E,W,INK,3);xdef(prims,gn3,'ua',3,'#4C4196');xdef(prims,gn4,'fa',3,'#4C4196');muscles(gn3,'ua',3,1);muscles(gn4,'fa',3,1);
   return xfit(prims,o.g,o.gL);
 }
 function xfit(prims,g){
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const ext=(p,r)=>{x0=Math.min(x0,p[0]-r);x1=Math.max(x1,p[0]+r);y0=Math.min(y0,p[1]-r);y1=Math.max(y1,p[1]+r)};
   const RAD={bb:10.6,db:5.8,kb:7.5,plate:7.5,wheel:5.4};
-  prims.forEach(q=>{if(q.k==='l'||q.k==='pad'||q.k==='cable'){ext(q.a,(q.w||1)/2);ext(q.b,(q.w||1)/2)}else if(q.k==='box'){x0=Math.min(x0,q.a[0]);x1=Math.max(x1,q.b[0]);y0=Math.min(y0,q.a[1])}else if(q.p)ext(q.p,q.r||RAD[q.k]||3)});
+  prims.forEach(q=>{if(q.k==='p'){if(q.c!=='none')q.d.forEach(([t,...ps])=>ps.forEach(p=>ext(p,0)))}else if(q.k==='l'||q.k==='pad'||q.k==='cable'){ext(q.a,(q.w||1)/2);ext(q.b,(q.w||1)/2)}else if(q.k==='box'){x0=Math.min(x0,q.a[0]);x1=Math.max(x1,q.b[0]);y0=Math.min(y0,q.a[1])}else if(q.p)ext(q.p,q.r||RAD[q.k]||3)});
   const bodyY1=y1;/* ground: lowest point unless the pose floats */
   prims.forEach(q=>{if(q.k==='box'){q.a=[q.a[0],q.a[1]];q.gy=bodyY1}});
   const gy=g===0?null:bodyY1+(g||0);if(gy!=null)y1=Math.max(y1,gy);
@@ -1920,7 +2001,8 @@ function xfit(prims,g){
   let out='';const z=[[],[],[],[],[],[]];
   if(gy!=null)z[0].push(`<path d="M6 ${(gy*s+oy+1.5).toFixed(1)}H94" stroke="#2B2160" stroke-opacity=".16" stroke-width="2.4" stroke-linecap="round"/>`);
   prims.forEach(q=>{const zi=Math.round(q.z)|0;let e='';
-    if(q.k==='l'){const a=X(q.a),b=X(q.b);e=`<path d="M${a}L${b}" stroke="${q.c}" stroke-width="${(q.w*s).toFixed(1)}" stroke-linecap="round"/>`}
+    if(q.k==='p'){e=`<path d="${q.d.map(([t,...ps])=>t+ps.map(p=>X(p).join(' ')).join(' ')).join('')}" fill="${q.c}"${q.st?` stroke="${q.st}" stroke-width="${(q.sw*s).toFixed(2)}" stroke-linecap="round"`:''}${q.op!=null&&q.op!==1?` opacity="${q.op}"`:''}/>`}
+    else if(q.k==='l'){const a=X(q.a),b=X(q.b);e=`<path d="M${a}L${b}" stroke="${q.c}" stroke-width="${(q.w*s).toFixed(1)}" stroke-linecap="round"/>`}
     else if(q.k==='c'){const p=X(q.p);e=`<circle cx="${p[0]}" cy="${p[1]}" r="${(q.r*s).toFixed(1)}" fill="${q.c}"/>`}
     else if(q.k==='pad'){const a=X(q.a),b=X(q.b);e=`<path d="M${a}L${b}" stroke="${q.c}" stroke-width="${(q.w*s).toFixed(1)}" stroke-linecap="round"/>`;
       if(q.legs&&gy!=null){const mx=(+a[0]+ +b[0])/2,my=Math.max(+a[1],+b[1]);e=`<path d="M${mx.toFixed(1)} ${my.toFixed(1)}V${(gy*s+oy).toFixed(1)}" stroke="${q.c}" stroke-width="${(3.6*s).toFixed(1)}" stroke-linecap="round"/>`+e}}
@@ -2281,14 +2363,27 @@ function showSum(h,o){o=o||{};const st=stats(h),B=$('wsB'),H=hist(),idx=H.findIn
   setTimeout(()=>{try{$('wsDone').focus({preventScroll:true})}catch(_){}},60)}
 
 /* body map: front and back */
-const BM={front:[['shoulders','e',32,40,8,8],['shoulders','e',68,40,8,8],['chest','e',41.5,47,9,7.4],['chest','e',58.5,47,9,7.4],['biceps','e',26.5,58,5,10],['biceps','e',73.5,58,5,10],['forearms','e',23,81,4.4,11],['forearms','e',77,81,4.4,11],['abs','r',43,56,14,31,5],['obliques','e',36.5,70,3.8,12],['obliques','e',63.5,70,3.8,12],['quads','e',42.5,118,7.6,19],['quads','e',57.5,118,7.6,19],['calves','e',42,156,4.6,13],['calves','e',58,156,4.6,13]],
-  back:[['upperback','p','M150 26L163 37L157 62L150 66L143 62L137 37Z'],['shoulders','e',132,40,8,8],['shoulders','e',168,40,8,8],['lats','e',140,63,6,13],['lats','e',160,63,6,13],['triceps','e',126.5,58,5,10],['triceps','e',173.5,58,5,10],['forearms','e',123,81,4.4,11],['forearms','e',177,81,4.4,11],['lowerback','r',144,69,12,18,5],['glutes','e',143,99,8.5,9],['glutes','e',157,99,8.5,9],['hamstrings','e',143,125,7,16],['hamstrings','e',157,125,7,16],['calves','e',143,156,5.4,13],['calves','e',157,156,5.4,13]]};
-function bodyMap(prim,sec,wk,mx){const B='rgba(255,255,255,.09)';
-  const col=k=>{if(wk){const v=wk[k]||(wk.full?wk.full*.6:0);return v?[`url(#rg)`,(.3+.7*Math.min(1,v/mx)).toFixed(2)]:[B,1]}
-    if(prim&&(prim.includes(k)||prim.includes('full')))return['url(#rg)',1];if(sec&&sec.includes(k))return['#B79CFF',.5];return[B,1]};
-  const sh=([k,t,...a])=>{const[f,o]=col(k);return t==='e'?`<ellipse cx="${a[0]}" cy="${a[1]}" rx="${a[2]}" ry="${a[3]}" fill="${f}" opacity="${o}"/>`:t==='r'?`<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}" rx="${a[4]}" fill="${f}" opacity="${o}"/>`:`<path d="${a[0]}" fill="${f}" opacity="${o}"/>`};
-  const base=cx=>`<circle cx="${cx}" cy="15" r="10" fill="${B}"/><rect x="${cx-4}" y="25" width="8" height="6" rx="3" fill="${B}"/><rect x="${cx-12}" y="88" width="24" height="10" rx="5" fill="${B}"/><circle cx="${cx-28}" cy="96" r="3.6" fill="${B}"/><circle cx="${cx+28}" cy="96" r="3.6" fill="${B}"/><ellipse cx="${cx-8}" cy="173" rx="5" ry="3" fill="${B}"/><ellipse cx="${cx+8}" cy="173" rx="5" ry="3" fill="${B}"/>`;
-  return `<svg viewBox="0 0 200 192" role="img" aria-label="Muscle map, front and back">${base(50)}${base(150)}${BM.front.map(sh).join('')}${BM.back.map(sh).join('')}<text x="50" y="190" text-anchor="middle" font-size="10" fill="rgba(246,242,255,.5)">Front</text><text x="150" y="190" text-anchor="middle" font-size="10" fill="rgba(246,242,255,.5)">Back</text></svg>`}
+/* body map: front and back, with each muscle drawn as its own shape */
+const BMS=(()=>{const sym=R=>[...R,...R.slice(1,-1).reverse().map(([x,y])=>[-x,y])];
+  const DEL=[[13.5,32.6],[18.5,32.4],[22.5,37],[23.6,44],[22,51],[19.6,46],[16.4,38.5]],FORE=[[22,67],[24.4,66.4],[26,73],[25.8,81],[24.6,86],[23.2,80],[22,73]];
+  return{front:[['shoulders',DEL],['chest',[[1.2,35],[7,32.6],[13.6,34.2],[16.2,38.6],[15,44.8],[10,48.4],[4,48.6],[1.2,46]]],['biceps',[[19.4,46],[21.6,44],[23.6,50],[23.8,58],[22.4,63],[20.6,58],[19.6,51]]],['forearms',FORE],
+      ['obliques',[[8.2,54],[12.6,57],[13,68],[12.4,78],[9.6,84],[7.8,74],[7.6,62]]],['quads',[[5,98],[12,96],[15,104],[15,116],[13.4,128],[11,134],[8,134],[5.6,126],[4.2,112]],[[[8.6,104],[9.4,118],[9.6,130]]]],
+      ['adductors',[[2.4,100],[5,98.6],[5.6,108],[5,118],[3.6,114],[2.4,106]]],['calves',[[11.2,138],[13.8,142],[14,152],[12.6,160],[11.2,154],[10.8,146]]],
+      ['abs',sym([[0,51],[6.2,51],[6.8,62],[6.4,74],[5.2,84],[2,88],[0,88.6]]),[[[0,52],[0,87]],[[-6,58.5],[6,58.5]],[[-6.3,66],[6.3,66]],[[-6,74],[6,74]]],1]],
+    back:[['upperback',sym([[0,24],[4,26.5],[10,30.5],[15.5,33.6],[9,38],[5,46],[2.4,56],[0,60]]),null,1],['shoulders',DEL],['lats',[[6.4,44],[12,39],[17,40.6],[16.4,52],[13.6,64],[9.6,72],[6.6,66],[5,56]]],
+      ['triceps',[[19.2,44],[21.6,42],[23.8,48],[24.2,57],[22.8,63],[20.6,59],[19.6,51]]],['forearms',FORE],['lowerback',sym([[0,62],[5.4,64],[6.4,74],[5.8,84],[2.8,86.4],[0,86]]),[[[0,63],[0,85]]],1],
+      ['glutes',[[1,88.6],[8,86.4],[14.2,90],[15.6,98],[13.4,105],[7,107],[1.6,104],[.8,96]]],['hamstrings',[[5,109],[12,108],[14,116],[13.2,128],[10.6,134],[7.6,133],[5.4,124],[4.4,115]],[[[9.4,111],[9.6,121],[9.2,131]]]],
+      ['calves',[[5.4,138],[9.4,136.4],[13.6,140],[13.4,150],[11,159],[8,156],[5.6,148]],[[[9.4,140],[9.4,147],[9.2,154]]]]]}})();
+function bodyMap(prim,sec,wk,mx){const B='rgba(255,255,255,.06)',M='rgba(255,255,255,.13)';
+  const col=k=>{if(wk){const v=wk[k]||(wk.full?wk.full*.6:0);return v?[`url(#rg)`,(.35+.65*Math.min(1,v/mx)).toFixed(2)]:[M,1]}
+    if(prim&&(prim.includes(k)||prim.includes('full')))return['url(#rg)',1];if(sec&&sec.includes(k))return['#B79CFF',.55];return[M,1]};
+  const ser=(cmds,cx,sx)=>cmds.map(([t,...ps])=>t+ps.map(([x,y])=>`${(cx+x*sx).toFixed(1)} ${(+y).toFixed(1)}`).join(' ')).join('');
+  const body=cx=>{const pr=[];xseg(pr,[19.5,39],[22.5,64],[9.2,8.4,6.6,.4,.4,.2],B,0);xseg(pr,[22.5,65],[25,89],[7.4,7,4.6,.3,.2,.2],B,0);xseg(pr,[8.6,94],[9.6,134],[15,13.6,9,.4,.6,.3],B,0);xseg(pr,[9.6,135],[9,167],[9.2,9.6,5.2,.3,.6,.2],B,0);
+    const T=[[0,27],[4.5,27.5],[11,30.5],[17,33],[18.5,38],[17.6,46],[15.6,58],[13.2,70],[13.6,80],[15.2,90],[14.5,97],[6,101],[0,99]];
+    return `<ellipse cx="${cx}" cy="14" rx="8.2" ry="9.6" fill="${B}"/><path d="M${cx-3.8} 21L${cx+3.8} 21L${cx+4.6} 29L${cx-4.6} 29Z" fill="${B}"/><path d="${ser(xsmooth([...T,...T.slice(1,-1).reverse().map(([x,y])=>[-x,y])],true),cx,1)}" fill="${B}"/>`+
+      [1,-1].map(sx=>pr.map(q=>`<path d="${ser(q.d,cx,sx)}" fill="${B}"/>`).join('')+`<ellipse cx="${cx+sx*26.2}" cy="95" rx="3.2" ry="5" fill="${B}"/><ellipse cx="${cx+sx*10}" cy="172" rx="5.4" ry="2.8" fill="${B}"/>`).join('')};
+  const mus=(cx,L)=>L.map(([k,pts,lines,one])=>{const[f,o]=col(k);return (one?[1]:[1,-1]).map(sx=>`<path d="${ser(xsmooth(pts,true),cx,sx)}" fill="${f}" opacity="${o}"/>`+(lines||[]).map(l=>`<path d="${ser(l.length>2?xsmooth(l,false):[['M',l[0]],['L',l[1]]],cx,sx)}" fill="none" stroke="rgba(14,10,23,.5)" stroke-width=".8" stroke-linecap="round"/>`).join('')).join('')}).join('');
+  return `<svg viewBox="0 0 200 192" role="img" aria-label="Muscle map, front and back">${body(50)}${body(150)}${mus(50,BMS.front)}${mus(150,BMS.back)}<text x="50" y="190" text-anchor="middle" font-size="10" fill="rgba(246,242,255,.5)">Front</text><text x="150" y="190" text-anchor="middle" font-size="10" fill="rgba(246,242,255,.5)">Back</text></svg>`}
 
 /* exercise detail */
 function exiOpen(id){const x=EXI[id];if(!x)return;const r=recOf(id),H=hist().filter(h=>h.ex.some(e=>e.id===id)).slice(-12);
@@ -2406,7 +2501,7 @@ function drawDash(plan,anim){ensureHist();
   const tip=T.w.prs?`${T.w.prs} new ${T.w.prs>1?'records':'record'} in the last 7 days. Your strength is climbing.`:vp>0?`You lifted ${vp}% more than the 7 days before. Lovely progress.`:T.w.n?'Rest is part of the plan. A good sleep tonight makes the next session easier.':'Start a workout and I will keep track of every set for you.';
   const now=new Date(),dow=(now.getDay()+6)%7,mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-dow);
   const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],dd=DAYS[S.ans.days]||[];
-  const strip=DN.map((n,k)=>{const pi=dd.indexOf(n),dt=new Date(mon);dt.setDate(mon.getDate()+k);const st=pi>-1?(S.done[pi]?'done':'plan'):'rest';
+  const strip=DN.map((n,k)=>{const pi=dd.indexOf(n),dt=new Date(mon);dt.setDate(mon.getDate()+k);const st=pi>-1?(S.done[pi]?'done':'wdp'):'rest';
     return `<div class="wd ${st}${k===dow?' today':''}"><span>${n[0]}</span><i>${st==='done'?TICKS:dt.getDate()}</i></div>`}).join('');
   const today=dd.indexOf(DN[dow]),mood=S.wo?'calm':doneN>=plan.length?'proud':today>-1&&S.done[today]?'happy':'calm';
   const msg=S.wo?'Your workout is waiting. One set at a time.':doneN>=plan.length?'Every session done this week. I’m so proud of you.':today>-1&&S.done[today]?'Lovely work today. Rest well tonight.':today>-1?'Today is a training day. I’m ready when you are.':'Rest day. Breathe, walk, recover.';
@@ -2472,7 +2567,7 @@ addEventListener('hashchange',route);
 {
   /* drawn by script on every browser: CSS corner-shape does not clip what is inside a card the same way, so the two did not match */
   if(document.documentElement.classList.contains('nosq')){
-    const SEL='.fcard,.fcard .foot,.banner,.banner .icon,.feat,.plan,.cap,.slide,label.opt,label.opt .oi,.note,.card,.stat,.day,.prs div,.svc,.field input',SM=.6,R=d=>d*Math.PI/180;
+    const SEL='.fcard,.fcard .foot,.banner,.banner .icon,.feat,.plan,.cap,.slide,label.opt,label.opt .oi,.note,.card,.stat,.day,.prs div,.svc,.field input,.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wmore,.wbeat,.wsr:not(.wh),.sn,.ck,.wadd button,.wempty,.wpr,.wpr .tro,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input',SM=.6,R=d=>d*Math.PI/180;
     const corner=(r,max)=>{r=Math.min(r,max);let s=SM,p=(1+s)*r;if(p>max){s=Math.max(0,Math.min(s,max/r-1));p=Math.min(p,max)}
       const am=90*(1-s),asl=Math.sin(R(am/2))*r*Math.SQRT2,al=(90-am)/2,p34=r*Math.tan(R(al/2)),be=45*s,c=p34*Math.cos(R(be)),d=c*Math.tan(R(be)),b=(p-asl-c-d)/3,a=2*b;return{a,b,c,d,p,asl,r}};
     const path=(w,h,r,o=0)=>{if(w<=0||h<=0)return'';const k=corner(r,Math.min(w,h)/2),{a,b,c,d,p,asl}=k,R0=k.r,f=n=>+n.toFixed(2);
@@ -2485,7 +2580,7 @@ addEventListener('hashchange',route);
     function shape(el){
       const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
       const cs=getComputedStyle(el),r=parseFloat(cs.getPropertyValue('--sqr'))||20,bc=cs.getPropertyValue('--bc').trim(),bw=parseFloat(cs.getPropertyValue('--bw'))||1,bd=cs.getPropertyValue('--bd').trim();
-      const key=w+'x'+h+'|'+r+'|'+bc+'|'+bw;if(el.dataset.sq===key&&el.querySelector(':scope>.sqo'))return;el.dataset.sq=key;
+      const key=w+'x'+h+'|'+r+'|'+bc+'|'+bw+'|'+bd;if(el.dataset.sq===key&&(!bc||bc==='transparent'||el.tagName==='INPUT'||el.querySelector(':scope>.sqo')))return;el.dataset.sq=key;
       el.style.clipPath=`path('${path(w,h,r)}')`;
       if(el.tagName==='INPUT'){/* an input cannot hold the SVG, so its border is a background picture on the same curve */
         el.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='${NS}' viewBox='0 0 ${w} ${h}' width='${w}' height='${h}'><path d='${path(w-bw,h-bw,Math.max(0,r-bw/2),bw/2)}' fill='none' stroke='${bc}' stroke-width='${bw}'/></svg>`)}")`;return}
