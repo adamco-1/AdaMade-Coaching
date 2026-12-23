@@ -23,14 +23,23 @@ Adam chose these words for all text on the site: "program" (not "programme"), "4
 At the top of the page, Adam turns and flexes while the page scrolls, and the landing page copy moves round his body. `html.film` is on when the browser has WebGL 2 and motion is allowed. It is off in the app (`?app=1`), with reduced motion, with data saver and when the files do not load (`filmOff()`). Then the plain hero below shows, so keep that hero correct too.
 
 - `film/film.js`: the engine. The numbers of the frames are in it. When you change it, increase `?v=` at its `<script>` in `index.html`.
-- `film/d/` (desktop) and `film/m/` (phone): the pictures of him, as animated WebP files. File 0 holds every eighth frame, so it loads first.
+- `film/d/` (desktop) and `film/m/` (phone): the pictures of him, as animated WebP files. File 0 holds every eighth frame, so it loads first. When you change the pictures, increase `?v=` in `load()` too.
+- Two workers decode the pictures (`TOOL`, `hire()`), so the scroll does not wait for them. Without workers the page does it. When pictures are late, the film waits and never steps back (`pick()`).
 - `index.html`: the CSS block "The scroll film", the section `#film`, and the small script after `#hero` that moves the hero copy.
-- Scroll time is `s`, from 0 to `LEN` (6.1 screens). The height of `.sfilm` must agree with `LEN`. `DESK` and `PORT` hold the frame, zoom and place at each time.
-- The words on the rings are strips in `copy()`. The words in HTML have `data-s` (start and end times). Use only the copy of the landing page: Adam asked for this.
+- The scroll is `u`, from 0 to `LEN` (6.71 screens). The height of `.sfilm` must agree with `LEN`. The time of the scenes is `s`, from 0 to `END` (6.1). The tables in `MAN.t` change `u` to `s` (`w`: more scroll where he moves fast), change `s` to a frame (`k`: even movement) and move each frame a little (`x`, `y`), which removes the shake of the camera. `DESK` and `PORT` hold the zoom and place at each `s`.
+- Adam wants all movement to be smooth and calm. At rest, one sharp frame stands still and only his breath moves (`air` in the shader): do not play frames to and fro. Do not make the scroll spring harder. Do not use `backdrop-filter` or `filter` in the film.
+- The opening has its own clock (`ic`): "Stop Starting Over." drops round him, then "Start Making Progress" comes, then the line of light runs under it. Only the first line shows at the first paint.
+- The words on the rings are strips in `copy()`. The words in HTML have `data-s` (start and end times). Use only the copy of the landing page: Adam asked for this. The first message ends with "- me", also from Adam.
 - The rings in front of him must stop above the buttons (`low()`), and the light of the ball must not make white marks on his eyes.
-- Test it at 320, 390, 768, 844x390, 1440 and 1920 wide. `window.__film` shows the state. On a phone, compare `innerWidth` with the real screen width: a wide part makes the page wider and moves the bottom bar.
+- Test it at 320, 390, 768, 844x390, 1440 and 1920 wide. `window.__film` shows the state (`toU(s)` gives the scroll for a scene time). On a phone, compare `innerWidth` with the real screen width: a wide part makes the page wider and moves the bottom bar.
+- The ball goes slowly round him to the day (`orbit()`, `kq`). It must not drop.
+- Change the size of a canvas only just before you draw it: a new size empties it.
 - Do not change the shape of his body or face. The original video must not go into this public repository.
 - The website before the film is saved in a separate private backup repository.
+
+## Calm page
+
+The website (not the app) uses soft curves for `--spring` and `--boing`. The questions open with transforms only, and `window.quiet` holds back all measuring until the movement ends (`calmed()`).
 
 ## Hero
 
