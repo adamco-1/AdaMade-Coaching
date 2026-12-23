@@ -2,7 +2,7 @@
   "id": "./?app=1",
   "name": "AdaMade Coaching",
   "short_name": "AdaMade",
-  "description": "Your AdaMade training programme, workouts and progress.",
+  "description": "Your AdaMade training program, workouts and progress.",
   "lang": "en-GB",
   "start_url": "./?app=1",
   "scope": "./",
