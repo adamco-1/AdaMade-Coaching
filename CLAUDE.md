@@ -17,3 +17,7 @@ Adam chose these words for all text on the site: "program" (not "programme"), "4
 ## iPhone Home Screen app
 
 `index.html?app=1` is the app. It opens on the client area with sample data and hides the website parts (`html.app`). `app.webmanifest` holds the app name and icon. `sw.js` saves the app for use without a connection. Test the website and the app after each change.
+
+## Hero
+
+One thread of light tells the headline: it runs in circles round "Starting Over", breaks out, runs under "Progress" and lands as its full stop. When the page scrolls, the full stop falls and hits the sound wave just before the cards jump (`fanX.at`). The path is measured from the real words, so new headline words need new letter widths (`CW` in the small script after `#heroH`). Do not hide text at the first paint: the light only changes how strong it is.
