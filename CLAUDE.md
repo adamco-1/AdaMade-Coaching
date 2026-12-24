@@ -14,6 +14,57 @@ Adam gives standing permission to update the live site. When a change that Adam 
 
 Adam chose these words for all text on the site: "program" (not "programme"), "48 HRS" (not "48 hours") and "Try the app". Use British spelling for all other words.
 
+## Inspiration websites
+
+Adam sent these links and wants them studied deeply before new design work. Before a new design, open the ones that fit the task. Take the best ideas and make them fit the calm style of this site. Do not copy a design, a logo or code from them.
+
+**Website effects and motion**
+- https://transitions.dev/ (transitions for web apps)
+- https://bencho.dev/ (small interactions)
+- https://www.originkit.dev/ (animated website parts)
+- https://www.affectui.com/ and https://github.com/flohoeller/affectui (screens and interface parts)
+- https://jitter.video/ (motion design)
+- https://60fps.design/ (motion in the best iPhone apps, good for the client app)
+- https://www.inspora.design/ (websites, logos and app icons)
+- https://github.com/pbakaus/impeccable (design rules for AI tools)
+
+**Scroll scenes and 3D websites**
+- https://motionsites.ai/
+- https://www.scrolltide.co/
+
+**Logos and brand**
+- https://logotouse.com/
+- https://www.logo-archive.org/
+- https://logosystem.co/
+- https://www.logggos.club/
+- https://logo.style/
+- https://www.inspora.design/?category=Branding
+
+**Fitness app layouts (Behance)**
+- https://www.behance.net/gallery/259447011/PULSE-Health-Fitness-Tracking-App-UI-Design
+- https://www.behance.net/gallery/258686567/NOURIQ-AI-Nutrition-Calorie-Tracker-App-UI-Design
+- https://www.behance.net/gallery/221163687/Kenko-Personal-Trainer-mobile-App-Web
+- https://www.behance.net/gallery/256979447/Wellness-Tracker-App
+- https://www.behance.net/gallery/259460717/Health-Fitness-Tracking-App-UI-UX-Design
+
+**Animation libraries (to learn technique)**
+- https://github.com/juliangarnier/anime
+- https://github.com/motiondivision/motion
+- https://github.com/airbnb/lottie-web
+- https://github.com/CreateJS/TweenJS
+- https://github.com/jeremyckahn/shifty
+- https://github.com/franciscop/ola
+- https://github.com/jonobr1/two.js
+- https://github.com/konvajs/konva
+- https://github.com/lume/lume
+- https://github.com/motion-canvas/motion-canvas
+- https://github.com/ManimCommunity/manim
+- https://github.com/remotion-dev/skills
+- https://github.com/mattdesl/gifenc
+- https://github.com/blender/blender
+
+Behance blocks automated visits: ask Adam for screenshots and do not try to get past the block. originkit.dev and inspora.design load most of their content with scripts, so open them in a real browser (Playwright). The network settings of the cloud sessions block a part of inspora.design, so it can look half empty. If a site does not open, tell Adam which one.
+
 ## iPhone Home Screen app
 
 `index.html?app=1` is the app. It opens on the client area with sample data and hides the website parts (`html.app`). `app.webmanifest` holds the app name and icon. `sw.js` saves the app for use without a connection. Test the website and the app after each change.
