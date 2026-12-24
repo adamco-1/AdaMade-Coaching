@@ -16,7 +16,7 @@ Adam chose these words for all text on the site: "program" (not "programme"), "4
 
 ## Corners
 
-Adam wants the Apple corner on every box: 60 per cent smoothing, and a radius of 24 per cent of the width for a square tile. Cards, rows and sheets have their own radius (`--sqr`), always with the full 60 per cent. Large boxes that are almost square (the hero tiles, the panels in the steps) go as near to 24 per cent as their content permits. Pills and circles stay as they are.
+Adam wants the Apple corner on every box: 60 per cent smoothing, and a radius of 24 per cent of the width for a square tile. Cards, rows and sheets have their own radius (`--sqr`), always with the full 60 per cent. The panels in the steps go as near to 24 per cent as their content permits. The hero tiles are as round as the boxes in the plans section, about 13 per cent of the width: Adam found 22 per cent too round. Pills and circles stay as they are.
 
 Three tools draw the same curve. Put each new box in one of them:
 - The squircle script in `index.html`: boxes that stand still.

@@ -1912,7 +1912,8 @@ html.wlock .toast{bottom:calc(env(safe-area-inset-bottom) + 96px)}
    A new box needs one of the two: put it in the list of the script, or in both lists below. Pills and circles stay as they are, as on an iPhone.
    Safari draws this curve from version 27.3. Before that (html.sqf) the script draws the boxes in SELF, and the block "Older iPhones" below
    draws the others with CSS shape() (from Safari 18.4). A box in the two lists below also needs a place in that block */
-.fcard,.ghost{--sqr:52}.fcard .foot{--sqr:22}@media(max-width:413px){.fcard,.ghost{--sqr:48}}@media(max-width:350px){.fcard,.ghost{--sqr:40}}@media(min-width:520px){.fcard,.ghost{--sqr:62}}
+/* the hero tiles are as round as the boxes in the plans section: about 13 per cent of the width */
+.fcard,.ghost{--sqr:32}.fcard .foot{--sqr:18}@media(max-width:413px){.fcard,.ghost{--sqr:29}}@media(min-width:520px){.fcard,.ghost{--sqr:38}.fcard .foot{--sqr:22}}
 .slide,.svc{--sqr:48}.pass{--sqr:44}.mnu{--sqr:44}.xsc,.wpad{--sqr:38}.mnf,.brn,.prs div{--sqr:26}.mnapp a{--sqr:24}
 label.opt{--sqr:36}label.opt .oi{--sqr:11}#qBody label.opt{--sqr:18}#qBody label.opt .oi{--sqr:9.6}
 .banner .icon{--sqr:15.4}.sfacts span{--sqr:15.4}.fx6 span{--sqr:13.4}
@@ -4399,7 +4400,7 @@ if(!still&&Element.prototype.animate){const fan=$('fan'),C=[...fan.querySelector
      go(d.el,[{transform:tx(0)},{transform:tx(0),offset:.08,easing:'cubic-bezier(.4,0,.55,1)'},{transform:tx(d.x1),offset:.79},{transform:tx(d.x1)}]);
      go(d.sq,[{transform:sq(1,1),easing:'ease-out'},{transform:sq(1.05,.94),offset:.1,easing:'ease-in-out'},{transform:sq(.95,1.06,dir*9),offset:.3},{transform:sq(.95,1.07,dir*5),offset:.5},{transform:sq(.89,1.13),offset:.74},{transform:sq(.92,1.1),offset:.78},{transform:sq(1.2,.82),offset:.84,easing:'ease-in-out'},{transform:sq(.93,1.08),offset:.92,easing:'ease-in-out'},{transform:sq(1,1)}]);
      go(d.k,[{transform:c0},{transform:c0,offset:.08,easing:S},{transform:pose(d,SM),offset:.66},{transform:pose(d,SM)}]);
-     go(d.k,[{clipPath:cl(-50,-50,-50,90)},{clipPath:cl(0,0,0,52),offset:.02},{clipPath:cl(0,0,0,60),offset:.13,easing:S},{clipPath:ball,offset:.56},{clipPath:ball}]);
+     go(d.k,[{clipPath:cl(-50,-50,-50,90)},{clipPath:cl(0,0,0,32),offset:.02},{clipPath:cl(0,0,0,46),offset:.13,easing:S},{clipPath:ball,offset:.56},{clipPath:ball}]);
      go(d.ti,[{opacity:0},{opacity:0,offset:.08},{opacity:1,offset:.45},{opacity:1}]);go(d.gl,[{opacity:1},{opacity:0,offset:.4},{opacity:0}]);
      go(d.gs,[{opacity:0},{opacity:0,offset:.3},{opacity:1,offset:.62},{opacity:1}]);go(d.gw,[{opacity:0},{opacity:0,offset:.4},{opacity:1,offset:.75},{opacity:1}]);
      d.k.querySelectorAll('.row,.chip,.foot,.shade,.art circle').forEach(e=>{if(e.parentNode.matches('.row'))return;const sh=e.matches('.shade');go(e,[{opacity:sh?d.card.querySelector('.shade').style.opacity||0:e.getAttribute('opacity')||1},{opacity:0,offset:sh?.4:.22},{opacity:0}])});
