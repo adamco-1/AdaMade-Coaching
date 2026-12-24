@@ -14,6 +14,10 @@ Adam gives standing permission to update the live site. When a change that Adam 
 
 Adam chose these words for all text on the site: "program" (not "programme"), "48 HRS" (not "48 hours") and "Try the app". Use British spelling for all other words.
 
+## Corners
+
+Adam wants the Apple corner on every box: 60 per cent smoothing, and a radius of 24 per cent of the width for a square tile. Cards, rows and sheets have their own radius (`--sqr`), always with the full 60 per cent. Pills and circles stay as they are. Two tools draw the same curve: the squircle script in `index.html` (boxes that stand still) and the CSS block "One corner for the whole site" (boxes that move). Put each new box in one of them. Safari draws the CSS curve from version 27.3; before that, `html.sqf` is on and the script draws more of the boxes. Test both.
+
 ## Inspiration websites
 
 Adam sent these links and wants them studied deeply before new design work. Before a new design, open the ones that fit the task. Take the best ideas and make them fit the calm style of this site. Do not copy a design, a logo or code from them.

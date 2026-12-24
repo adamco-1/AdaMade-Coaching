@@ -25,7 +25,10 @@
 <link rel="preload" href="fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
-<script>document.documentElement.classList.add('js','nosq');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('mo');
+<script>document.documentElement.classList.add('js','nosq');
+/* sqf: a browser that cannot draw the Apple corner by itself (Safari before 27.3) */
+if(!(window.CSS&&CSS.supports&&CSS.supports('corner-shape','superellipse(1.81)')))document.documentElement.classList.add('sqf');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('mo');
 /* the home page shows at once. For another page (#join, #plan, the app) it stays hidden until the script has drawn that page */
 if(!/^#?(home)?$/.test(location.hash)||/[?&]app\b/.test(location.search))document.documentElement.classList.add('boot')</script>
 <script>
@@ -363,10 +366,10 @@ html.nosq .field input{border-color:transparent!important;border-radius:0!import
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ===== Apple-style squircles ===== */
-@supports (corner-shape:squircle){
-  :root{--r:36px;--r2:48px}
-.banner,.feat,.plan,.cap,input:not([type=radio]):not([type=file]),.note,.card,.stat,.day{corner-shape:squircle}
-  .cap{border-radius:22px}input:not([type=radio]):not([type=file]),.note{border-radius:24px}
+@supports (corner-shape:superellipse(1.81)){
+  :root{--r:41.6px;--r2:76.8px}
+.banner,.feat,.plan,.cap,input:not([type=radio]):not([type=file]),.note,.card,.stat,.day{corner-shape:superellipse(1.81)}
+  .cap,.note{border-radius:38.4px}input:not([type=radio]):not([type=file]){border-radius:25.6px}
 }
 /* fallback (Safari and others): squircle drawn by script as clip-path, border drawn as SVG along the same curve */
 html.nosq .banner,html.nosq .feat,html.nosq .plan,html.nosq .cap,html.nosq .note,html.nosq .card,html.nosq .stat,html.nosq .day{border-color:transparent!important}
@@ -387,11 +390,10 @@ html.nosq :is(.banner,.feat,.plan,.card,.stat,.day):focus-visible{outline:none;-
 
 
 .stat.hot{--bc:transparent}
-/* corner radius the script uses (smoothing 60 per cent, like iOS) */
-.banner,.feat,.plan,.card,.day{--sqr:48}.stat{--sqr:26}.cap,.note{--sqr:16}
-/* boxes that move use a plain radius: a clip path on a moving layer is slow */
-.fcard{border-radius:28px}.fcard .foot{border-radius:18px}.fcard::after,.fcard .gl{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)}
-.slide{border-radius:38px}.prs div{border-radius:22px}.banner .icon{border-radius:20px}.svc{border-radius:34px}
+/* corner radius the script uses (smoothing 60 per cent, like iOS). A small square always gets 24 per cent of its side: see sqR() */
+.banner,.feat,.plan,.card,.day{--sqr:48}.stat{--sqr:26}.cap,.note{--sqr:24}
+/* boxes that move do not use the script, because a clip path on a moving layer is slow: see "One corner for the whole site" at the end */
+.fcard::after,.fcard .gl{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)}
 
 /* ===== Liquid glass ===== */
 .lg,.dock,header,.seg,.btn.bg,.ib,.toast,.chip:not(.dark){
@@ -443,7 +445,7 @@ html{scroll-padding-top:96px}
 .lit::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:4;
   background:radial-gradient(240px circle at var(--gx,-999px) var(--gy,-999px),rgba(236,226,255,calc(var(--ga,0)*.55)),rgba(183,156,255,calc(var(--ga,0)*.3)) 40%,transparent 72%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-@supports (corner-shape:squircle){.lit::before{corner-shape:squircle}}
+@supports (corner-shape:superellipse(1.81)){.lit::before{corner-shape:superellipse(1.81)}}
 .lit::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(300px circle at var(--gx,-999px) var(--gy,-999px),rgba(183,156,255,calc(var(--ga,0)*.08)),transparent 70%)}
 .plan>:not(.tag):not(.sqo){position:relative;z-index:1}
 /* a small light goes with you through the plans. It is one layer that moves, so nothing under it is drawn again */
@@ -1056,9 +1058,9 @@ html.wlock,html.wlock body{overflow:hidden}
 .mnote b{color:var(--ink);font-weight:600}
 
 /* ===== squircles for the app: the same script draws them (see the squircle section of the main styles) ===== */
-:where(.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wmore,.wbeat,.wsr:not(.wh),.sn,.ck,.wadd button,.wempty,.wpr .tro,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input){--bc:transparent;--bw:1;--bd:none}
-html.nosq :is(.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wmore,.wbeat,.wsr:not(.wh),.sn,.ck,.wadd button,.wempty,.wpr .tro,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input){border-color:transparent!important;border-radius:0!important;box-shadow:none!important}
-html.nosq :is(.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wbeat,.wsr,.sn,.ck,.wadd button,.wempty,.wpr .tro,.wqc,.xi,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wmore){position:relative}
+:where(.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wmore,.wbeat,.wsr:not(.wh),.sn,.ck,.wadd button,.wempty,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input){--bc:transparent;--bw:1;--bd:none}
+html.nosq :is(.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wmore,.wbeat,.wsr:not(.wh),.sn,.ck,.wadd button,.wempty,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input){border-color:transparent!important;border-radius:0!important;box-shadow:none!important}
+html.nosq :is(.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wbeat,.wsr,.sn,.ck,.wadd button,.wempty,.wqc,.xi,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wmore){position:relative}
 html.nosq :is(.wsr input.wi,.xsc .xsearch input){background-repeat:no-repeat;background-size:100% 100%;background-origin:border-box}
 html.nosq :is(.wico,.wmore,.ck,.wadd button,.whl button):focus-visible{outline:none;--bc:#3FD0D4;--bw:3}
 .score,.budc,.vch,.mbal,.whero{--sqr:44}
@@ -1071,7 +1073,7 @@ html.nosq :is(.wico,.wmore,.ck,.wadd button,.whl button):focus-visible{outline:n
 .wsr input.wi{--sqr:13;--bc:var(--line)}.wsr input.wi:focus{--bc:#3FD0D4;--bw:2}.wsr.ok input.wi{--bc:transparent}
 .xsc .xsearch input{--sqr:17;--bc:var(--line)}.xsc .xsearch input:focus{--bc:#3FD0D4;--bw:2}
 .wadd button{--sqr:14}.wempty{--sqr:32;--bc:var(--line2);--bw:1.5;--bd:6 5}
-.wpr{--sqr:28}.wpr .tro{--sqr:16}.wmenu{--sqr:20;--bc:var(--line2)}.wqc{--sqr:32;--bc:var(--line2)}
+.wmenu{--sqr:20;--bc:var(--line2)}.wqc{--sqr:32;--bc:var(--line2)}
 .xi{--sqr:20}.xhero{--sqr:30}.xmap{--sqr:28;--bc:var(--line)}.xrec div{--sqr:22;--bc:var(--line)}.xrec div:first-child{--bc:transparent}
 .xspark{--sqr:24;--bc:var(--line)}.xcue{--sqr:24}.xhist div{--sqr:18}
 .sbento>div{--sqr:26;--bc:var(--line)}.sbento .big{--sqr:34;--bc:transparent}.sbento .gold{--bc:rgba(242,181,212,.35)}
@@ -1901,6 +1903,39 @@ html.wlock .toast{bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .bud .ey{transform-box:fill-box;transform-origin:50% 50%}.wrest .bx,.wmini .bx{display:none}
 @media(prefers-reduced-motion:reduce){.wpr{clip-path:inset(0 0 0 0 round 29px)}#wFin.ready,.sw1,.sw2,.wsr.hit::after,.wsr.pr .pv em{animation:none}.wsr.hit::after{display:none}}
 /*/AM:CSS*/
+/* ===== One corner for the whole site =====
+   Adam wants the Apple corner on every box: 60 per cent smoothing, and a radius of 24 per cent of the width for a square tile. Two tools draw the same curve:
+   - the squircle script draws the boxes that stand still (--sqr is their radius, sqR() in the script holds the rule);
+   - this block draws the boxes that move, with CSS only, so they stay fast. A smoothed corner is 1.6 times as long as its radius, and
+     superellipse(1.81) is the curve that fits 60 per cent smoothing (less than 1.5 per cent of the radius away from it).
+   A new box needs one of the two: put it in the list of the script, or in both lists below. Pills and circles stay as they are, as on an iPhone.
+   Safari draws this curve from version 27.3. Before that (html.sqf) the script draws the boxes in SELF, and the others get a plain corner of the same size */
+.fcard,.ghost{--sqr:40}.fcard .foot{--sqr:24}
+.slide,.svc{--sqr:48}.pass{--sqr:44}.mnu{--sqr:34}.xsc,.wpad{--sqr:38}.mnf,.brn,.prs div{--sqr:26}.mnapp a{--sqr:20}
+label.opt{--sqr:36}label.opt .oi{--sqr:11}#qBody label.opt{--sqr:18}#qBody label.opt .oi{--sqr:9.6}
+.banner .icon{--sqr:15.4}.sfacts span{--sqr:15.4}.fx6 span{--sqr:13.4}
+.dpan{--sqr:28}.dq .o{--sqr:15}.dw2 .rw2{--sqr:16}.dw2 .rw2 span{--sqr:10}.dc .b{--sqr:15}.dc .gr i{--sqr:8}
+.bubble{--sqr:16}.fb{--sqr:calc(26*var(--s))}.vtip{--sqr:12}.plens,.wsa{--sqr:14}.wmenu button{--sqr:12}
+@media(max-width:760px){.sfacts span{--sqr:12.5}.fx6 span{--sqr:10.6}.dw2 .rw2{--sqr:12}.dw2 .rw2 span{--sqr:8}}
+@media(min-width:981px){.dpan{--sqr:32}.dw2 .rw2{--sqr:18}.dw2 .rw2 span{--sqr:12}}
+:root{--sqk:1px}
+@supports (corner-shape:superellipse(1.81)){
+  :root{--sqk:1.6px}
+  :where(.fcard,.ghost,.fcard .foot,.slide,.svc,.pass,.mnu,.xsc,.wpad,.mnf,.brn,.prs div,.mnapp a,label.opt,label.opt .oi,.banner .icon,.sfacts span,.dpan,.dq .o,.dw2 .rw2,.dw2 .rw2 span,.dc .b,.dc .gr i,.bubble,.fb,.fb .tx,.vtip,.plens,.wsa,.wmenu button),
+  .fcard::after,.fcard .gl{corner-shape:superellipse(1.81)}
+}
+:where(.fcard,.ghost,.fcard .foot,.slide,.svc,.pass,.mnu,.xsc,.wpad,.mnf,.brn,.prs div,.mnapp a,label.opt,label.opt .oi,.banner .icon,.sfacts span,.dpan,.dq .o,.dw2 .rw2,.dw2 .rw2 span,.dc .b,.dc .gr i,.bubble,.fb,.fb .tx,.vtip,.plens,.wsa,.wmenu button){border-radius:calc(var(--sqr)*var(--sqk))!important}
+/* sheets on a phone touch the bottom of the screen */
+.wpad{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+@media(max-width:699px){.xsc{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}}
+/* the corner of a message that points to the person who speaks. The tail of the film messages is drawn for a round corner */
+.dc .me{border-bottom-right-radius:6px!important}.dc .co{border-bottom-left-radius:6px!important}
+.fb1{corner-bottom-left-shape:round;border-bottom-left-radius:calc(26px*var(--s))!important}.fb2{corner-bottom-right-shape:round;border-bottom-right-radius:calc(26px*var(--s))!important}
+/* these boxes hide what goes over their edge, and their own border counts as the edge: it cut the sides off the line that the script draws. The line stays, the empty border goes */
+html.nosq :is(.plan,.day,.ck,.sbento>div){border-width:0}html.nosq .sbento>div:not(.big){padding:15px}
+/* before Safari 27.3 the script draws the line round an answer, on the same curve */
+html.sqf label.opt{border-color:transparent!important;--bc:var(--line);--bw:1.5;--bd:none}html.sqf label.opt:has(input:checked){--bc:#B79CFF}html.sqf label.opt:has(input:focus-visible){--bc:#3FD0D4}
+html.sqf :is(.slide,.sfacts span,.banner .icon,.prs div,.pass,label.opt .oi,.mnapp a,.brn){--bc:transparent;--bw:1;--bd:none}
 </style>
 </head>
 <body>
@@ -2604,7 +2639,7 @@ function goQ(n){
   qGo=setTimeout(()=>{put();const t=$('kit').children[k];if(!r||!r.width||!t)return;
     const e=t.getBoundingClientRect(),f=document.createElement('i');f.className='flyo';f.setAttribute('aria-hidden','true');f.innerHTML=t.innerHTML;f.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;document.body.appendChild(f);t.classList.add('wait');
     const x=e.left+e.width/2-r.left-r.width/2,y=e.top+e.height/2-r.top-r.height/2;
-    const an=f.animate([{transform:'none',borderRadius:'14px'},{transform:`translate(${x*.45}px,${y*.45-34}px) scale(1.16)`,borderRadius:'22px',offset:.45},{transform:`translate(${x}px,${y}px) scale(${(e.width*.92/r.width).toFixed(3)})`,borderRadius:'50%'}],{duration:520,easing:'cubic-bezier(.45,.05,.3,1)'});
+    const an=f.animate([{transform:'none',borderRadius:'10px'},{transform:`translate(${x*.45}px,${y*.45-34}px) scale(1.16)`,borderRadius:'22px',offset:.45},{transform:`translate(${x}px,${y}px) scale(${(e.width*.92/r.width).toFixed(3)})`,borderRadius:'50%'}],{duration:520,easing:'cubic-bezier(.45,.05,.3,1)'});
     an.onfinish=()=>{f.remove();t.classList.remove('wait');t.classList.add('got');buzz(6)}},90)}
 let advT=0,tapT=-1e4;/* a tap or a click goes to the next question. The arrow keys only select, then Enter or Next goes on */
 $('qBody').addEventListener('pointerup',()=>tapT=performance.now());
@@ -3645,7 +3680,11 @@ addEventListener('hashchange',route);
 {
   /* drawn by script on every browser: CSS corner-shape does not clip what is inside a card the same way, so the two did not match */
   if(document.documentElement.classList.contains('nosq')){
-    const SEL='.banner,.feat,.plan,.cap,.note,.card,.stat,.day,.field input,.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wmore,.wbeat,.wsr:not(.wh),.sn,.ck,.wadd button,.wempty,.wpr .tro,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input',SM=.6,R=d=>d*Math.PI/180;
+    const SEL='.banner,.feat,.plan,.cap,.note,.card,.stat,.day,.field input,.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wmore,.wbeat,.wsr:not(.wh),.sn,.ck,.wadd button,.wempty,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input',SM=.6,R=d=>d*Math.PI/180,
+      /* Safari before 27.3: the script also draws the boxes that mostly stand still. The ones that move keep a plain corner there */
+      SELF=document.documentElement.classList.contains('sqf')?SEL+',.slide,.sfacts span,.banner .icon,.prs div,.pass,label.opt,label.opt .oi,.mnapp a,.brn':SEL,
+      /* the Apple settings: a square tile gets 24 per cent of its side. Every other box keeps its own radius, but never more than 1/3.2 of its short side, or there is no room for the full 60 per cent */
+      sqR=(w,h,r)=>{const a=Math.min(w,h),b=Math.max(w,h);return a<=130&&b<a*1.15?a*.24:Math.min(r,a/3.2)};
     const corner=(r,max)=>{r=Math.min(r,max);let s=SM,p=(1+s)*r;if(p>max){s=Math.max(0,Math.min(s,max/r-1));p=Math.min(p,max)}
       const am=90*(1-s),asl=Math.sin(R(am/2))*r*Math.SQRT2,al=(90-am)/2,p34=r*Math.tan(R(al/2)),be=45*s,c=p34*Math.cos(R(be)),d=c*Math.tan(R(be)),b=(p-asl-c-d)/3,a=2*b;return{a,b,c,d,p,asl,r}};
     const path=(w,h,r,o=0)=>{if(w<=0||h<=0)return'';const k=corner(r,Math.min(w,h)/2),{a,b,c,d,p,asl}=k,R0=k.r,f=n=>+n.toFixed(2);
@@ -3657,7 +3696,7 @@ addEventListener('hashchange',route);
     const NS='http://www.w3.org/2000/svg';let lgN=0;
     function shape(el){
       const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
-      const cs=getComputedStyle(el),r=parseFloat(cs.getPropertyValue('--sqr'))||20,bc=cs.getPropertyValue('--bc').trim(),bw=parseFloat(cs.getPropertyValue('--bw'))||1,bd=cs.getPropertyValue('--bd').trim();
+      const cs=getComputedStyle(el),r=sqR(w,h,parseFloat(cs.getPropertyValue('--sqr'))||20),bc=cs.getPropertyValue('--bc').trim(),bw=parseFloat(cs.getPropertyValue('--bw'))||1,bd=cs.getPropertyValue('--bd').trim();
       const key=w+'x'+h+'|'+r+'|'+bc+'|'+bw+'|'+bd;if(el.dataset.sq===key&&(!bc||bc==='transparent'||el.tagName==='INPUT'||el.querySelector(':scope>.sqo')))return;el.dataset.sq=key;
       el.style.clipPath=`path('${path(w,h,r)}')`;
       if(el.tagName==='INPUT'){/* an input cannot hold the SVG, so its border is a background picture on the same curve */
@@ -3675,9 +3714,9 @@ addEventListener('hashchange',route);
         el._gp.setAttribute('d',path(w-2,h-2,Math.max(0,r-1),1));el._gp.setAttribute('stroke-width',2);}
     }
     const seen=new WeakSet(),sqObs=new ResizeObserver(es=>es.forEach(e=>shape(e.target)));
-    let q=0;const scan=()=>{q=0;if(window.quiet){q=1;return setTimeout(()=>{q=0;later()},200)}/* not while a question moves */document.querySelectorAll(SEL).forEach(el=>{if(!seen.has(el)){seen.add(el);sqObs.observe(el)}shape(el)})};
+    let q=0;const scan=()=>{q=0;if(window.quiet){q=1;return setTimeout(()=>{q=0;later()},200)}/* not while a question moves */document.querySelectorAll(SELF).forEach(el=>{if(!seen.has(el)){seen.add(el);sqObs.observe(el)}shape(el)})};
     const later=()=>{if(!q)q=requestAnimationFrame(scan)};
-    const sqMut=new MutationObserver(l=>{if(q)return;for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches(SEL)||n.firstElementChild&&n.querySelector(SEL)))return later()});sqMut.observe(document.body,{childList:true,subtree:true});
+    const sqMut=new MutationObserver(l=>{if(q)return;for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches(SELF)||n.firstElementChild&&n.querySelector(SELF)))return later()});sqMut.observe(document.body,{childList:true,subtree:true});
     document.addEventListener('change',later);document.addEventListener('click',()=>setTimeout(later,0));
     document.addEventListener('focusin',later);document.addEventListener('focusout',later);
     addEventListener('load',later);later();
@@ -4322,7 +4361,7 @@ if(!still&&Element.prototype.animate){const fan=$('fan'),C=[...fan.querySelector
      go(d.el,[{transform:tx(0)},{transform:tx(0),offset:.08,easing:'cubic-bezier(.4,0,.55,1)'},{transform:tx(d.x1),offset:.79},{transform:tx(d.x1)}]);
      go(d.sq,[{transform:sq(1,1),easing:'ease-out'},{transform:sq(1.05,.94),offset:.1,easing:'ease-in-out'},{transform:sq(.95,1.06,dir*9),offset:.3},{transform:sq(.95,1.07,dir*5),offset:.5},{transform:sq(.89,1.13),offset:.74},{transform:sq(.92,1.1),offset:.78},{transform:sq(1.2,.82),offset:.84,easing:'ease-in-out'},{transform:sq(.93,1.08),offset:.92,easing:'ease-in-out'},{transform:sq(1,1)}]);
      go(d.k,[{transform:c0},{transform:c0,offset:.08,easing:S},{transform:pose(d,SM),offset:.66},{transform:pose(d,SM)}]);
-     go(d.k,[{clipPath:cl(-50,-50,-50,78)},{clipPath:cl(0,0,0,28),offset:.02},{clipPath:cl(0,0,0,56),offset:.13,easing:S},{clipPath:ball,offset:.56},{clipPath:ball}]);
+     go(d.k,[{clipPath:cl(-50,-50,-50,90)},{clipPath:cl(0,0,0,40),offset:.02},{clipPath:cl(0,0,0,56),offset:.13,easing:S},{clipPath:ball,offset:.56},{clipPath:ball}]);
      go(d.ti,[{opacity:0},{opacity:0,offset:.08},{opacity:1,offset:.45},{opacity:1}]);go(d.gl,[{opacity:1},{opacity:0,offset:.4},{opacity:0}]);
      go(d.gs,[{opacity:0},{opacity:0,offset:.3},{opacity:1,offset:.62},{opacity:1}]);go(d.gw,[{opacity:0},{opacity:0,offset:.4},{opacity:1,offset:.75},{opacity:1}]);
      d.k.querySelectorAll('.row,.chip,.foot,.shade,.art circle').forEach(e=>{if(e.parentNode.matches('.row'))return;const sh=e.matches('.shade');go(e,[{opacity:sh?d.card.querySelector('.shade').style.opacity||0:e.getAttribute('opacity')||1},{opacity:0,offset:sh?.4:.22},{opacity:0}])});
@@ -4612,7 +4651,7 @@ function effOpen(){const w=$('wEf');menuClose();padClose();w.hidden=false;lockSy
 
 /* ---- sheets: open from the picture you tapped, close with a pull */
 function sheetUp(id,from){const s=$(id),c=s.querySelector('.xsc'),r=rectOf(from);if(!s.classList.contains('on'))s._ret=document.activeElement;s.classList.remove('bye');quiet(c);c.style.transform='';s.style.setProperty('--dim',1);s.classList.add('on');lockSync();squirc();
-  if(!still){const R=c.getBoundingClientRect();if(r){anim(c,[{clipPath:clipIn(r,R,18)},{clipPath:'inset(0px 0px 0px 0px round 30px)'}],{duration:620,ez:'--glide'})}else anim(c,[{transform:`translateY(${R.height}px)`},{transform:'none'}],{duration:640,ez:'--glide'})}
+  if(!still){const R=c.getBoundingClientRect();if(r){anim(c,[{clipPath:clipIn(r,R,18)},{clipPath:'inset(0px 0px 0px 0px round 38px)'}],{duration:620,ez:'--glide'})}else anim(c,[{transform:`translateY(${R.height}px)`},{transform:'none'}],{duration:640,ez:'--glide'})}
   setTimeout(()=>{try{if(!s.contains(document.activeElement))s.querySelector('[data-xclose]').focus({preventScroll:true})}catch(_){}},40)}
 function sheetClose(id,y,v){const s=$(id);if(!s.classList.contains('on'))return;const c=s.querySelector('.xsc');s.classList.remove('on');lockSync();if(HF.api&&id==='exi')HF.api.stop();const b=s._ret;if(b&&b.isConnected)b.focus({preventScroll:true});if(still)return;quiet(c);s.classList.add('bye');const H=c.offsetHeight+30;y=y||0;
   const a=anim(c,[{transform:`translateY(${y}px)`},{transform:`translateY(${H}px)`}],{duration:v>200?clamp((H-y)/v*1000,140,320):300,easing:v>200?'cubic-bezier(.2,.4,.6,1)':'cubic-bezier(.4,0,.9,.7)',fill:'forwards'}),f=()=>{s.classList.remove('bye');c.style.transform='';a&&a.cancel()};a?a.finished.then(f,()=>{}):f()}
