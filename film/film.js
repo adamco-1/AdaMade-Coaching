@@ -31,8 +31,8 @@ const near=(k,c=kf)=>Math.abs(k-c);
 function initFrames(){gen++;M=port||Math.min(vw,vh)<620?MAN.m:MAN.d;base=base0+M.dir;N=M.f.length;blobs=Array(N).fill(null);loading.clear();done=new Set();got=0;TW=Math.max(...M.f.map(f=>f[5]));TH=Math.max(...M.f.map(f=>f[6]+f[4]/4));slots.forEach(q=>{q.k=-1;q.want=null});if(gl)room()}
 /* the frames come in a few animated WebP files. File 0 holds the first pose and every eighth frame, so all of the film can play early.
    Each frame is ready as soon as its bytes arrive: the page does not wait for the end of a file */
-let done=new Set(),bad=0;
-function pump(){const g=gen;while(loading.size<3){let n=-1,best=1e9;if(!done.has(0)&&!loading.has(0))n=0;else if(got<4)return;else M.g.forEach((ids,j)=>{if(done.has(j)||loading.has(j))return;const a=ids[0],b=ids[ids.length-1],d=kf<a?(a-kf)*(dirn>0?1:1.6):kf>b?(kf-b)*(dirn>0?1.6:1):-1;if(d<best){best=d;n=j}});
+let done=new Set(),bad=0,go=false;/* go: the visitor scrolls the film. Before that, only files 0 to 3 load (the first part of the film), to save mobile data */
+function pump(){const g=gen;while(loading.size<3){let n=-1,best=1e9;if(!done.has(0)&&!loading.has(0))n=0;else if(got<4)return;else M.g.forEach((ids,j)=>{if(done.has(j)||loading.has(j)||!go&&j>3)return;const a=ids[0],b=ids[ids.length-1],d=kf<a?(a-kf)*(dirn>0?1:1.6):kf>b?(kf-b)*(dirn>0?1.6:1):-1;if(d<best){best=d;n=j}});
   if(n<0)return;loading.add(n);load(n,g).then(()=>{if(g!==gen)return;done.add(n);loading.delete(n);pump()}).catch(()=>{if(g!==gen)return;if(!got&&++bad>2)return fail('no pictures');setTimeout(()=>{loading.delete(n);pump()},1500)})}}
 async function load(n,g){const r=await fetch(`${base}/${n}.webp?v=2`);if(!r.ok)throw 0;const ids=M.g[n];let buf=new Uint8Array(0),i=0,at=12;
  const read=()=>{for(;;){if(buf.length<at+8)return;const v=new DataView(buf.buffer,buf.byteOffset+at),sz=v.getUint32(4,true),end=at+8+sz+(sz&1);if(buf.length<end)return;
@@ -215,7 +215,7 @@ addEventListener('scroll',()=>{if(!endY||typeof homeOn==='function'&&!homeOn())r
 const ease=(u,p=3)=>1-Math.pow(1-clamp(u),p),stepTo=(l,M)=>{/* moves through the marks and rests a little at each one */if(l<=M[0][0])return M[0][1];for(let i=1;i<M.length;i++)if(l<=M[i][0]){const u=(l-M[i-1][0])/(M[i][0]-M[i-1][0]),e=u*u*(3-2*u);return mix(M[i-1][1],M[i][1],mix(u,e,.75))}return M[M.length-1][1]};
 function tick(now){raf=0;if(!on)return;raf=requestAnimationFrame(tick);const dt=Math.min(.05,(now-lastT)/1000||.016);lastT=now;const time=now/1000;
  /* the film follows the scroll on a soft spring. It has a top speed, and it slows down when the pictures are late */
- sT=readS();{const w=touch?9:8,x=sS-sT,e=Math.exp(-w*dt),k=(sV+w*x)*dt,was=sS;sV=(sV-w*k)*e;sS=sT+(x+k)*e;const cap=(1.55+2.8*Math.max(0,Math.abs(x)-.7))/(1+Math.max(0,Math.abs(kf-vis)-2)*.3);if(Math.abs(sS-was)>cap*dt){sS=was+Math.sign(sS-was)*cap*dt;sV=clamp(sV,-cap,cap)}}
+ sT=readS();if(!go&&sT>.02){go=true;pump()}{const w=touch?9:8,x=sS-sT,e=Math.exp(-w*dt),k=(sV+w*x)*dt,was=sS;sV=(sV-w*k)*e;sS=sT+(x+k)*e;const cap=(1.55+2.8*Math.max(0,Math.abs(x)-.7))/(1+Math.max(0,Math.abs(kf-vis)-2)*.3);if(Math.abs(sS-was)>cap*dt){sS=was+Math.sign(sS-was)*cap*dt;sV=clamp(sV,-cap,cap)}}
  const s=clamp(W(clamp(sS,0,LEN)),0,END);
  /* at rest the picture stands still and sharp on one frame. Only his breath moves (see "air" in the shader) */
  {const want=1-ss(.015,.10,Math.abs(sV));rest+=(want-rest)*(1-Math.exp(-dt*(want>rest?1.7:7)))}
