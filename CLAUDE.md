@@ -16,7 +16,12 @@ Adam chose these words for all text on the site: "program" (not "programme"), "4
 
 ## Corners
 
-Adam wants the Apple corner on every box: 60 per cent smoothing, and a radius of 24 per cent of the width for a square tile. Cards, rows and sheets have their own radius (`--sqr`), always with the full 60 per cent. The panels in the steps go as near to 24 per cent as their content permits. The hero tiles are as round as the boxes in the plans section, about 13 per cent of the width: Adam found 22 per cent too round. Pills and circles stay as they are. The menu box is an exception that Adam asked for: it has plain round corners, the same as the ends of the header bar with the logo.
+Adam wants the Apple corner on every box: 60 per cent smoothing, and a radius of 24 per cent of the width for a square tile. Cards, rows and sheets have their own radius (`--sqr`), always with the full 60 per cent. The hero tiles are as round as the boxes in the plans section, about 13 per cent of the width: Adam found 22 per cent too round. Pills and circles stay as they are. The menu box is an exception that Adam asked for: it has plain round corners, the same as the ends of the header bar with the logo.
+
+A corner belongs to the box round it (Apple calls this concentric). The numbers are in the CSS block "One system for corners and space, after Apple":
+- A card with a button in its corner: corner = space inside + 24, because 24 is the round end of a button. Card A (`--rA`, `--pA`) is for the website, card B (`--rB`, `--pB`) for the boxes of the app, card C (`--rC`, `--pC`) for the workout and the sheets.
+- A box in a box: corner = corner outside, less the space between them.
+- What you touch is a capsule or a circle, and never less than 44 px (the seven days of the week are narrower on a 320 px phone).
 
 Three tools draw the same curve. Put each new box in one of them:
 - The squircle script in `index.html`: boxes that stand still.
@@ -24,6 +29,10 @@ Three tools draw the same curve. Put each new box in one of them:
 - The CSS block "Older iPhones" (`html.sqf`): the same moving boxes before Safari 27.3, with CSS `shape()`. **Adam's iPhone uses this one**, so test it first. A cut removes shadows and tails outside the box, so those boxes cut only their background.
 
 Chromium does not show what his iPhone shows. For a test in the engine of Safari, install `webkit2gtk-driver` with apt and drive `/usr/lib/x86_64-linux-gnu/webkitgtk-6.0/MiniBrowser` with `WebKitWebDriver` (in Xvfb, `GDK_SCALE=2`, 393x852).
+
+## Space
+
+Adam wants the space of Apple: 4, 8, 12, 16, 20, 24, 32, 40, 48, then the space between sections. What belongs together is near, and what is a new thought is far. A title is nearer to its text (16) than to what comes before it (32 or more). The side of the page is `--pm`. Rows that scroll sideways go to the edge of the screen.
 
 ## Inspiration websites
 

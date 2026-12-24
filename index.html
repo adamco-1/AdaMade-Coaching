@@ -1058,21 +1058,21 @@ html.wlock,html.wlock body{overflow:hidden}
 .mnote b{color:var(--ink);font-weight:600}
 
 /* ===== squircles for the app: the same script draws them (see the squircle section of the main styles) ===== */
-:where(.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wmore,.wbeat,.wsr:not(.wh),.sn,.ck,.wadd button,.wempty,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input){--bc:transparent;--bw:1;--bd:none}
-html.nosq :is(.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wmore,.wbeat,.wsr:not(.wh),.sn,.ck,.wadd button,.wempty,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input){border-color:transparent!important;border-radius:0!important;box-shadow:none!important}
-html.nosq :is(.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wbeat,.wsr,.sn,.ck,.wadd button,.wempty,.wqc,.xi,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wmore){position:relative}
+:where(.wstrip,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wbeat,.wsr:not(.wh),.sn,.ck,.wempty,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input){--bc:transparent;--bw:1;--bd:none}
+html.nosq :is(.wstrip,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wbeat,.wsr:not(.wh),.sn,.ck,.wempty,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input){border-color:transparent!important;border-radius:0!important;box-shadow:none!important}
+html.nosq :is(.wstrip,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wbeat,.wsr,.sn,.ck,.wempty,.wqc,.xi,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt){position:relative}
 html.nosq :is(.wsr input.wi,.xsc .xsearch input){background-repeat:no-repeat;background-size:100% 100%;background-origin:border-box}
-html.nosq :is(.wico,.wmore,.ck,.wadd button,.whl button):focus-visible{outline:none;--bc:#3FD0D4;--bw:3}
+html.nosq :is(.wico,.ck,.whl button):focus-visible{outline:none;--bc:#3FD0D4;--bw:3}
 .score,.budc,.vch,.mbal,.whero{--sqr:44}
-.wstrip{--sqr:28;--bc:var(--line)}.wd{--sqr:18}.sgrid{--sqr:24;--bc:rgba(255,255,255,.16)}.mnote{--sqr:18}
+.wstrip{--sqr:28;--bc:var(--line)}.sgrid{--sqr:24;--bc:rgba(255,255,255,.16)}.mnote{--sqr:18}
 .budc,.mbal{--bc:var(--line)}
 .wex{--sqr:34;--bc:var(--line)}.wex.done{--bc:rgba(143,227,207,.5);--bw:1.5}
 .wico{--sqr:18}.sprl .wico,.sexl .wico{--sqr:15}.xib .wico{--sqr:19}
-.wmore{--sqr:14}.wbeat{--sqr:15}.wsr{--sqr:15}.sn{--sqr:10}
+.wbeat{--sqr:15}.wsr{--sqr:15}.sn{--sqr:10}
 .ck{--sqr:14;--bc:var(--line2);--bw:1.5}.wsr.ok .ck{--bc:transparent}
 .wsr input.wi{--sqr:13;--bc:var(--line)}.wsr input.wi:focus{--bc:#3FD0D4;--bw:2}.wsr.ok input.wi{--bc:transparent}
 .xsc .xsearch input{--sqr:17;--bc:var(--line)}.xsc .xsearch input:focus{--bc:#3FD0D4;--bw:2}
-.wadd button{--sqr:14}.wempty{--sqr:32;--bc:var(--line2);--bw:1.5;--bd:6 5}
+.wempty{--sqr:32;--bc:var(--line2);--bw:1.5;--bd:6 5}
 .wmenu{--sqr:20;--bc:var(--line2)}.wqc{--sqr:32;--bc:var(--line2)}
 .xi{--sqr:20}.xhero{--sqr:30}.xmap{--sqr:28;--bc:var(--line)}.xrec div{--sqr:22;--bc:var(--line)}.xrec div:first-child{--bc:transparent}
 .xspark{--sqr:24;--bc:var(--line)}.xcue{--sqr:24}.xhist div{--sqr:18}
@@ -1520,7 +1520,7 @@ html.filming :is(header,.dock){-webkit-backdrop-filter:none;backdrop-filter:none
    The website header, footer and dock step aside on a phone. Row height (--qr) follows the height of the screen */
 #v-join{--qr:clamp(46px,8.6vh,60px);--qg:clamp(6px,1.1vh,10px);padding-block:clamp(14px,5.5vh,64px) 20px}
 @supports(height:1svh){#v-join{--qr:clamp(46px,8.6svh,60px);--qg:clamp(6px,1.1svh,10px)}}
-#v-join .narrow{width:min(600px,100% - 2rem)}
+#v-join .narrow{width:min(600px,100% - 2*var(--pm))}
 html.quiz :is(footer,.dock,.frost.bot){display:none}
 html.quiz body{min-height:0;padding-bottom:0}
 #v-join .steps-bar{margin:12px 0}
@@ -1561,7 +1561,7 @@ html.quiz body{min-height:0;padding-bottom:0}
 @media(max-width:340px){#qBody label.opt{gap:9px}#qBody .ot small{font-size:.74rem;white-space:nowrap}.qnav .btn{padding-inline:15px;white-space:nowrap}}
 #v-join a.small{padding:11px 4px 11px 18px;margin:-11px -4px -11px 0}
 /* a phone on its side: two answers next to each other */
-@media(max-height:460px) and (min-width:600px){#v-join .narrow{width:min(760px,100% - 2rem)}#qBody .opts{grid-template-columns:1fr 1fr}#qBody .ot{display:block}#qBody .ot small{display:block}}
+@media(max-height:460px) and (min-width:600px){#v-join .narrow{width:min(760px,100% - 2*var(--pm))}#qBody .opts{grid-template-columns:1fr 1fr}#qBody .ot{display:block}#qBody .ot small{display:block}}
 
 /* page changes: a soft cross-fade, and one shared object travels between the two views */
 @media(prefers-reduced-motion:no-preference){
@@ -1921,6 +1921,90 @@ label.opt{--sqr:36}label.opt .oi{--sqr:11}#qBody label.opt{--sqr:18}#qBody label
 .bubble{--sqr:16}.fb{--sqr:calc(26*var(--s))}.vtip{--sqr:12}.plens,.wsa{--sqr:14}.wmenu button{--sqr:12}
 @media(max-width:760px){.sfacts span{--sqr:12.5}.fx6 span{--sqr:10.6}.dw2 .rw2{--sqr:12}.dw2 .rw2 span{--sqr:8}}
 @media(min-width:981px){.dpan{--sqr:44}.dw2 .rw2{--sqr:18}.dw2 .rw2 span{--sqr:12}}
+/* ===== One system for corners and space, after Apple =====
+   Corners. A corner belongs to the box round it: corner = space inside + 24. 24 is the round end of a button, so a button in the corner of a card has the same space on all sides.
+     card A (banner, card, step)       24 inside, corner 48   on a wide screen 32 and 56
+     card B (the boxes of the app)     20 inside, corner 44   on a wide screen 24 and 48
+     card C (workout, sheets)          16 inside, corner 40
+     a box with no button in it        its corner is 1.5 to 2 times its space: 32 and 16, 24 and 16, 24 and 12
+     a box in a box                    corner = corner outside - space between them
+     a square tile                     24 per cent of its side, at each size (sqR() in the script)
+     what you touch                    a capsule or a circle, and never less than 44 px
+   Space. All steps are parts of one ladder: 4 8 12 16 20 24 32 40 48, then the space between sections. What belongs together is near: a title is nearer to its text
+   (16) than to what comes before it (32 or more). A new part uses these numbers. */
+:root{--pm:16px;--wm:12px;--pA:20px;--rA:44;--pB:16px;--rB:40;--pC:12px;--rC:36}
+@media(min-width:351px){:root{--wm:16px;--pA:24px;--rA:48;--pB:20px;--rB:44;--pC:16px;--rC:40}}
+@media(min-width:390px){:root{--pm:20px}}
+@media(min-width:761px){:root{--pm:32px;--pA:32px;--rA:56;--pB:24px;--rB:48}}
+/* page */
+.wrap{width:min(1200px,100% - 2*var(--pm))}.narrow{width:min(760px,100% - 2*var(--pm))}.wcol{width:min(600px,100% - 2*var(--wm))}
+.sec{padding-block:24px clamp(72px,10vw,144px)}
+.soft,.role{text-wrap:pretty}.row{gap:12px}.two{gap:24px}.breath{gap:clamp(40px,5vw,64px)}.orbw{gap:24px}
+.brand{min-height:44px}
+/* a row that scrolls sideways goes to the edge of the screen, so nothing looks cut */
+@media(max-width:899px){.stories,.week{margin-inline:calc(-1*var(--pm));padding-inline:var(--pm);scroll-padding-inline:var(--pm)}}
+.stories{gap:clamp(16px,2.4vw,28px)}.week{gap:16px}
+.wcar{margin-inline:calc(-1*var(--wm));padding-inline:var(--wm);scroll-padding-inline:var(--wm)}
+/* card A */
+.banner,.card,.slide{--sqr:var(--rA)}.banner{padding:var(--pA);gap:20px}.card{padding:var(--pA)}.card h3{margin-bottom:16px}
+@media(max-width:600px){.banner{gap:20px 16px}}
+.plan,.svc{--sqr:48}.ptop{padding:24px}.pbody{padding:24px}.tag{top:24px;right:24px}
+.grid{gap:24px;margin-top:40px}.ptop .role{margin-top:8px;max-width:min(24ch,100% - 100px)}.stack{margin-top:24px}.ticks{margin-top:16px;gap:12px}.ticks li{gap:12px}.pfoot{padding-top:32px;gap:12px}
+.cap{margin-top:24px;padding:16px;--sqr:24}.note{padding:16px 20px;--sqr:24;margin:20px 0 32px}
+.svc{padding:20px 24px 24px}.svtop{margin-top:16px}.svc h3{margin-bottom:12px}
+details{padding:16px 0}details p{margin-top:12px;padding-bottom:8px}
+.sum li{padding:12px 0}.sum{margin-bottom:24px}.total{margin:8px 0 24px}.field{margin-bottom:16px}.field label{margin-bottom:8px}
+label.opt{padding:18px;--sqr:40}label.opt .oi{margin-bottom:16px}
+/* the steps: the panel has the same space on three sides, and its corner follows the card */
+.steps{gap:24px;margin-top:40px}
+@media(max-width:760px){.slide{padding:16px 16px 24px;gap:20px}.stxt{padding-inline:8px}.sdemo,.dpan{height:216px}.sdemo{max-width:420px}
+  .dpan{padding:16px;--sqr:32}.dq .pips{margin-bottom:12px}.dq .os{gap:8px;margin-top:12px}.dq .o{padding-inline:12px;gap:8px;--sqr:16}
+  .dw2 .rw2{margin-top:6px;padding:4px 12px 4px 4px}.dc .co{margin-top:8px}.dc .gr{margin-top:12px;gap:8px}.sfacts{margin:16px 0}.swhen{margin-bottom:8px}}
+@media(max-width:350px){.dpan{padding:12px;--sqr:28}}
+/* the hero tiles: the label follows the corner of the tile */
+@media(max-width:413px){.fcard .foot{--sqr:15}}@media(min-width:520px){.fcard{padding:16px}}
+/* the menu: its boxes follow its plain round corner */
+.mnu{padding:72px 12px 16px}.mnr{padding-left:8px}.mnf{margin-top:16px}.mncta{gap:12px}.mnapp a{--sqr:16}
+@media(min-width:900px){.mnu{padding:84px 12px 12px}.mnf{--sqr:20;margin:0;padding:24px}.mnapp a{min-height:96px}}
+/* card B */
+.feat,.day,.score,.budc,.vch,.mbal,.whero,.pass{--sqr:var(--rB)}
+.feat.aur,.score,.budc,.vch,.mbal,.whero,.pass{padding:var(--pB)}
+.dgrid,.wkc{gap:16px}.wkc{margin-top:16px}.wstrip,.ins{margin-bottom:16px}.tip{margin-top:16px}
+.feat .fhead{margin-bottom:16px}.feat h2{margin-bottom:16px}.fstack{margin-bottom:12px}.feat .fex{margin-bottom:20px}
+.budc{gap:16px}.budc .bubble{margin-bottom:0}.sgrid{margin-top:16px;padding:12px 4px;--sqr:24}.mbal>p{margin-bottom:12px}.mbal h3{margin:12px 0 4px}.mrow{padding:8px 0}.mnote{margin-top:12px;padding:12px 16px;gap:12px;--sqr:24}
+.pass h2{margin-top:24px}.pass p{margin-bottom:24px}.pwk{margin-bottom:12px}.vbig{margin:16px 0 8px}
+.dtop{padding:var(--pB);min-height:100px}.day table{width:calc(100% - 2*var(--pB));margin:12px var(--pB) 16px}.day td{padding:8px 0}.day .act{padding:0 var(--pB) var(--pB);gap:12px}
+.perk{padding:16px 0}.logs th,.logs td{padding:12px 6px}.hlm{margin-top:12px}
+/* the days of the week: a capsule round each circle */
+.wstrip{--sqr:32;padding:7px;gap:4px}.wd{border-radius:100px;padding:10px 0 8px;gap:8px}.wd:focus-visible{outline:3px solid var(--aqua);outline-offset:1px}
+@media(min-width:761px){.wstrip{--sqr:44;gap:8px}}
+/* card C: the workout */
+.wex{--sqr:36;padding:calc(var(--pC) - 1px);margin:16px 0}.wex .wxh{gap:12px;padding:0}.wmus{margin-top:6px}
+.wmore{width:44px;height:44px;border-radius:50%}.wbeat{margin:12px 0 4px;padding:8px 12px;--sqr:12}.wtgt{margin:12px 0 4px;gap:12px}
+.wsr{--sqr:16}.ck,.wsr input.wi{--sqr:12}.wsw,.wsr::before,.wsr.hit::after{border-radius:16px}.wsa{--sqr:16}
+.wadd{margin-top:8px}.wadd button{min-height:44px;border-radius:100px}.wadd button.rm{padding:0 20px}.wplus{margin-top:0}.wdis{min-height:44px;margin-top:16px;border-radius:100px}
+.whud{margin:16px 0 8px}.wempty{--sqr:var(--rC);padding:40px 24px;margin:16px 0}
+.xspark svg{overflow:visible}
+@media(max-width:350px){.ptop svg{width:104px;height:104px;bottom:-16px}.ptop .role{max-width:calc(100% - 72px)}.p-vip .ptop{padding-top:64px}:root{--rB:36}.wex{--sqr:28}.who .chip{white-space:normal;border-radius:18px}}
+.wmenu{--sqr:24;padding:8px}.wmenu button{min-height:44px;--sqr:14}
+.wqc{--sqr:var(--rA);width:min(420px,100%);padding:var(--pA)}.wqc h3{margin-bottom:8px}.wqc p{margin-bottom:24px}.wqc .btn{margin-top:0}.wqc .btn+.btn{margin-top:12px}
+.wrest{padding-right:12px}.wrest button:not(.ropen){height:44px}
+.wpad{--sqr:var(--rC)}.ph .ib{width:44px;height:44px}.pw{gap:12px}.pq{gap:12px;margin-bottom:16px}.brn{padding:12px 16px 12px 12px;--sqr:30}.brb{gap:12px}.efc{gap:16px}
+/* card C: the sheets */
+.xsc{--sqr:var(--rC)}.xsh{padding:4px 16px 8px;gap:12px}.xsearch{margin:4px 16px 8px}.xsearch svg{left:16px}.xsc .xsearch input{padding-left:44px;--sqr:16}
+.xchips{gap:8px;padding:4px 16px}.fc{position:relative}.fc::after{content:"";position:absolute;inset:-5px 0}
+.xlist{padding:4px 8px 24px}.xlbl{padding:24px 8px 8px}.xib{padding:8px}.xi{--sqr:22}.xinf{width:44px;height:44px;margin-right:-4px}.xfoot{padding-inline:16px}
+.xhero{--sqr:32}.xhero .chip{left:16px;top:16px}.xb h2{margin:20px 0 12px}.xrow{margin-bottom:0}
+.xsec,.ssec{margin-top:32px}.xsec>h4,.ssec>h4{margin-bottom:12px}.xleg{margin-top:12px;gap:16px}
+.xmap,.smus,.slvl,.xspark{--sqr:32;padding:16px}.smus,.slvl{gap:16px}.xrec{gap:12px}.xrec div{--sqr:24;padding:16px}.xcue{--sqr:24;padding:16px}.xhist div{padding:12px 16px}
+.sbento{gap:12px;margin:24px 0 12px}.sbento>div,html.nosq .sbento>div:not(.big){--sqr:24;padding:16px}.sbento .big{--sqr:40;padding:20px}
+.sprl div,.sexl>div{--sqr:24;padding:12px 16px 12px 12px}.whl button{--sqr:24;padding:12px 16px 12px 12px}.sbtn{gap:12px;margin-top:32px}.prs{gap:12px}.prs div{--sqr:24;padding:16px}
+/* what you touch is never less than 44 px */
+.bsm{min-height:44px}.seg{padding:4px}.seg button,.seg a{min-height:44px}.qnav{gap:12px}
+#v-join .kit button::before{content:"";position:absolute;inset:-2px}
+.navl{padding-block:.72em}
+@media(max-width:760px){.mo .volk{width:44px;height:120px;border-radius:22px}.volk svg{left:11px}}
+.foot{gap:24px}.foot .row a{padding:12px 6px;margin:-12px -6px}footer{padding-top:48px}
 :root{--sqk:1px}
 @supports (corner-shape:superellipse(1.81)){
   :root{--sqk:1.6px}
@@ -2141,10 +2225,10 @@ html.sqf .ghost{border-color:transparent!important;--bc:rgba(246,242,255,.2);--b
     window.filmOff=()=>{d.classList.remove('film');L.textContent='Online ';L.append(A,' fitness coaching');H.prepend(C);const h=document.getElementById('heroH');h.classList.add('shone');dispatchEvent(new Event('resize'))}}}
   </script>
 
-  <section class="sec" id="drops" style="padding-top:20px"><div class="wrap">
-    <div style="margin-bottom:1.4rem"><h2>What lands in your app every week</h2><p class="soft" style="margin-top:.6rem">Tap a circle to preview your coaching drops: workouts, form tips, sleep audio and check-ins.</p></div>
+  <section class="sec" id="drops"><div class="wrap">
+    <div style="margin-bottom:24px"><h2>What lands in your app every week</h2><p class="soft" style="margin-top:16px">Tap a circle to preview your coaching drops: workouts, form tips, sleep audio and <span style="white-space:nowrap">check-ins.</span></p></div>
     <div class="stories" id="stories"><button type="button" class="story" data-story="0"><span class="ring"><div style="background:linear-gradient(150deg,#8B6BFF,#3D2BB8)"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-kb"></use></svg></div></span>Monday drop</button><button type="button" class="story" data-story="1"><span class="ring"><div style="background:linear-gradient(150deg,#9D8CF5,#5B4FD6)"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-cam"></use></svg></div></span>Form tip</button><button type="button" class="story" data-story="2"><span class="ring"><div style="background:linear-gradient(150deg,#2A8FB8,#13355E)"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-moon"></use></svg></div></span>Wind-down</button><button type="button" class="story" data-story="3"><span class="ring"><div style="background:linear-gradient(150deg,#3FD0D4,#1E8DA8)"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-bub"></use></svg></div></span>Check in</button><button type="button" class="story" data-story="4"><span class="ring"><div style="background:linear-gradient(150deg,#8FD3C7,#3F93A8)"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-db"></use></svg></div></span>Fuel</button><button type="button" class="story" data-story="5"><span class="ring"><div style="background:linear-gradient(150deg,#5C67FF,#2B2F9E)"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-hp"></use></svg></div></span>Mindset</button></div>
-    <a class="banner" href="#join" style="margin-top:2rem">
+    <a class="banner" href="#join" style="margin-top:40px">
       <span class="icon"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 22h72a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8H44L26 88V74H14a8 8 0 0 1-8-8V30a8 8 0 0 1 8-8Z" fill="#fff"/><g class="vb0" fill="#7A5CFF"><rect x="26" y="42" width="5" height="12" rx="2.5"/><rect x="36" y="36" width="5" height="24" rx="2.5"/><rect x="46" y="40" width="5" height="16" rx="2.5"/><rect x="56" y="33" width="5" height="30" rx="2.5"/><rect x="66" y="41" width="5" height="14" rx="2.5"/></g></svg></span>
       <span><b>Not sure where to start?</b><span style="opacity:.92">6 quick questions. A program built around you.</span></span>
       <span class="btn bw">Start the free quiz</span>
@@ -2157,12 +2241,12 @@ html.sqf .ghost{border-color:transparent!important;--bc:rgba(246,242,255,.2);--b
     <button type="button" class="volk" id="volk" data-snd aria-pressed="false" aria-label="Sound"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5v5h3.6L11 18.5v-13L6.6 9.5z"/><path class="w1" d="M14.2 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M16.8 6.6a7.6 7.6 0 0 1 0 10.8"/></svg></button>
   </div></div></section>
 
-  <section class="sec" id="breathe" style="padding-top:20px"><div class="wrap breath">
+  <section class="sec" id="breathe"><div class="wrap breath">
     <div>
       <span class="chip"><i></i>Try it now · 30 seconds</span>
-      <h2 style="margin-top:1rem;max-width:14ch">Take one slow breath with me.</h2>
-      <p class="soft" style="margin-top:1rem;max-width:42ch">Every session in your program starts like this: in for four, hold for two, out for six. It helps you settle, so your first set feels calm and controlled.</p>
-      <div class="row" style="margin-top:1.6rem"><a class="btn bhot" href="#join">Build my program</a></div>
+      <h2 style="margin-top:20px;max-width:14ch">Take one slow breath with me.</h2>
+      <p class="soft" style="margin-top:16px;max-width:42ch">Every session in your program starts like this: in for four, hold for two, out for six. It helps you settle, so your first set feels calm and controlled.</p>
+      <div class="row" style="margin-top:32px"><a class="btn bhot" href="#join">Build my program</a></div>
     </div>
     <div class="orbw">
       <button type="button" class="orb" id="orb" aria-live="polite"><i></i><i></i><i></i><i></i>
@@ -2176,12 +2260,12 @@ html.sqf .ghost{border-color:transparent!important;--bc:rgba(246,242,255,.2);--b
   </div></section>
   </div>
 
-  <section class="sec" id="plans" style="padding-top:20px"><div class="wrap">
-    <div class="row" style="justify-content:space-between;align-items:flex-end;gap:2rem">
+  <section class="sec" id="plans"><div class="wrap">
+    <div class="row" style="justify-content:space-between;align-items:flex-end;gap:16px 48px">
       <h2 style="max-width:14ch">Choose how fast you want to progress</h2>
       <p class="soft" style="max-width:46ch">Every plan moves you forward. The difference is how much personal support you get along the way, from structured guidance to direct access to me.</p>
     </div>
-    <div style="display:flex;justify-content:center;margin-top:2.4rem">
+    <div style="display:flex;justify-content:center;margin-top:40px">
       <div class="seg" role="group" aria-label="Billing period">
         <button type="button" id="bill-weekly" data-bill="weekly">Weekly</button>
         <button type="button" id="bill-monthly" data-bill="monthly">Monthly<span class="save">Save 20%</span></button>
@@ -2208,7 +2292,7 @@ html.sqf .ghost{border-color:transparent!important;--bc:rgba(246,242,255,.2);--b
       <div class="pfoot"><a class="btn bhot wide" href="#join" data-tier="vip">Apply for a VIP place</a><p class="small">Less per week than two sessions with a gym personal trainer.</p></div></div></article></div>
   </div></section>
 
-  <section class="sec" id="how" style="padding-top:20px"><div class="wrap">
+  <section class="sec" id="how"><div class="wrap">
     <h2 style="max-width:17ch">How online coaching with me works</h2>
     <div class="steps" id="steps">
       <article class="slide s1"><div class="stxt"><div class="swhen"><span class="when">Step 1</span><span class="spill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>About 1 minute</span></div><h3>Answer 6 quick questions</h3><ul class="sfacts fx6"><li><span data-ic="flame"></span><b>Goal</b></li><li><span data-ic="lv2"></span><b>Level</b></li><li><span data-ic="dbL"></span><b>Kit</b></li><li><span data-ic="cal4"></span><b>Days</b></li><li><span data-ic="clk45"></span><b>Time</b></li><li><span data-ic="m2"></span><b>Sleep</b></li></ul><p>No long forms. No spreadsheets.</p></div><div class="sdemo" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-bub"/></svg></div></article>
@@ -2217,8 +2301,8 @@ html.sqf .ghost{border-color:transparent!important;--bc:rgba(246,242,255,.2);--b
     </div>
   </div></section>
 
-  <section class="sec" id="questions" style="padding-top:20px"><div class="narrow">
-    <h2 style="margin-bottom:1.6rem">Questions before you start</h2>
+  <section class="sec" id="questions"><div class="narrow">
+    <h2 style="margin-bottom:32px">Questions before you start</h2>
     <details><summary>What is ASMR fitness coaching?<span class="plus" aria-hidden="true"></span></summary><p>It is personal training delivered in a calm, soft spoken voice, recorded close to the mic. Every workout walkthrough, coaching message and check-in is talked through quietly and clearly. It is easy to focus on, easy to listen to at 6am or late at night, and far less intimidating than a trainer shouting at you.</p></details>
     <details><summary>Do I need a gym membership?<span class="plus" aria-hidden="true"></span></summary><p>No. Tell me what you have, whether that is a full gym, a rack in your garage, a pair of dumbbells or nothing at all, and your program is written for exactly that.</p></details>
     <details><summary>Which plan should I choose?<span class="plus" aria-hidden="true"></span></summary><p>If you are self-motivated and mainly need a good plan, start with Essential. If you want your form checked and a weekly 1:1 call, choose The Transformation. If you want the fastest progress, with nutrition, sleep and mindset coaching included, apply for VIP. You can switch plans at any time.</p></details>
@@ -2232,7 +2316,7 @@ html.sqf .ghost{border-color:transparent!important;--bc:rgba(246,242,255,.2);--b
   <section class="blue sec" style="padding-top:140px"><div class="wrap">
     <div>
       <h2>Your plan, ready<br>in 48 HRS.</h2>
-      <p style="margin:1.4rem 0 2rem;font-size:1.15rem;max-width:40ch;opacity:.92">Answer six quick questions now. I write your program within 48 HRS, and you can switch plans or cancel whenever you like. VIP is limited to 8 places at a time.</p>
+      <p style="margin:24px 0 32px;font-size:1.15rem;max-width:40ch;opacity:.92">Answer six quick questions now. I write your program within 48 HRS, and you can switch plans or cancel whenever you like. VIP is limited to 8 places at a time.</p>
       <div class="row"><a class="btn bw" href="#join">Build my program</a><a class="btn" style="color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)" href="#home" data-go="plans">Compare plans</a></div>
     </div>
     <div class="hpw" aria-hidden="true"><u></u><u></u><u></u><svg class="hp" viewBox="0 0 100 100"><ellipse cx="50" cy="94" rx="34" ry="4" fill="#000" opacity=".25"/><use href="#i-hp"/></svg></div>
@@ -2291,12 +2375,12 @@ html.sqf .ghost{border-color:transparent!important;--bc:rgba(246,242,255,.2);--b
     <div class="feat" id="feat"></div>
     <div id="dash"></div>
     <div class="wkc" id="wkc"></div>
-    <div class="row" style="justify-content:space-between;margin:2.4rem 0 1rem">
+    <div class="row" style="justify-content:space-between;margin:48px 0 20px">
       <div><h2 style="font-size:clamp(1.8rem,1.4rem + 1.5vw,2.4rem)">This week</h2><p class="soft" id="planWhy" style="margin-top:.5rem;max-width:70ch"></p></div>
       <div class="row"><button type="button" class="btn bg bsm" data-wo="">+ Empty workout</button><button type="button" class="btn bg bsm" id="resetWeek">Start next week</button></div>
     </div>
     <div class="week" id="week"></div>
-    <div class="two" style="margin-top:2.4rem;align-items:start">
+    <div class="two" style="margin-top:48px;align-items:start">
       <div class="card"><h3>Coach drops</h3><div class="stories" id="cstories"></div></div>
       <div class="card"><h3>Your coaching</h3><div id="perks"></div></div>
     </div>
@@ -3717,7 +3801,7 @@ addEventListener('hashchange',route);
 {
   /* drawn by script on every browser: CSS corner-shape does not clip what is inside a card the same way, so the two did not match */
   if(document.documentElement.classList.contains('nosq')){
-    const SEL='.banner,.feat,.plan,.cap,.note,.card,.stat,.day,.field input,.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wmore,.wbeat,.wsr:not(.wh),.sn,.ck,.wadd button,.wempty,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input',SM=.6,R=d=>d*Math.PI/180,
+    const SEL='.banner,.feat,.plan,.cap,.note,.card,.stat,.day,.field input,.wstrip,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wbeat,.wsr:not(.wh),.sn,.ck,.wempty,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input',SM=.6,R=d=>d*Math.PI/180,
       /* Safari before 27.3: the script also draws the boxes that mostly stand still. CSS shape() draws the ones that move */
       SELF=document.documentElement.classList.contains('sqf')?SEL+',.slide,.sfacts span,.banner .icon,.prs div,.pass,label.opt,label.opt .oi,.mnapp a,.brn,.ghost':SEL,
       /* the Apple settings: a square tile gets 24 per cent of its side. Every other box keeps its own radius, but never more than 1/3.2 of its short side, or there is no room for the full 60 per cent */
@@ -4688,7 +4772,7 @@ function effOpen(){const w=$('wEf');menuClose();padClose();w.hidden=false;lockSy
 
 /* ---- sheets: open from the picture you tapped, close with a pull */
 function sheetUp(id,from){const s=$(id),c=s.querySelector('.xsc'),r=rectOf(from);if(!s.classList.contains('on'))s._ret=document.activeElement;s.classList.remove('bye');quiet(c);c.style.transform='';s.style.setProperty('--dim',1);s.classList.add('on');lockSync();squirc();
-  if(!still){const R=c.getBoundingClientRect();if(r){anim(c,[{clipPath:clipIn(r,R,18)},{clipPath:'inset(0px 0px 0px 0px round 38px)'}],{duration:620,ez:'--glide'})}else anim(c,[{transform:`translateY(${R.height}px)`},{transform:'none'}],{duration:640,ez:'--glide'})}
+  if(!still){const R=c.getBoundingClientRect();if(r){anim(c,[{clipPath:clipIn(r,R,18)},{clipPath:'inset(0px 0px 0px 0px round 40px)'}],{duration:620,ez:'--glide'})}else anim(c,[{transform:`translateY(${R.height}px)`},{transform:'none'}],{duration:640,ez:'--glide'})}
   setTimeout(()=>{try{if(!s.contains(document.activeElement))s.querySelector('[data-xclose]').focus({preventScroll:true})}catch(_){}},40)}
 function sheetClose(id,y,v){const s=$(id);if(!s.classList.contains('on'))return;const c=s.querySelector('.xsc');s.classList.remove('on');lockSync();if(HF.api&&id==='exi')HF.api.stop();const b=s._ret;if(b&&b.isConnected)b.focus({preventScroll:true});if(still)return;quiet(c);s.classList.add('bye');const H=c.offsetHeight+30;y=y||0;
   const a=anim(c,[{transform:`translateY(${y}px)`},{transform:`translateY(${H}px)`}],{duration:v>200?clamp((H-y)/v*1000,140,320):300,easing:v>200?'cubic-bezier(.2,.4,.6,1)':'cubic-bezier(.4,0,.9,.7)',fill:'forwards'}),f=()=>{s.classList.remove('bye');c.style.transform='';a&&a.cancel()};a?a.finished.then(f,()=>{}):f()}
