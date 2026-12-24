@@ -1910,15 +1910,16 @@ html.wlock .toast{bottom:calc(env(safe-area-inset-bottom) + 96px)}
    - this block draws the boxes that move, with CSS only, so they stay fast. A smoothed corner is 1.6 times as long as its radius, and
      superellipse(1.81) is the curve that fits 60 per cent smoothing (less than 1.5 per cent of the radius away from it).
    A new box needs one of the two: put it in the list of the script, or in both lists below. Pills and circles stay as they are, as on an iPhone.
-   Safari draws this curve from version 27.3. Before that (html.sqf) the script draws the boxes in SELF, and the others get a plain corner of the same size */
-.fcard,.ghost{--sqr:40}.fcard .foot{--sqr:24}
-.slide,.svc{--sqr:48}.pass{--sqr:44}.mnu{--sqr:34}.xsc,.wpad{--sqr:38}.mnf,.brn,.prs div{--sqr:26}.mnapp a{--sqr:20}
+   Safari draws this curve from version 27.3. Before that (html.sqf) the script draws the boxes in SELF, and the block "Older iPhones" below
+   draws the others with CSS shape() (from Safari 18.4). A box in the two lists below also needs a place in that block */
+.fcard,.ghost{--sqr:52}.fcard .foot{--sqr:22}@media(max-width:413px){.fcard,.ghost{--sqr:48}}@media(max-width:350px){.fcard,.ghost{--sqr:40}}@media(min-width:520px){.fcard,.ghost{--sqr:62}}
+.slide,.svc{--sqr:48}.pass{--sqr:44}.mnu{--sqr:44}.xsc,.wpad{--sqr:38}.mnf,.brn,.prs div{--sqr:26}.mnapp a{--sqr:24}
 label.opt{--sqr:36}label.opt .oi{--sqr:11}#qBody label.opt{--sqr:18}#qBody label.opt .oi{--sqr:9.6}
 .banner .icon{--sqr:15.4}.sfacts span{--sqr:15.4}.fx6 span{--sqr:13.4}
-.dpan{--sqr:28}.dq .o{--sqr:15}.dw2 .rw2{--sqr:16}.dw2 .rw2 span{--sqr:10}.dc .b{--sqr:15}.dc .gr i{--sqr:8}
+.dpan{--sqr:36}.dq .o{--sqr:20}.dw2 .rw2{--sqr:16}.dw2 .rw2 span{--sqr:10}.dc .b{--sqr:12.5}.dc .gr i{--sqr:8}
 .bubble{--sqr:16}.fb{--sqr:calc(26*var(--s))}.vtip{--sqr:12}.plens,.wsa{--sqr:14}.wmenu button{--sqr:12}
 @media(max-width:760px){.sfacts span{--sqr:12.5}.fx6 span{--sqr:10.6}.dw2 .rw2{--sqr:12}.dw2 .rw2 span{--sqr:8}}
-@media(min-width:981px){.dpan{--sqr:32}.dw2 .rw2{--sqr:18}.dw2 .rw2 span{--sqr:12}}
+@media(min-width:981px){.dpan{--sqr:44}.dw2 .rw2{--sqr:18}.dw2 .rw2 span{--sqr:12}}
 :root{--sqk:1px}
 @supports (corner-shape:superellipse(1.81)){
   :root{--sqk:1.6px}
@@ -1937,6 +1938,42 @@ html.nosq :is(.plan,.day,.ck,.sbento>div){border-width:0}html.nosq .sbento>div:n
 /* before Safari 27.3 the script draws the line round an answer, on the same curve */
 html.sqf label.opt{border-color:transparent!important;--bc:var(--line);--bw:1.5;--bd:none}html.sqf label.opt:has(input:checked){--bc:#B79CFF}html.sqf label.opt:has(input:focus-visible){--bc:#3FD0D4}
 html.sqf :is(.slide,.sfacts span,.banner .icon,.prs div,.pass,label.opt .oi,.mnapp a,.brn){--bc:transparent;--bw:1;--bd:none}
+/* Older iPhones (html.sqf). The same curve as in the script, written once as a CSS shape: it follows the box by itself, so a box can move and change its size.
+   --sqc cuts a box. --sqe is a line of --w on the same curve, in the colour --rc. --qa to --qd are the corners, clockwise from the top left. A corner takes no more than half of a side (31.25% x 1.6).
+   These lists use :where(), because :is() takes the priority of its strongest part and then the exceptions below lose.
+   A cut also removes what is outside the box, so a box with a shadow or a tail keeps its own edge, and only its background is cut (::before) */
+@supports (clip-path:shape(from 0 0,line to 1px 1px)){
+html.sqf :where(.fcard,.fcard .foot,.svc,.mnu,.xsc,.wpad,.mnf,.mnapp a,.fx6 span,.sfacts span,.dpan,.dq .o,.dw2 .rw2,.dw2 .rw2 span,.dc .b,.dc .gr i,.bubble,.fb,.vtip,.plens,.wsa,.wmenu button){--w:1px;--q:min(calc(var(--sqr)*1px),31.25%);--qa:var(--q);--qb:var(--q);--qc:var(--q);--qd:var(--q);
+  --ia:max(0px,var(--qa) - var(--w));--ib:max(0px,var(--qb) - var(--w));--ic:max(0px,var(--qc) - var(--w));--id:max(0px,var(--qd) - var(--w));
+  --sqc:shape(from calc(var(--qa)*1.6) 0px,hline to calc(100% - var(--qb)*1.6),curve by calc(var(--qb)*1.054) calc(var(--qb)*.109) with calc(var(--qb)*.56) 0px/calc(var(--qb)*.84) 0px,curve by calc(var(--qb)*.437) calc(var(--qb)*.437) with calc(var(--qb)*.1882) calc(var(--qb)*.0959)/calc(var(--qb)*.3411) calc(var(--qb)*.2489),curve by calc(var(--qb)*.109) calc(var(--qb)*1.054) with calc(var(--qb)*.109) calc(var(--qb)*.2139)/calc(var(--qb)*.109) calc(var(--qb)*.4939),vline to calc(100% - var(--qc)*1.6),curve by calc(var(--qc)*-.109) calc(var(--qc)*1.054) with 0px calc(var(--qc)*.56)/0px calc(var(--qc)*.84),curve by calc(var(--qc)*-.437) calc(var(--qc)*.437) with calc(var(--qc)*-.0959) calc(var(--qc)*.1882)/calc(var(--qc)*-.2489) calc(var(--qc)*.3411),curve by calc(var(--qc)*-1.054) calc(var(--qc)*.109) with calc(var(--qc)*-.2139) calc(var(--qc)*.109)/calc(var(--qc)*-.4939) calc(var(--qc)*.109),hline to calc(var(--qd)*1.6),curve by calc(var(--qd)*-1.054) calc(var(--qd)*-.109) with calc(var(--qd)*-.56) 0px/calc(var(--qd)*-.84) 0px,curve by calc(var(--qd)*-.437) calc(var(--qd)*-.437) with calc(var(--qd)*-.1882) calc(var(--qd)*-.0959)/calc(var(--qd)*-.3411) calc(var(--qd)*-.2489),curve by calc(var(--qd)*-.109) calc(var(--qd)*-1.054) with calc(var(--qd)*-.109) calc(var(--qd)*-.2139)/calc(var(--qd)*-.109) calc(var(--qd)*-.4939),vline to calc(var(--qa)*1.6),curve by calc(var(--qa)*.109) calc(var(--qa)*-1.054) with 0px calc(var(--qa)*-.56)/0px calc(var(--qa)*-.84),curve by calc(var(--qa)*.437) calc(var(--qa)*-.437) with calc(var(--qa)*.0959) calc(var(--qa)*-.1882)/calc(var(--qa)*.2489) calc(var(--qa)*-.3411),curve by calc(var(--qa)*1.054) calc(var(--qa)*-.109) with calc(var(--qa)*.2139) calc(var(--qa)*-.109)/calc(var(--qa)*.4939) calc(var(--qa)*-.109),close);
+  --sqe:shape(evenodd from calc(var(--qa)*1.6) 0px,hline to calc(100% - var(--qb)*1.6),curve by calc(var(--qb)*1.054) calc(var(--qb)*.109) with calc(var(--qb)*.56) 0px/calc(var(--qb)*.84) 0px,curve by calc(var(--qb)*.437) calc(var(--qb)*.437) with calc(var(--qb)*.1882) calc(var(--qb)*.0959)/calc(var(--qb)*.3411) calc(var(--qb)*.2489),curve by calc(var(--qb)*.109) calc(var(--qb)*1.054) with calc(var(--qb)*.109) calc(var(--qb)*.2139)/calc(var(--qb)*.109) calc(var(--qb)*.4939),vline to calc(100% - var(--qc)*1.6),curve by calc(var(--qc)*-.109) calc(var(--qc)*1.054) with 0px calc(var(--qc)*.56)/0px calc(var(--qc)*.84),curve by calc(var(--qc)*-.437) calc(var(--qc)*.437) with calc(var(--qc)*-.0959) calc(var(--qc)*.1882)/calc(var(--qc)*-.2489) calc(var(--qc)*.3411),curve by calc(var(--qc)*-1.054) calc(var(--qc)*.109) with calc(var(--qc)*-.2139) calc(var(--qc)*.109)/calc(var(--qc)*-.4939) calc(var(--qc)*.109),hline to calc(var(--qd)*1.6),curve by calc(var(--qd)*-1.054) calc(var(--qd)*-.109) with calc(var(--qd)*-.56) 0px/calc(var(--qd)*-.84) 0px,curve by calc(var(--qd)*-.437) calc(var(--qd)*-.437) with calc(var(--qd)*-.1882) calc(var(--qd)*-.0959)/calc(var(--qd)*-.3411) calc(var(--qd)*-.2489),curve by calc(var(--qd)*-.109) calc(var(--qd)*-1.054) with calc(var(--qd)*-.109) calc(var(--qd)*-.2139)/calc(var(--qd)*-.109) calc(var(--qd)*-.4939),vline to calc(var(--qa)*1.6),curve by calc(var(--qa)*.109) calc(var(--qa)*-1.054) with 0px calc(var(--qa)*-.56)/0px calc(var(--qa)*-.84),curve by calc(var(--qa)*.437) calc(var(--qa)*-.437) with calc(var(--qa)*.0959) calc(var(--qa)*-.1882)/calc(var(--qa)*.2489) calc(var(--qa)*-.3411),curve by calc(var(--qa)*1.054) calc(var(--qa)*-.109) with calc(var(--qa)*.2139) calc(var(--qa)*-.109)/calc(var(--qa)*.4939) calc(var(--qa)*-.109),close,move to calc(var(--ia)*1.6 + var(--w)) var(--w),hline to calc(100% - var(--ib)*1.6 - var(--w)),curve by calc(var(--ib)*1.054) calc(var(--ib)*.109) with calc(var(--ib)*.56) 0px/calc(var(--ib)*.84) 0px,curve by calc(var(--ib)*.437) calc(var(--ib)*.437) with calc(var(--ib)*.1882) calc(var(--ib)*.0959)/calc(var(--ib)*.3411) calc(var(--ib)*.2489),curve by calc(var(--ib)*.109) calc(var(--ib)*1.054) with calc(var(--ib)*.109) calc(var(--ib)*.2139)/calc(var(--ib)*.109) calc(var(--ib)*.4939),vline to calc(100% - var(--ic)*1.6 - var(--w)),curve by calc(var(--ic)*-.109) calc(var(--ic)*1.054) with 0px calc(var(--ic)*.56)/0px calc(var(--ic)*.84),curve by calc(var(--ic)*-.437) calc(var(--ic)*.437) with calc(var(--ic)*-.0959) calc(var(--ic)*.1882)/calc(var(--ic)*-.2489) calc(var(--ic)*.3411),curve by calc(var(--ic)*-1.054) calc(var(--ic)*.109) with calc(var(--ic)*-.2139) calc(var(--ic)*.109)/calc(var(--ic)*-.4939) calc(var(--ic)*.109),hline to calc(var(--id)*1.6 + var(--w)),curve by calc(var(--id)*-1.054) calc(var(--id)*-.109) with calc(var(--id)*-.56) 0px/calc(var(--id)*-.84) 0px,curve by calc(var(--id)*-.437) calc(var(--id)*-.437) with calc(var(--id)*-.1882) calc(var(--id)*-.0959)/calc(var(--id)*-.3411) calc(var(--id)*-.2489),curve by calc(var(--id)*-.109) calc(var(--id)*-1.054) with calc(var(--id)*-.109) calc(var(--id)*-.2139)/calc(var(--id)*-.109) calc(var(--id)*-.4939),vline to calc(var(--ia)*1.6 + var(--w)),curve by calc(var(--ia)*.109) calc(var(--ia)*-1.054) with 0px calc(var(--ia)*-.56)/0px calc(var(--ia)*-.84),curve by calc(var(--ia)*.437) calc(var(--ia)*-.437) with calc(var(--ia)*.0959) calc(var(--ia)*-.1882)/calc(var(--ia)*.2489) calc(var(--ia)*-.3411),curve by calc(var(--ia)*1.054) calc(var(--ia)*-.109) with calc(var(--ia)*.2139) calc(var(--ia)*-.109)/calc(var(--ia)*.4939) calc(var(--ia)*-.109),close)}
+html.sqf :where(.fcard,.fcard .foot,.svc,.mnu,.xsc,.mnapp a,.fx6 span,.sfacts span,.dq .o,.dw2 .rw2,.dw2 .rw2 span,.dc .b,.plens,.wsa,.wmenu button){clip-path:var(--sqc);border-radius:0!important}
+html.sqf :where(.dpan,.bubble,.fb,.vtip,.wpad,.dc .gr i)::before{content:"";position:absolute;inset:0;z-index:-1;clip-path:var(--sqc)}
+html.sqf :where(.fcard .foot,.xsc,.wpad,.mnapp a,.fx6 span,.sfacts span,.dpan,.dq .o,.plens)::after,html.sqf .fcard::before,html.sqf .fcard .gl::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--rc);clip-path:var(--sqe)}
+html.sqf :is(.fcard .foot,.mnapp a,.fx6 span,.sfacts span,.dq .o,.plens,.mnu,.fcard .gl),html.sqf .fcard::after{box-shadow:none}
+html.sqf :is(.fx6 span,.sfacts span,.dpan,.dc .gr i){position:relative}html.sqf :is(.dpan,.vtip,.dc .gr i,.fb){isolation:isolate}
+/* the tiles of the hero */
+html.sqf .fcard{--w:1.5px;--rc:rgba(255,255,255,.2)}html.sqf .fcard::before{z-index:1}html.sqf .flyers .fcard::before{content:none}html.sqf .flyers .fcard{border-radius:calc(var(--sqr)*1px)!important}
+html.sqf .fcard .foot{--w:1px;--rc:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.12) 12px)}
+/* the small scenes in the steps */
+html.sqf .dpan{background:none;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);--rc:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.12) 20px)}html.sqf .dpan::before{background:linear-gradient(165deg,rgba(255,255,255,.2),rgba(255,255,255,.07))}
+html.sqf .dq .o{--w:1.5px;--rc:rgba(255,255,255,.1)}html.sqf .dq .o::after{transition:background .25s}html.sqf .dq .o.p{--w:2px;--rc:#fff}
+html.sqf :is(.fx6,.sfacts) span{--rc:rgba(255,255,255,.14)}
+html.sqf .dc .me{--qc:6px}html.sqf .dc .co{--qd:6px}
+html.sqf .dc .gr i{background:none}html.sqf .dc .gr i::before{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.16))}html.sqf .dc .gr b:last-child i::before{background:linear-gradient(180deg,#fff,#8FE3CF)}
+/* the menu. It can scroll, so its line is a border image, which stays still */
+html.sqf .mnu{border:0 solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%23fff' stop-opacity='.42'/%3E%3Cstop offset='.14' stop-color='%23fff' stop-opacity='.1'/%3E%3C/linearGradient%3E%3Cpath fill='none' stroke='url(%23a)' d='M70.1 0.5H129.9c24.36 0 36.54 0 45.85 4.74c8.19 4.17 14.84 10.83 19.01 19.01c4.74 9.3 4.74 21.48 4.74 45.85V129.9c0 24.36 0 36.54-4.74 45.85c-4.17 8.19-10.83 14.84-19.01 19.01c-9.3 4.74-21.48 4.74-45.85 4.74H70.1c-24.36 0-36.54 0-45.85-4.74c-8.19-4.17-14.84-10.83-19.01-19.01c-4.74-9.3-4.74-21.48-4.74-45.85V70.1c0-24.36 0-36.54 4.74-45.85c4.17-8.19 10.83-14.84 19.01-19.01c9.3-4.74 21.48-4.74 45.85-4.74Z'/%3E%3C/svg%3E") 72/72px}
+html.sqf .mnapp a{--rc:rgba(255,255,255,.08)}html.sqf .mnapp a:focus-visible{outline:none;--w:3px;--rc:#3FD0D4}
+@media(min-width:900px){html.sqf .mnf{position:relative;clip-path:var(--sqc);border-radius:0!important;box-shadow:none;--rc:rgba(255,255,255,.08)}html.sqf .mnf::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--rc);clip-path:var(--sqe)}}
+/* sheets */
+html.sqf .xsc{border-width:0;--rc:var(--line)}html.sqf .xsc::after{z-index:5}@media(max-width:699px){html.sqf .xsc{--qc:0px;--qd:0px}html.sqf .xsc::after{bottom:-1px}}
+html.sqf .wpad{--qc:0px;--qd:0px;background:none;box-shadow:0 -24px 60px -20px rgba(0,0,0,.8);--rc:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,0) 26px)}html.sqf .wpad::before{background:rgba(32,23,54,.94)}html.sqf .plens{--rc:rgba(255,255,255,.12)}
+/* messages and labels */
+html.sqf .bubble{background:none;box-shadow:0 16px 34px -16px rgba(5,3,10,.8)}html.sqf .bubble::before{border-radius:inherit;background:linear-gradient(170deg,rgba(46,34,84,.94),rgba(24,16,48,.94));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.14)}
+html.sqf .fb{background:none}html.sqf .fb::before{background:linear-gradient(180deg,#5D4A9C,var(--c) 62%)}html.sqf .fb2::before{background:linear-gradient(180deg,#7C69F2,var(--c) 78%)}
+html.sqf .vtip{background:none}html.sqf .vtip::before,html.sqf .vtip::after{background:#fff}html.sqf .vtip::after{z-index:-1}
+}
+html.sqf .ghost{border-color:transparent!important;--bc:rgba(246,242,255,.2);--bw:1.5;--bd:5 4}
 </style>
 </head>
 <body>
@@ -3682,8 +3719,8 @@ addEventListener('hashchange',route);
   /* drawn by script on every browser: CSS corner-shape does not clip what is inside a card the same way, so the two did not match */
   if(document.documentElement.classList.contains('nosq')){
     const SEL='.banner,.feat,.plan,.cap,.note,.card,.stat,.day,.field input,.wstrip,.wd,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wmore,.wbeat,.wsr:not(.wh),.sn,.ck,.wadd button,.wempty,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input',SM=.6,R=d=>d*Math.PI/180,
-      /* Safari before 27.3: the script also draws the boxes that mostly stand still. The ones that move keep a plain corner there */
-      SELF=document.documentElement.classList.contains('sqf')?SEL+',.slide,.sfacts span,.banner .icon,.prs div,.pass,label.opt,label.opt .oi,.mnapp a,.brn':SEL,
+      /* Safari before 27.3: the script also draws the boxes that mostly stand still. CSS shape() draws the ones that move */
+      SELF=document.documentElement.classList.contains('sqf')?SEL+',.slide,.sfacts span,.banner .icon,.prs div,.pass,label.opt,label.opt .oi,.mnapp a,.brn,.ghost':SEL,
       /* the Apple settings: a square tile gets 24 per cent of its side. Every other box keeps its own radius, but never more than 1/3.2 of its short side, or there is no room for the full 60 per cent */
       sqR=(w,h,r)=>{const a=Math.min(w,h),b=Math.max(w,h);return a<=130&&b<a*1.15?a*.24:Math.min(r,a/3.2)};
     const corner=(r,max)=>{r=Math.min(r,max);let s=SM,p=(1+s)*r;if(p>max){s=Math.max(0,Math.min(s,max/r-1));p=Math.min(p,max)}
@@ -3894,7 +3931,7 @@ addEventListener('scroll',()=>{sc.at=performance.now();sc.kick()},{passive:true}
    no long scroll to wait for */
 {const M=$('menu'),B=$('menuBtn'),hd=document.querySelector('header'),de=document.documentElement,rows=[...M.querySelectorAll('.mnr')],REST=()=>document.querySelectorAll('main,footer,#dock,.brand,.navl,.hcta');
  let on=false,run=[];const play=(e,k,o)=>{const a=anim(e,k,{fill:'backwards',...o});if(a)run.push(a);return a},stop=()=>{run.forEach(a=>a.cancel());run=[]},
-   full=()=>'inset(0px 0px 0px 0px round 34px)',shut=()=>`inset(0px 0px ${Math.max(0,M.offsetHeight-hd.offsetHeight)}px 0px round ${hd.offsetHeight/2}px)`;
+   full=()=>'inset(0px 0px 0px 0px round 44px)',shut=()=>`inset(0px 0px ${Math.max(0,M.offsetHeight-hd.offsetHeight)}px 0px round ${hd.offsetHeight/2}px)`;
  const here=()=>{if(!homeOn())return'';let k='v-home';rows.slice(1).forEach(r=>{const t=$(r.dataset.mg).getBoundingClientRect();if(t.height&&t.top<innerHeight*.45)k=r.dataset.mg});return k};
  const open=()=>{if(on)return;on=true;stop();M.hidden=false;M.scrollTop=0;M.firstElementChild.classList.remove('pick');const h=here();rows.forEach(r=>{r.classList.remove('go');r.dataset.mg===h?r.setAttribute('aria-current','true'):r.removeAttribute('aria-current')});
    B.setAttribute('aria-expanded','true');B.setAttribute('aria-label','Close menu');de.classList.add('menuon');REST().forEach(e=>e.inert=true);buzz(8);if(still)return;
@@ -3908,7 +3945,7 @@ addEventListener('scroll',()=>{sc.at=performance.now();sc.kick()},{passive:true}
  const close=(focus,then)=>{if(!on)return;on=false;B.setAttribute('aria-expanded','false');B.setAttribute('aria-label','Menu');REST().forEach(e=>e.inert=false);
    const end=()=>{if(on)return;stop();M.hidden=true;de.classList.remove('menuon')};if(focus)B.focus({preventScroll:true});if(then)then();if(still)return end();
    const a=getComputedStyle(M).clipPath;stop();$('menuBack').style.opacity=0;[...M.children].forEach(e=>play(e,[{opacity:1},{opacity:0}],{duration:170,fill:'both'}));
-   const z=play(M,[{clipPath:a==='none'?full():a},{clipPath:shut()}],{duration:380,easing:'cubic-bezier(.5,0,.15,1)',fill:'both'});z?z.onfinish=()=>{$('menuBack').style.opacity='';end()}:end()};
+   const z=play(M,[{clipPath:a.startsWith('inset')?a:full()},{clipPath:shut()}],{duration:380,easing:'cubic-bezier(.5,0,.15,1)',fill:'both'});z?z.onfinish=()=>{$('menuBack').style.opacity='';end()}:end()};
  B.addEventListener('click',()=>on?close():($('menuBack').style.opacity='',open()));$('menuBack').addEventListener('click',()=>close());
  addEventListener('keydown',e=>{if(on&&e.key==='Escape'){e.preventDefault();close(true)}});
  addEventListener('hashchange',()=>close());addEventListener('resize',()=>{if(on&&run.length){run.forEach(a=>{try{a.finish()}catch(_){}})}});
@@ -4362,7 +4399,7 @@ if(!still&&Element.prototype.animate){const fan=$('fan'),C=[...fan.querySelector
      go(d.el,[{transform:tx(0)},{transform:tx(0),offset:.08,easing:'cubic-bezier(.4,0,.55,1)'},{transform:tx(d.x1),offset:.79},{transform:tx(d.x1)}]);
      go(d.sq,[{transform:sq(1,1),easing:'ease-out'},{transform:sq(1.05,.94),offset:.1,easing:'ease-in-out'},{transform:sq(.95,1.06,dir*9),offset:.3},{transform:sq(.95,1.07,dir*5),offset:.5},{transform:sq(.89,1.13),offset:.74},{transform:sq(.92,1.1),offset:.78},{transform:sq(1.2,.82),offset:.84,easing:'ease-in-out'},{transform:sq(.93,1.08),offset:.92,easing:'ease-in-out'},{transform:sq(1,1)}]);
      go(d.k,[{transform:c0},{transform:c0,offset:.08,easing:S},{transform:pose(d,SM),offset:.66},{transform:pose(d,SM)}]);
-     go(d.k,[{clipPath:cl(-50,-50,-50,90)},{clipPath:cl(0,0,0,40),offset:.02},{clipPath:cl(0,0,0,56),offset:.13,easing:S},{clipPath:ball,offset:.56},{clipPath:ball}]);
+     go(d.k,[{clipPath:cl(-50,-50,-50,90)},{clipPath:cl(0,0,0,52),offset:.02},{clipPath:cl(0,0,0,60),offset:.13,easing:S},{clipPath:ball,offset:.56},{clipPath:ball}]);
      go(d.ti,[{opacity:0},{opacity:0,offset:.08},{opacity:1,offset:.45},{opacity:1}]);go(d.gl,[{opacity:1},{opacity:0,offset:.4},{opacity:0}]);
      go(d.gs,[{opacity:0},{opacity:0,offset:.3},{opacity:1,offset:.62},{opacity:1}]);go(d.gw,[{opacity:0},{opacity:0,offset:.4},{opacity:1,offset:.75},{opacity:1}]);
      d.k.querySelectorAll('.row,.chip,.foot,.shade,.art circle').forEach(e=>{if(e.parentNode.matches('.row'))return;const sh=e.matches('.shade');go(e,[{opacity:sh?d.card.querySelector('.shade').style.opacity||0:e.getAttribute('opacity')||1},{opacity:0,offset:sh?.4:.22},{opacity:0}])});

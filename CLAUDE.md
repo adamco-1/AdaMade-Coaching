@@ -16,7 +16,14 @@ Adam chose these words for all text on the site: "program" (not "programme"), "4
 
 ## Corners
 
-Adam wants the Apple corner on every box: 60 per cent smoothing, and a radius of 24 per cent of the width for a square tile. Cards, rows and sheets have their own radius (`--sqr`), always with the full 60 per cent. Pills and circles stay as they are. Two tools draw the same curve: the squircle script in `index.html` (boxes that stand still) and the CSS block "One corner for the whole site" (boxes that move). Put each new box in one of them. Safari draws the CSS curve from version 27.3; before that, `html.sqf` is on and the script draws more of the boxes. Test both.
+Adam wants the Apple corner on every box: 60 per cent smoothing, and a radius of 24 per cent of the width for a square tile. Cards, rows and sheets have their own radius (`--sqr`), always with the full 60 per cent. Large boxes that are almost square (the hero tiles, the panels in the steps) go as near to 24 per cent as their content permits. Pills and circles stay as they are.
+
+Three tools draw the same curve. Put each new box in one of them:
+- The squircle script in `index.html`: boxes that stand still.
+- The CSS block "One corner for the whole site": boxes that move, in Safari 27.3 and later and in Chrome.
+- The CSS block "Older iPhones" (`html.sqf`): the same moving boxes before Safari 27.3, with CSS `shape()`. **Adam's iPhone uses this one**, so test it first. A cut removes shadows and tails outside the box, so those boxes cut only their background.
+
+Chromium does not show what his iPhone shows. For a test in the engine of Safari, install `webkit2gtk-driver` with apt and drive `/usr/lib/x86_64-linux-gnu/webkitgtk-6.0/MiniBrowser` with `WebKitWebDriver` (in Xvfb, `GDK_SCALE=2`, 393x852).
 
 ## Inspiration websites
 
