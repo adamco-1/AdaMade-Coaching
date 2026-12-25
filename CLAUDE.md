@@ -139,6 +139,14 @@ One still picture: Adam flexes both arms and stands in a sea of clouds, with "St
 - At the end of the page the logo of the footer must stay clear of the header.
 - The app and the quiz on a phone do not show the footer.
 
+## Threads of light
+
+When the hero cards jump on to the sound wave, each drop pulls a thread of light out of the place where its card stood (`TH` in the script of the cards, `.threadc`). Adam chose this in place of an empty dashed box.
+
+- A thread is the same line as the wave. It has the colour of the wave where it lands (`strum.col`, `strum.paint`), the same thickness and the same soft glow. If you change the colours of the wave (`COL`), the threads change too.
+- The end of a thread goes up and down with the wave in the same frame: the wave calls `strum.tick` just after it draws, and `strum.y` gives its height. That movement also runs up the thread. Do not give the threads their own clock.
+- Without the film, the threads are off on a computer, because they would go across the words of the hero.
+
 ## Bottom buttons (dock)
 
 Adam wants the bottom buttons only in the client area (`html.client`) and in the app (`html.app`). The website pages do not have them.

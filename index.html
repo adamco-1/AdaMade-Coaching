@@ -1212,7 +1212,7 @@ html.menuon .mnback{opacity:1;pointer-events:auto}html.menuon :is(.dock,.navl,.n
 #heroH .hln{display:block;white-space:nowrap}
 #heroH .hl3{font-size:2.08em;line-height:.98;letter-spacing:-.035em}
 @media(min-width:901px){.hgrid{grid-template-columns:minmax(0,1.24fr) minmax(0,.9fr)}#heroH{font-size:clamp(3rem,5.4vw,4.6rem);font-size:min(10.9cqi,4.6rem)}.hero{padding-top:clamp(30px,5.500vh,64px)}}
-@media(min-width:901px) and (max-width:1180px){.fcard,.ghost{width:min(54%,290px)}}
+@media(min-width:901px) and (max-width:1180px){.fcard{width:min(54%,290px)}}
 .thr{position:absolute;z-index:-1;pointer-events:none}
 .mo .lq em.g .c{width:var(--cw);text-align:center;white-space:nowrap}
 .mo .lq:not(.shone) em.g .c{opacity:.34;font-weight:400;transition:opacity .5s var(--out),font-weight .75s var(--spring)}
@@ -1342,10 +1342,8 @@ html.filming :is(header,.dock){-webkit-backdrop-filter:none;backdrop-filter:none
 .flyers .glow2{position:absolute;left:50%;top:46%;border-radius:50%;opacity:0;transform:translate(-50%,-50%)}
 .rip{position:absolute;border-radius:50%;opacity:0}.spl{position:absolute;width:7px;height:7px;margin:-3.500px;border-radius:50%;opacity:0}
 .fan .fanbar{transition:opacity .3s}.fan.away{pointer-events:none}.fan.away .stage{visibility:hidden}.fan.away .fanbar{opacity:0}
-/* where the front card was: the same empty dashed line as the empty circles, and an arrow to them */
-.ghost{position:absolute;left:50%;top:46%;width:min(60%,290px);aspect-ratio:3/4;translate:-50% -50%;border-radius:28px;border:1.5px dashed rgba(246,242,255,.2);display:grid;place-items:center;opacity:0;scale:.94;transition:opacity .5s,scale .7s var(--spring);pointer-events:none}
-.fan.away .ghost{opacity:1;scale:1;transition-delay:.25s}.ghost svg{width:30px;height:30px;fill:none;stroke:rgba(246,242,255,.4);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.fan.away .ghost svg{animation:gdrop 1.8s ease-in-out infinite alternate}@keyframes gdrop{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
+/* the threads of light in the place that the cards leave (TH in the script of the cards) */
+.threadc{position:absolute;pointer-events:none}
 .story{transition:color .3s}.story.slot{color:var(--faint)}
 .story.slot .ring{background:none!important;outline:1.5px dashed rgba(246,242,255,.26);outline-offset:-2px}.story.slot .ring div{opacity:0}
 .story{border-radius:26px}.story:focus-visible{outline-offset:8px}
@@ -1940,7 +1938,7 @@ html.wlock .toast{bottom:calc(env(safe-area-inset-bottom) + 96px)}
    Safari draws this curve from version 27.3. Before that (html.sqf) the script draws the boxes in SELF, and the block "Older iPhones" below
    draws the others with CSS shape() (from Safari 18.4). A box in the two lists below also needs a place in that block */
 /* the hero tiles are as round as the boxes in the plans section: about 13 per cent of the width */
-.fcard,.ghost{--sqr:32}.fcard .foot{--sqr:18}@media(max-width:413px){.fcard,.ghost{--sqr:29}}@media(min-width:520px){.fcard,.ghost{--sqr:38}.fcard .foot{--sqr:22}}
+.fcard{--sqr:32}.fcard .foot{--sqr:18}@media(max-width:413px){.fcard{--sqr:29}}@media(min-width:520px){.fcard{--sqr:38}.fcard .foot{--sqr:22}}
 .slide,.svc{--sqr:48}.pass{--sqr:44}.xsc,.wpad{--sqr:38}.mnf,.brn,.prs div{--sqr:26}.mnapp a{--sqr:24}
 label.opt{--sqr:36}label.opt .oi{--sqr:11}#qBody label.opt{--sqr:18}#qBody label.opt .oi{--sqr:9.6}
 .banner .icon{--sqr:15.4}.sfacts span{--sqr:15.4}.fx6 span{--sqr:13.4}
@@ -2037,10 +2035,10 @@ label.opt{padding:18px;--sqr:40}label.opt .oi{margin-bottom:16px}
 :root{--sqk:1px}
 @supports (corner-shape:superellipse(1.81)){
   :root{--sqk:1.6px}
-  :where(.fcard,.ghost,.fcard .foot,.slide,.svc,.pass,.xsc,.wpad,.mnf,.brn,.prs div,.mnapp a,label.opt,label.opt .oi,.banner .icon,.sfacts span,.dpan,.dq .o,.dw2 .rw2,.dw2 .rw2 span,.dc .b,.dc .gr i,.bubble,.fb,.fb .tx,.vtip,.plens,.wsa,.wmenu button),
+  :where(.fcard,.fcard .foot,.slide,.svc,.pass,.xsc,.wpad,.mnf,.brn,.prs div,.mnapp a,label.opt,label.opt .oi,.banner .icon,.sfacts span,.dpan,.dq .o,.dw2 .rw2,.dw2 .rw2 span,.dc .b,.dc .gr i,.bubble,.fb,.fb .tx,.vtip,.plens,.wsa,.wmenu button),
   .fcard::after,.fcard .gl{corner-shape:superellipse(1.81)}
 }
-:where(.fcard,.ghost,.fcard .foot,.slide,.svc,.pass,.xsc,.wpad,.mnf,.brn,.prs div,.mnapp a,label.opt,label.opt .oi,.banner .icon,.sfacts span,.dpan,.dq .o,.dw2 .rw2,.dw2 .rw2 span,.dc .b,.dc .gr i,.bubble,.fb,.fb .tx,.vtip,.plens,.wsa,.wmenu button){border-radius:calc(var(--sqr)*var(--sqk))!important}
+:where(.fcard,.fcard .foot,.slide,.svc,.pass,.xsc,.wpad,.mnf,.brn,.prs div,.mnapp a,label.opt,label.opt .oi,.banner .icon,.sfacts span,.dpan,.dq .o,.dw2 .rw2,.dw2 .rw2 span,.dc .b,.dc .gr i,.bubble,.fb,.fb .tx,.vtip,.plens,.wsa,.wmenu button){border-radius:calc(var(--sqr)*var(--sqk))!important}
 /* sheets on a phone touch the bottom of the screen */
 .wpad{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
 @media(max-width:699px){.xsc{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}}
@@ -2085,7 +2083,6 @@ html.sqf .bubble{background:none;box-shadow:0 16px 34px -16px rgba(5,3,10,.8)}ht
 html.sqf .fb{background:none}html.sqf .fb::before{background:linear-gradient(180deg,#5D4A9C,var(--c) 62%)}html.sqf .fb2::before{background:linear-gradient(180deg,#7C69F2,var(--c) 78%)}
 html.sqf .vtip{background:none}html.sqf .vtip::before,html.sqf .vtip::after{background:#fff}html.sqf .vtip::after{z-index:-1}
 }
-html.sqf .ghost{border-color:transparent!important;--bc:rgba(246,242,255,.2);--bw:1.5;--bd:5 4}
 </style>
 </head>
 <body>
@@ -3839,7 +3836,7 @@ addEventListener('hashchange',route);
   if(document.documentElement.classList.contains('nosq')){
     const SEL='.banner,.feat,.plan,.cap,.note,.card,.stat,.day,.field input,.wstrip,.score,.sgrid,.budc,.vch,.mbal,.mnote,.whero,.wex,.wico,.wbeat,.wsr:not(.wh),.sn,.ck,.wempty,.wmenu,.wqc,.xi,.xhero,.xmap,.xrec div,.xspark,.xcue,.xhist div,.sbento>div,.slvl,.sprl div,.smus,.sexl>div,.whl button,.whl .dt,.wsr input.wi,.xsc .xsearch input',SM=.6,R=d=>d*Math.PI/180,
       /* Safari before 27.3: the script also draws the boxes that mostly stand still. CSS shape() draws the ones that move */
-      SELF=document.documentElement.classList.contains('sqf')?SEL+',.slide,.sfacts span,.banner .icon,.prs div,.pass,label.opt,label.opt .oi,.mnapp a,.brn,.ghost':SEL,
+      SELF=document.documentElement.classList.contains('sqf')?SEL+',.slide,.sfacts span,.banner .icon,.prs div,.pass,label.opt,label.opt .oi,.mnapp a,.brn':SEL,
       /* the Apple settings: a square tile gets 24 per cent of its side. Every other box keeps its own radius, but never more than 1/3.2 of its short side, or there is no room for the full 60 per cent */
       sqR=(w,h,r)=>{const a=Math.min(w,h),b=Math.max(w,h);return a<=130&&b<a*1.15?a*.24:Math.min(r,a/3.2)};
     const corner=(r,max)=>{r=Math.min(r,max);let s=SM,p=(1+s)*r;if(p>max){s=Math.max(0,Math.min(s,max/r-1));p=Math.min(p,max)}
@@ -4031,7 +4028,7 @@ const snd=(()=>{let C=null,M=null,on=false;const N={};
       g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.004);g.gain.exponentialRampToValueAtTime(.0004,t+.11);o.connect(g);g.connect(M);o.start(t);o.stop(t+.13)}}})();
 document.addEventListener('click',e=>{if(e.target.closest('[data-snd]'))snd.set(!snd.on)});
 
-const fanX={rest(){},wake(){}},strum={hit(){},pull(){}};/* the hero cards: stop and start the slow turn. The sound wave: a drop lands on it, or pulls it down and lets go */
+const fanX={rest(){},wake(){}},strum={hit(){},pull(){},y:()=>0,on:()=>false,col:()=>'143,227,207',paint(){}};/* the hero cards: stop and start the slow turn. The sound wave: a drop lands on it, or pulls it down and lets go */
 /* scroll engine: the scroll is read once per frame, only while the page scrolls. sc.at is the time of the last scroll, so the
    drawn scenes can step back while the finger moves the page */
 const sc={y:scrollY,vh:innerHeight,vw:innerWidth,jobs:[],raf:0,at:-1e4},moving=(ms=160)=>performance.now()-sc.at<ms,
@@ -4494,12 +4491,54 @@ addEventListener('resize',jSnap);
    starts when its target comes in at the top of the screen, not when its start leaves at the bottom.
    The scroll only says how far to go (0 cards, 1 wave, 2 rings). The browser plays each beat by itself, so a finger on the page cannot
    shake it. Each card has one solid copy that does all of it, and the copy changes places with the card or the ring only when both look the same */
-if(!still&&Element.prototype.animate){const fan=$('fan'),C=[...fan.querySelectorAll('.fcard')],home=$('v-home'),CARD=[0,2,1],ly=document.createElement('div'),gh=document.createElement('div');ly.className='flyers';ly.setAttribute('aria-hidden','true');home.append(ly);
- gh.className='ghost';gh.setAttribute('aria-hidden','true');gh.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 4v15M5.500 12.500 12 19l6.500-6.500"/></svg>';fan.append(gh);
+if(!still&&Element.prototype.animate){const fan=$('fan'),C=[...fan.querySelectorAll('.fcard')],home=$('v-home'),CARD=[0,2,1],ly=document.createElement('div');ly.className='flyers';ly.setAttribute('aria-hidden','true');home.append(ly);
  let T=null,UP=null,dir=1,edge=0,RY=0,W=0,lv=0,was=false,hold=false,D=[],G=null,raf=0;
  const ring=c=>$('stories').children[CARD[c]],slot=(c,v)=>ring(c).classList.toggle('slot',v),px=v=>v.toFixed(1)+'px',tx=v=>`translateX(${px(v)})`,ty=v=>`translateY(${px(v)})`,sq=(x,y,r=0)=>`rotate(${r}deg) scale(${x},${y})`,
-   away=v=>{if(fan.classList.contains('away')===v)return;fan.classList.toggle('away',v);fanX.rest();if(!v)fanX.wake()},
+   away=v=>{if(fan.classList.contains('away')===v)return;fan.classList.toggle('away',v);fanX.rest();if(!v){fanX.wake();setTimeout(TH.tick)}},
    stop=A=>A&&A.forEach(a=>{a.onfinish=null;a.cancel()}),drop=()=>{D.forEach(d=>{clearTimeout(d.tm);stop(d.B[0]);stop(d.B[1])});D=[];ly.querySelectorAll('.flybox').forEach(e=>e.remove())};
+ /* threads: the place that the cards leave. Each drop pulls a thread of light out of the place where its card stood. The three threads twist round
+    each other, then part. A thread is the same line as the sound wave: it has the colour of the wave where it lands, it goes into the wave with a soft
+    root, and its end goes up and down with the wave in the same frame (strum.y, strum.tick). That movement also runs up the thread. Now and then a
+    light runs down and plays the wave. What a thread does comes from its drop: in the air, on the wave, or away */
+ const TH=(()=>{const cv=document.createElement('canvas'),g=cv.getContext('2d'),hero=$('hero'),cl=v=>Math.min(1,Math.max(0,v)),ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)},mix=(a,b,k)=>a+(b-a)*k,P2=Math.PI*2,M=60,LW=strum.w||2.4;
+  cv.className='threadc';cv.setAttribute('aria-hidden','true');hero.append(cv);
+  let W=0,H=0,cx=0,ph=true,free=true,see=false,last=0,next=0,clean=true,own=0,gw=null,S=[0,1,2].map(i=>({i,st:0,h:[],q:-1,b:-9,m:-9,x:0,y:0,top:0,sx:0,ex:0,ey:0,f:1,a:1,r:0}));
+  /* D: the drops. x1, y1: where they land on the wave, from the middle of the cards */
+  const place=(D,G)=>{const c=D.find(d=>!d.i)||D[0],o=hero.getBoundingClientRect(),xs=D.map(d=>G.ox+d.x1),wh=document.querySelector('.wave').offsetHeight,q=Math.min(devicePixelRatio||1,innerWidth<=760?2.5:1.75);ph=innerWidth<=760;free=innerWidth<901||document.documentElement.classList.contains('film');/* without the film, the words of the hero are in the way on a computer */
+   const m=ph?40:90,x0=Math.max(0,Math.min(G.ox-c.cw*.6,...xs)-m),x1=Math.min(innerWidth,Math.max(G.ox+c.cw*.6,...xs)+m),y0=G.oy-c.ch*.56,y1=G.oy+D[0].y1+wh/2+2;W=x1-x0;H=y1-y0;cx=G.ox-x0;
+   cv.width=Math.round(W*q);cv.height=Math.round(H*q);cv.style.cssText=`left:${x0-o.left}px;top:${y0-o.top}px;width:${W}px;height:${H}px`;g.setTransform(q,0,0,q,0,0);g.lineCap=g.lineJoin='round';gw=strum.paint(g,-x0);clean=true;
+   D.forEach(d=>{const s=S[d.i];s.sx=G.ox+d.x1;s.x=s.sx-x0;s.y=G.oy-y0+d.y1;s.top=G.oy-y0-c.ch*.5;s.h=[]})};
+  /* how far the wave stood from its middle, w seconds ago */
+  const was=(s,w,t)=>{const h=s.h;let i=h.length-1;if(i<0)return 0;w=t-w;while(i>0&&h[i][0]>w)i--;const a=h[i],b=h[i+1];return!b||b[0]<=a[0]||w<a[0]?a[1]:mix(a[1],b[1],cl((w-a[0])/(b[0]-a[0])))};
+  /* the points of a thread, from the top (k 0) to its root (k 1). z: in front or behind */
+  const line=(s,t)=>{const yb=s.ey-(ph?17:22)*s.r,p=[];for(let j=0;j<=M;j++){const k=j/M,a=P2*(1.32*k+s.i/3)-t*.42,w=ss(0,.3,k)*(1-ss(.42,.95,k)),o=ss(.4,.985,k);
+    p.push([cx+(s.ex-cx)*o+Math.sin(a)*(ph?25:34)*w*s.f*(1+.1*Math.sin(t*.52))+was(s,(1-k)*.75,t)*.62*(.3+.7*k)*ss(0,.3,k)*(1-ss(.8,.97,k))*s.r,s.top+(yb-s.top)*k,Math.cos(a)*w])}return p};
+  const spark=(x,y,r,c,a)=>{if(a<=.01)return;const G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,`rgba(255,255,255,${a})`);G.addColorStop(.16,`rgba(255,250,255,${a*.8})`);G.addColorStop(.34,`rgba(${c},${a*.42})`);G.addColorStop(1,`rgba(${c},0)`);g.fillStyle=G;g.fillRect(x-r,y-r,r*2,r*2)};
+  const run=(p,a,b)=>{g.beginPath();for(let j=a;j<=b;j++)j>a?g.lineTo(p[j][0],p[j][1]):g.moveTo(p[j][0],p[j][1])};
+  const draw=(s,t)=>{const p=line(s,t),u0=s.sx/innerWidth,dr=.2*Math.sin(t*.23+s.i*2.1),hue=k=>strum.col(u0+dr*Math.pow(1-k,1.4)*cl(k*3)),E=p[M],
+    V=(f,e=1)=>{const G=g.createLinearGradient(0,s.top,0,Math.max(E[1],s.top+1));for(let j=0;j<=12;j++){const k=j/12;G.addColorStop(k,`rgba(${hue(k)},${(f*s.a*ss(0,.34,k)*(1-.3*(1-ss(.6,1,k))+.3*p[Math.round(k*M)][2])*(e+(1-e)*(1-ss(.72,1,k)))).toFixed(3)})`)}return G};
+   /* the same recipe as the wave: a wide soft line, then the line itself. It is a little thinner at the top and thicker where it comes to the front */
+   run(p,0,M);g.lineWidth=LW*4;g.strokeStyle=V(.12,1-s.r);g.stroke();/* at the root the soft line of the wave takes over */
+   const A=[],B=[];for(let j=0;j<=M;j++){const a=p[Math.max(0,j-1)],b=p[Math.min(M,j+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,w=LW*.5*(.62+.38*ss(.35,1,j/M))*(1+.24*p[j][2]);A.push([p[j][0]-dy/l*w,p[j][1]+dx/l*w]);B.push([p[j][0]+dy/l*w,p[j][1]-dx/l*w])}
+   g.beginPath();A.forEach((q,j)=>j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));for(let j=M;j>=0;j--)g.lineTo(B[j][0],B[j][1]);g.closePath();g.fillStyle=V(1);g.fill();
+   /* the root: the thread opens to both sides and becomes the wave */
+   if(s.r>.02){const R=(ph?24:34)*s.r,y=d=>s.y+strum.y(s.sx+d);g.strokeStyle=gw;for(const d of[-1,1]){g.beginPath();g.moveTo(E[0],E[1]);g.bezierCurveTo(E[0],mix(E[1],y(0),.78),s.ex+d*R*.34,y(d*R*.34),s.ex+d*R,y(d*R));g.globalAlpha=s.r;g.lineWidth=LW;g.stroke()}g.globalAlpha=1}
+   const c=hue(1);
+   if(s.q>=0){const b=Math.min(M,Math.round(s.q*M)),a=Math.max(0,b-9),f=ss(0,.18,s.q),P=p[b];if(b>a){const G=g.createLinearGradient(p[a][0],p[a][1],P[0],P[1]);G.addColorStop(0,'rgba(255,255,255,0)');G.addColorStop(1,`rgba(255,255,255,${.92*f})`);run(p,a,b);g.lineWidth=LW;g.strokeStyle=G;g.stroke()}spark(P[0],P[1],ph?14:17,c,f)}
+   const e=(t-s.b)/.9;if(e<1)spark(s.ex,s.ey,(ph?15:19)*(1+e*1.5),c,.95*Math.pow(1-e,2))};
+  const tick=()=>{const t=performance.now()/1000,dt=Math.min(.05,t-last);last=t;let any=false;
+   for(const s of S){const d=D.find(e=>e.i===s.i),air=d&&d.m&&!d.m.n,st=!free?0:air?1:(d?d.at>0:lv>0)?2:0;
+    if(st!==s.st){if(st===2){s.m=s.st===1?t:-9;s.ox=s.ex;s.oy=s.ey;next=Math.max(next,t+1.3)}s.st=st;s.q=-1}
+    if(!st)continue;any=true;const y=s.y+strum.y(s.sx);s.h.push([t,st===2?y-s.y:0]);if(s.h.length>90)s.h.shift();
+    if(air){/* the thread hangs from the drop itself, so it gets longer as the drop falls */const a=d.sq.getBoundingClientRect(),b=cv.getBoundingClientRect(),h=(a.top+a.height*.46-b.top-s.top)/(s.y-s.top);s.ex=a.left+a.width/2-b.left;s.ey=s.top+(s.y-s.top)*Math.max(0,h);s.f=ss(.1,.95,h);s.a=h<.05?0:ss(.16,.62,h);s.r=0}
+    else{const k=ss(0,.32,t-s.m);s.ex=mix(s.ox,s.x,k);s.ey=mix(s.oy,y,k);if(s.m<0){s.ex=s.x;s.ey=y}s.f=s.a=1;s.r=ss(.12,.5,t-s.m)}}
+   if(S.every(s=>s.st===2)&&t>next){const s=S[Math.round(next*7)%3];if(s.q<0)s.q=0;next=t+2.6}
+   for(const s of S)if(s.q>=0&&(s.q+=dt/2.2)>=1){s.q=-1;s.b=t;strum.hit(s.sx,ph?11:16)}
+   if(!any&&clean)return;g.clearRect(0,0,W,H);clean=!any;if(any&&see&&homeOn())for(const s of S)if(s.st)draw(s,t)};
+  strum.tick=tick;/* the wave calls this just after it draws itself. When the wave is off the screen, the threads look after themselves */
+  const alone=()=>{own=0;if(!see||document.hidden||strum.on())return;tick();if(!clean)own=requestAnimationFrame(alone)};
+  strum.wake=()=>{if(see&&!own)own=requestAnimationFrame(alone)};new IntersectionObserver(e=>{see=e[0].isIntersecting;strum.wake()}).observe(cv);
+  return{place,tick}})();
  /* the copies, in the exact place of the cards. at: where they rest now */
  const build=at=>{const H=home.getBoundingClientRect(),r=fan.getBoundingClientRect(),w=document.querySelector('.wave').getBoundingClientRect(),ph=innerWidth<=760,bx=document.createElement('div');bx.className='flybox';bx.style.cssText=`left:${r.left-H.left}px;top:${r.top-H.top}px;width:${r.width}px;height:${r.height}px`;
    G={ox:r.left+r.width/2,oy:r.top+r.height*.46,L:H.left,Y:H.top};
@@ -4510,7 +4549,7 @@ if(!still&&Element.prototype.animate){const fan=$('fan'),C=[...fan.querySelector
      /* the colour of the ring, placed so that it is the same in the drop as in the ring */
      const L=cw*.5+ch*.866,l=rad*2.732,o=(cy-ch/2)*.866,p=v=>(50+(o+v*l/2)/L*100).toFixed(1)+'%',ti=add('tint',`background:linear-gradient(150deg,${b[0]} ${p(-1)},${b[1]} ${p(1)})`),gl=add('gl'),gs=add('gloss',`left:${cw/2-rad}px;top:${cy-rad}px;width:${rad*2}px;height:${rad*2}px`);k.prepend(ti);k.append(gl,gs);bx.append(el);
      return{c,i,card,el,fy,bob,sq:sqe,gw,k,ti,gl,gs,cw,ch,cy,z,rad,n,col:b[0],x1:wx-G.ox,y1:w.top+w.height/2-G.oy,x2:rx-G.ox,y2:ry-G.oy,at,goal:at,m:null,B:[null,null],p:0}});
-   ly.append(bx);D.forEach(d=>{if(at>0)d.B[0]=beat(d,0,true);if(at===2){d.B[1]=beat(d,1,true);d.el.style.visibility='hidden'}});return bx};
+   TH.place(D,G);ly.append(bx);D.forEach(d=>{if(at>0)d.B[0]=beat(d,0,true);if(at===2){d.B[1]=beat(d,1,true);d.el.style.visibility='hidden'}});return bx};
  const pose=(d,f)=>`translate3d(-50%,-50%,0px) translate3d(0px,${px(-(d.cy-d.ch/2)*d.z*f)},0px) perspective(1100px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(${(d.z*f).toFixed(4)},${(d.z*f).toFixed(4)})`,SM=.86;/* a drop is a little smaller on the wave: it is further away */
  const beat=(d,n,end)=>{const A=[],go=(e,K)=>{const x=e.animate(K,{duration:n?600:860,fill:'both'});x.persist&&x.persist();A.push(x)}/* persist: the browser must keep the first beat under the second one */,{cw,ch,cy,rad}=d,cl=(t,s,b,r)=>`inset(${px(t)} ${px(s)} ${px(b)} ${px(s)} round ${px(r)})`,ball=cl(cy-rad,cw/2-rad,ch-cy-rad,rad),S='cubic-bezier(.45,0,.2,1)';
    if(!n){const c0=d.card.style.transform,dir=d.x1>0?1:-1,dip=innerWidth<=760?15:24,up=innerWidth<=760?30:54;
@@ -4554,7 +4593,7 @@ if(!still&&Element.prototype.animate){const fan=$('fan'),C=[...fan.querySelector
    const top=Math.max(...D.map(d=>+d.el.style.zIndex)),fr=d=>+d.el.style.zIndex===top;/* the front card goes first, then left to right */
    const o=[...D].sort((a,b)=>from===0?fr(b)-fr(a)||a.i-b.i:from===1&&l===0?a.el.style.zIndex-b.el.style.zIndex:l<from?b.i-a.i:a.i-b.i);
    o.forEach((d,j)=>{d.goal=l;clearTimeout(d.tm);const w=d.m?0:j*(l>from?105:75);w?d.tm=setTimeout(()=>step(d),w):step(d)})};
- const put=l=>{drop();lv=l;away(l>0);C.forEach((_,c)=>slot(c,l<2));if(l===1){build(1);D.forEach(step)}};/* at once, without a flight */
+ const put=l=>{drop();if(l===2){build(0);drop()}lv=l;away(l>0);C.forEach((_,c)=>slot(c,l<2));if(l===1){build(1);D.forEach(step)}};/* at once, without a flight */
  scrub(s=>{if(!homeOn()){was=false;return}if(!T)return;let l=lv;
    /* the direction changes only after 28px the other way, so a finger that shakes does not start a flight */
    if(dir>0?s.y>edge:s.y<edge)edge=s.y;else if(Math.abs(s.y-edge)>28){dir=-dir;edge=s.y}
@@ -4577,20 +4616,25 @@ if(!still&&Element.prototype.animate){const fan=$('fan'),C=[...fan.querySelector
   const bend=(p,u)=>u<0?0:p.k?u<p.d?p.a*Math.pow(u/p.d,2.2):p.a*Math.exp(-5.5*(u-p.d))*Math.cos(25*(u-p.d)):p.a*1.25*Math.exp(-5*u)*Math.sin(23*u);
   const pluck=(x,a,k,d=0)=>{if(!W)return;const c=cv.getBoundingClientRect(),n=performance.now();if(!t0)t0=n;plk.push({x:x-c.left,a,k,d,s:(n-t0)/1000,w:W>900?74:44});if(plk.length>9)plk.shift();if(raf&&vis){clearTimeout(raf);cancelAnimationFrame(raf);raf=0;go()}};
   strum.hit=(x,a)=>pluck(x,a,0);strum.pull=(x,a,ms)=>pluck(x,a,1,ms/1000);
-  const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||w===W&&h===H)return;W=w;H=h;const D=Math.min(1.5,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0);cx.lineCap=cx.lineJoin='round';
+  const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||w===W&&h===H)return;W=w;H=h;const D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0);cx.lineCap=cx.lineJoin='round';
     g=cx.createLinearGradient(0,0,W,0);COL.forEach(c=>g.addColorStop(c[0],`rgba(${c[1]},${c[2]})`));/* the ends fade in the colour itself, so no mask is needed */render(t0?(performance.now()-t0)/1000:0)};
-  const render=t=>{if(!g)return;cx.clearRect(0,0,W,H);cx.strokeStyle=g;const z=H/200;
-    S.forEach((s,si)=>{const br=.62+.38*Math.sin(t*s.b+s.p);cx.beginPath();
-      for(let i=0;i<=N;i++){const x=xn[i];let wv=0,gain=1,lobe=0;for(let c=0;c<3;c++)wv+=s.comps[c][0]*Math.sin(2*Math.PI*s.comps[c][1]*x+s.comps[c][2]+s.drift[c]*t);
-        for(const w of whips){const u=(t-w.start-si*w.st)/w.dur;if(u<=0||u>=1)continue;let p=Math.pow(u,1.5);if(w.dir<0)p=1-p;const dx=(x-p)/(.20-.145*u),e=Math.exp(-dx*dx*.5),a=w.pw*Math.pow(u,.75)*Math.pow(1-u,.35)*2.1;gain+=a*e;lobe+=a*e*Math.cos(dx*2.1)*w.sg}
-        let y=(100-92*Math.tanh(env[i]*(s.amp*br*wv*gain+lobe*22)/92))*z;
-        if(plk.length){let q=0;for(const p of plk){const dx=(x*W-p.x)/p.w;if(dx>-3&&dx<3)q+=bend(p,t-p.s-si*.022)*Math.exp(-dx*dx)}if(q){const m=H/2;y=m+(m-3)*Math.tanh((y-m+q*(1-si*.22))/(m-3))}}
-        i?cx.lineTo(x*W,y):cx.moveTo(x*W,y)}
+  /* the height of strand si at x (0 to 1) */
+  const envOf=x=>Math.pow(.5-.5*Math.cos(2*Math.PI*x),1.15),yOf=(si,x,ev,t)=>{const s=S[si],z=H/200,br=.62+.38*Math.sin(t*s.b+s.p);let wv=0,gain=1,lobe=0;for(let c=0;c<3;c++)wv+=s.comps[c][0]*Math.sin(2*Math.PI*s.comps[c][1]*x+s.comps[c][2]+s.drift[c]*t);
+      for(const w of whips){const u=(t-w.start-si*w.st)/w.dur;if(u<=0||u>=1)continue;let p=Math.pow(u,1.5);if(w.dir<0)p=1-p;const dx=(x-p)/(.20-.145*u),e=Math.exp(-dx*dx*.5),a=w.pw*Math.pow(u,.75)*Math.pow(1-u,.35)*2.1;gain+=a*e;lobe+=a*e*Math.cos(dx*2.1)*w.sg}
+      let y=(100-92*Math.tanh(ev*(s.amp*br*wv*gain+lobe*22)/92))*z;
+      if(plk.length){let q=0;for(const p of plk){const dx=(x*W-p.x)/p.w;if(dx>-3&&dx<3)q+=bend(p,t-p.s-si*.022)*Math.exp(-dx*dx)}if(q){const m=H/2;y=m+(m-3)*Math.tanh((y-m+q*(1-si*.22))/(m-3))}}
+      return y};
+  /* for the threads: the height of the bright strand (from the middle, in the last frame that was drawn), and the colours of the wave */
+  let tl=0;const rgb=COL.map(c=>c[1].split(',').map(Number));strum.on=()=>vis;strum.w=S[0].w;strum.y=x=>{if(!W)return 0;x=Math.min(1,Math.max(0,x/W));return yOf(0,x,envOf(x),tl)-H/2};
+  strum.col=u=>{u=Math.min(.88,Math.max(.12,u));let i=1;while(COL[i][0]<u)i++;const k=(u-COL[i-1][0])/(COL[i][0]-COL[i-1][0]);return rgb[i].map((v,j)=>Math.round(rgb[i-1][j]+(v-rgb[i-1][j])*k)).join()};
+  strum.paint=(c,x)=>{const q=c.createLinearGradient(x,0,x+(W||innerWidth),0);COL.forEach(e=>q.addColorStop(e[0],`rgba(${e[1]},${e[2]})`));return q};
+  const render=t=>{if(!g)return;cx.clearRect(0,0,W,H);cx.strokeStyle=g;
+    tl=t;S.forEach((s,si)=>{let px=0,py=0;cx.beginPath();for(let i=0;i<=N;i++){const x=xn[i]*W,y=yOf(si,xn[i],env[i],t);i?cx.quadraticCurveTo(px,py,(px+x)/2,(py+y)/2):cx.moveTo(x,y);px=x;py=y}cx.lineTo(px,py);
       cx.globalAlpha=.11;cx.lineWidth=s.w*4;cx.stroke();cx.globalAlpha=s.o;cx.lineWidth=s.w;cx.stroke()})};
   const frame=now=>{raf=0;if(!vis||document.hidden)return;lag=full&&now-lt>25?lag+1:Math.max(0,lag-.02);lt=now;full=lag<4;raf=full?requestAnimationFrame(frame):half(frame);if(!t0)t0=now;const t=(now-t0)/1000;
-    if(t>next){whips.push({start:t,dur:rnd(.85,1.45),dir:Math.random()<.5?1:-1,pw:rnd(1.1,2.5),sg:Math.random()<.5?1:-1,st:rnd(.05,.15)});next=t+rnd(1.4,4.2)}whips=whips.filter(w=>t-w.start<w.dur+.5);if(plk.length)plk=plk.filter(p=>t-p.s<p.d+1.1);render(t)};
+    if(t>next){whips.push({start:t,dur:rnd(.85,1.45),dir:Math.random()<.5?1:-1,pw:rnd(1.1,2.5),sg:Math.random()<.5?1:-1,st:rnd(.05,.15)});next=t+rnd(1.4,4.2)}whips=whips.filter(w=>t-w.start<w.dur+.5);if(plk.length)plk=plk.filter(p=>t-p.s<p.d+1.1);render(t);if(strum.tick)strum.tick()};
   const go=()=>{if(!still&&vis&&!raf&&!document.hidden)raf=requestAnimationFrame(frame)};
-  new ResizeObserver(size).observe(cv);new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()}).observe(cv);document.addEventListener('visibilitychange',go)}
+  new ResizeObserver(size).observe(cv);new IntersectionObserver(e=>{vis=e[0].isIntersecting;go();if(!vis&&strum.wake)strum.wake()}).observe(cv);document.addEventListener('visibilitychange',go)}
 }
 
 /*AM:JS*/
