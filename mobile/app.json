@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "AdaMade",
+    "slug": "adamade",
+    "scheme": "adamade",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0E0A17",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.adamade.coaching",
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "com.adamade.coaching",
+      "adaptiveIcon": {
+        "backgroundColor": "#3FD0D4",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": { "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-font",
+      ["expo-splash-screen", { "backgroundColor": "#0E0A17", "image": "./assets/splash-icon.png", "imageWidth": 150 }],
+      ["expo-audio", { "microphonePermission": false }],
+      ["expo-image-picker", { "photosPermission": "AdaMade uses your videos so your coach can check your form.", "cameraPermission": false, "microphonePermission": false }]
+    ]
+  }
+}
