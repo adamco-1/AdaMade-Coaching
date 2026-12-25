@@ -1,6 +1,6 @@
 # AdaMade Coaching
 
-The website is one file: `index.html`. Its fonts are in `fonts/`. The scroll film at the top is in `film/`. GitHub Pages publishes it from `main`.
+The website is one file: `index.html`. Its fonts are in `fonts/`. The scroll film at the top is in `film/`. The picture of the footer is in `footer/`. GitHub Pages publishes it from `main`.
 
 ## Publish rule
 
@@ -128,6 +128,20 @@ At the top of the page, Adam turns and flexes while the page scrolls, and the la
 - Change the size of a canvas only just before you draw it: a new size empties it.
 - Do not change the shape of his body or face. The original video must not go into this public repository.
 - The website before the film is saved in a separate private backup repository.
+
+## Footer
+
+One still picture: Adam flexes both arms and stands in a sea of clouds, with "Strong can be quiet." and the links in the sky above. Adam asked for a still footer, so do not add movement or sound to it.
+
+- The layers in `footer/`: `d.webp` (sky and clouds, wide screens) or `m.webp` (phones), then `me.webp` (Adam), then `c.webp` (the clouds in front of his waist). They load only when the visitor comes near the end of the page. When you change a picture, increase its `?v=` in `index.html`.
+- `me.webp` is frame 258 of the scroll film (`film/d/`), cut out and lit like the film: violet from the left, aqua from the right. Only the light is different. Do not change the shape of his body or face, and do not make him with AI.
+- `--fh` is the height of the clouds, `--mh` the height of Adam and `--fm` the soft edge at the top. On the home page the footer goes up over the lower edge of the blue band (`.blue`), so the band has more space below its text.
+- At the end of the page the logo of the footer must stay clear of the header.
+- The app and the quiz on a phone do not show the footer.
+
+## Bottom buttons (dock)
+
+Adam wants the bottom buttons only in the client area (`html.client`) and in the app (`html.app`). The website pages do not have them.
 
 ## Calm page
 
