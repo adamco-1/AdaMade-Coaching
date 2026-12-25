@@ -1405,6 +1405,10 @@ html.filming :is(header,.dock){-webkit-backdrop-filter:none;backdrop-filter:none
 .breathing .aura{transform:scale(var(--as,1));transition-duration:var(--at,4s)}
 .breath>div:first-child{transition:opacity 1.2s}
 .breathing .breath>div:first-child{opacity:.28}
+/* the end of the breath: one soft ring leaves the orb, then a quiet light rests behind the button. Only transform and opacity move */
+.oring{position:absolute;inset:0;border-radius:50%;pointer-events:none;border:2px solid rgba(214,200,255,.9);box-shadow:0 0 28px rgba(155,123,234,.55),inset 0 0 28px rgba(63,208,212,.3);opacity:0}
+.breath .row{position:relative;isolation:isolate}
+.bglow{position:absolute;z-index:-1;border-radius:100px;pointer-events:none;box-shadow:0 0 0 5px rgba(183,156,255,.3),0 0 46px 8px rgba(155,123,234,.85);opacity:0}
 .breathing header:not(:hover):not(:focus-within){opacity:.3}
 
 
@@ -3930,6 +3934,11 @@ function holdBtn(b,fn,ms=900){
     const de=document.documentElement,air=(k,s,z)=>{snd.breath(k,s);de.style.setProperty('--as',z);de.style.setProperty('--at',s+'s')};
     const clearBars=()=>PH.forEach(p=>{p.classList.remove('on');const b=p.querySelector('b');b.style.transition='transform .5s';b.style.transform='scaleX(0)'});
     const end=()=>{tm.forEach(clearTimeout);tm=[];clearInterval(iv);orb.classList.remove('go');de.classList.remove('breathing');air('stop',1.2,1);set(.76,1.2);clearBars();say('Tap to<br>breathe','Three slow rounds')};
+    /* the session ends as quietly as it began: a ring of light leaves the orb, then the light comes to the button */
+    const glow=(cl,box,css,kf,o)=>{const g=document.createElement('span');g.className=cl;g.setAttribute('aria-hidden','true');g.style.cssText=css;box.appendChild(g);g.animate(kf,o).onfinish=()=>g.remove()};
+    const settle=()=>{if(still||!orb.animate)return;const b=document.querySelector('.breath .bhot');
+      glow('oring',orb,'',[{transform:'scale(.5)',opacity:0},{opacity:.8,offset:.22},{transform:'scale(1.1)',opacity:0}],{duration:2800,easing:'cubic-bezier(.3,.5,.3,1)'});
+      if(b)glow('bglow',b.parentNode,`left:${b.offsetLeft}px;top:${b.offsetTop}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px`,[{opacity:0},{opacity:1,offset:.35},{opacity:.85,offset:.6},{opacity:0}],{duration:4200,delay:1000,easing:'ease-in-out'})};
     /* a session needs the orb in view: bring it to the middle at the start, and stop if the visitor scrolls on */
     if(window.IntersectionObserver)new IntersectionObserver(e=>{if(!e[0].isIntersecting&&orb.classList.contains('go'))end()}).observe(orb);
     orb.addEventListener('click',()=>{if(orb.classList.contains('go'))return end();orb.classList.add('go');de.classList.add('breathing');let t=0;
@@ -3938,7 +3947,7 @@ function holdBtn(b,fn,ms=900){
         tm.push(setTimeout(()=>{set(1,4);phase(0,'Breathe in',4,n);air('in',4,1.14);buzz(8)},t));t+=4000;
         tm.push(setTimeout(()=>{phase(1,'Hold',2,n);buzz(4)},t));t+=2000;
         tm.push(setTimeout(()=>{set(.56,6);phase(2,'Breathe out',6,n);air('out',6,.94);buzz(4)},t));t+=6000}
-      tm.push(setTimeout(()=>{end();say('Feel calmer?','Tap to go again');confetti(orb,30)},t))});
+      tm.push(setTimeout(()=>{end();say('Feel calmer?','Tap to go again');settle()},t))});
   }
 }
 /* the thread of light in the hero. gust: a breath of the ASMR word sends a glint along it. blow: the light asks the word for a breath */
