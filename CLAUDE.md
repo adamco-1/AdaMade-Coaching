@@ -14,21 +14,42 @@ Adam gives standing permission to update the live site. When a change that Adam 
 
 Adam chose these words for all text on the site: "program" (not "programme"), "48 HRS" (not "48 hours") and "Try the app". Use British spelling for all other words.
 
-## Corners
+## Rounded boxes: the rule for every new box
 
-Adam wants the Apple corner on every box: 60 per cent smoothing, and a radius of 24 per cent of the width for a square tile. Cards, rows and sheets have their own radius (`--sqr`), always with the full 60 per cent. The hero tiles are as round as the boxes in the plans section, about 13 per cent of the width: Adam found 22 per cent too round. Pills and circles stay as they are. The menu box is an exception that Adam asked for: it has plain round corners, the same as the ends of the header bar with the logo.
+Adam wants every rounded box to look as if Apple made it. This applies to each new box, on the website, in the app and in any picture or design made from this repository. Do not ask him again, and do not use a plain `border-radius` alone.
 
-A corner belongs to the box round it (Apple calls this concentric). The numbers are in the CSS block "One system for corners and space, after Apple":
-- A card with a button in its corner: corner = space inside + 24, because 24 is the round end of a button. Card A (`--rA`, `--pA`) is for the website, card B (`--rB`, `--pB`) for the boxes of the app, card C (`--rC`, `--pC`) for the workout and the sheets.
-- A box in a box: corner = corner outside, less the space between them.
-- What you touch is a capsule or a circle, and never less than 44 px (the seven days of the week are narrower on a 320 px phone).
+**The settings (from Adam)**
+- Corner smoothing: 60 per cent, always. The curve is continuous (a squircle), not a part of a circle.
+- A square tile or icon: the radius is 24 per cent of its width (22 to 25 is the limit).
+- A larger box does not use the 24 per cent. Its radius comes from this table:
 
-Three tools draw the same curve. Put each new box in one of them:
-- The squircle script in `index.html`: boxes that stand still.
-- The CSS block "One corner for the whole site": boxes that move, in Safari 27.3 and later and in Chrome.
-- The CSS block "Older iPhones" (`html.sqf`): the same moving boxes before Safari 27.3, with CSS `shape()`. **Adam's iPhone uses this one**, so test it first. A cut removes shadows and tails outside the box, so those boxes cut only their background.
+| Box | Space inside | Radius |
+|---|---|---|
+| Card A: website cards (`--pA`, `--rA`) | 24, wide screen 32 | 48, wide screen 56 |
+| Card B: boxes of the app (`--pB`, `--rB`) | 20, wide screen 24 | 44, wide screen 48 |
+| Card C: workout and sheets (`--pC`, `--rC`) | 16 | 40 |
+| Small box without a button | 16 or 12 | 32 or 24 |
 
-Chromium does not show what his iPhone shows. For a test in the engine of Safari, install `webkit2gtk-driver` with apt and drive `/usr/lib/x86_64-linux-gnu/webkitgtk-6.0/MiniBrowser` with `WebKitWebDriver` (in Xvfb, `GDK_SCALE=2`, 393x852).
+- A card with a button in its corner: radius = space inside + 24, because 24 is the round end of a button.
+- A box in a box: radius = radius outside, less the space between them (Apple calls this concentric). If not, the corner looks pinched.
+- No radius is more than 1/3.2 of the short side, or there is no room for the full 60 per cent.
+- What you touch is a pill or a circle, and never less than 44 px (the seven days of the week are narrower on a 320 px phone).
+
+**Exceptions that Adam asked for**
+- The hero tiles are as round as the boxes in the plans section, about 13 per cent of the width. He found 22 per cent too round.
+- The menu box has plain round corners, the same as the ends of the header bar with the logo.
+- Pills and circles stay as they are.
+
+**How to add a new box in `index.html`**
+1. Give it `--sqr` (the radius, a number without px). Use the table and the variables above.
+2. The box stands still: add it to `SEL` in the squircle script. `--bc` is the colour of its line and `--bw` the width.
+3. The box moves: add it to both lists in the CSS block "One corner for the whole site" (Safari 27.3 and later, Chrome), and to the lists in the block "Older iPhones" (`html.sqf`, CSS `shape()`). **Adam's iPhone uses "Older iPhones"**, so test it first. A cut removes shadows and tails outside the box, so a box that has them cuts only its background.
+4. Test it in the engine of Safari. Chromium does not show what his iPhone shows. Install `webkit2gtk-driver` with apt and drive `/usr/lib/x86_64-linux-gnu/webkitgtk-6.0/MiniBrowser` with `WebKitWebDriver` (in Xvfb, `GDK_SCALE=2`, 393x852).
+
+**The same corner in a different place**
+- Another web page: `border-radius: R`, then in `@supports (corner-shape: superellipse(1.81))` use `border-radius: calc(R * 1.6); corner-shape: superellipse(1.81)`.
+- Figma and similar tools: radius R, corner smoothing 60 per cent.
+- A picture or a slide: draw the box as a path with this curve. If a tool cannot draw it, use the nearest corner and tell Adam.
 
 ## Space
 
