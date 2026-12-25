@@ -1950,8 +1950,9 @@ label.opt{--sqr:36}label.opt .oi{--sqr:11}#qBody label.opt{--sqr:18}#qBody label
 .banner,.card,.slide{--sqr:var(--rA)}.banner{padding:var(--pA);gap:20px}.card{padding:var(--pA)}.card h3{margin-bottom:16px}
 @media(max-width:600px){.banner{gap:20px 16px}}
 .plan,.svc{--sqr:48}.ptop{padding:24px}.pbody{padding:24px}.tag{top:24px;right:24px}
-/* two short lines, so the label fits beside the name of the plan on every screen */
-.tag{padding:8px 14px;border-radius:20px;line-height:1.25;text-align:center}.tag b,.tag span{display:block}.tag b{font-size:.84rem;font-weight:700}.tag span{font-size:.74rem;font-weight:500}
+/* the label of the VIP card is one line. On a narrow card it takes two, so it does not cover the name of the plan */
+.tag i{font-style:normal}
+@media(max-width:379px),(min-width:981px) and (max-width:1159px){.tag{padding:8px 14px;border-radius:20px;line-height:1.25;text-align:center}.tag i{display:none}.tag span{display:block;font-size:.84rem}.tag span+i+span{font-size:.74rem;font-weight:500}.tag span+i+span::first-letter{text-transform:uppercase}}
 .grid{gap:24px;margin-top:40px}.ptop .role{margin-top:8px;max-width:min(24ch,100% - 100px)}.stack{margin-top:24px}.ticks{margin-top:16px;gap:12px}.ticks li{gap:12px}.pfoot{padding-top:32px;gap:12px}
 .cap{margin-top:24px;padding:16px;--sqr:24}.note{padding:16px 20px;--sqr:24;margin:20px 0 32px}
 .svc{padding:20px 24px 24px}.svtop{margin-top:16px}.svc h3{margin-bottom:12px}
@@ -2286,7 +2287,7 @@ html.sqf .ghost{border-color:transparent!important;--bc:rgba(246,242,255,.2);--b
       <p class="stack">Everything in <b>Essential</b>, plus</p>
       <ul class="ticks"><li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tick"></use></svg>A 16-week program, fully personalised</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tick"></use></svg>Check-in texts four times a week</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tick"></use></svg>A new ASMR coaching message every week</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tick"></use></svg>3 video form checks a month</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tick"></use></svg>Weekly 10-minute 1:1 video check-in, in ASMR style</li></ul>
       
-      <div class="pfoot"><a class="btn bg wide" href="#join" data-tier="transform">Start my transformation</a></div></div></article><article class="plan lit p-vip"><span class="tag"><b>Best value</b> <span>Only 8 places</span></span>
+      <div class="pfoot"><a class="btn bg wide" href="#join" data-tier="transform">Start my transformation</a></div></div></article><article class="plan lit p-vip"><span class="tag"><span>Best value</span><i> · </i><span>only 8 places</span></span>
       <div class="ptop"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-hp"></use></svg><h3>VIP ASMR Experience</h3><p class="role">My full attention, for the fastest progress. Training, nutrition, sleep and mindset, all coached 1:1.</p></div>
       <div class="pbody"><div class="price"><s class="was"></s><span class="amount" data-amt="49">$49</span><span class="per">per week</span></div><p class="term">16-week program · billed weekly</p>
       <p class="stack">Everything in <b>The Transformation</b>, plus</p>
@@ -2676,7 +2677,7 @@ function drawPlans(){
   const P=$('planGrid').children;if(P.length===TIERS.length){TIERS.forEach((t,i)=>{const e=P[i].querySelector('.amount'),old=+e.dataset.amt,to=amtOf(t);if(old===to)return;e.dataset.amt=to;P[i].querySelector('.was').textContent=wasOf(t);P[i].querySelector('.term').textContent=termOf(t);odo(e,'$',old,to)});return}
   $('planGrid').innerHTML=TIERS.map(t=>{
     const amt=amtOf(t),was=wasOf(t),term=termOf(t);
-    return `<article class="plan lit p-${t.id}">${t.id==='vip'?'<span class="tag"><b>Best value</b> <span>Only 8 places</span></span>':''}
+    return `<article class="plan lit p-${t.id}">${t.id==='vip'?'<span class="tag"><span>Best value</span><i> · </i><span>only 8 places</span></span>':''}
       <div class="ptop">${ico(t.icon)}<h3>${t.name}</h3><p class="role">${t.role}</p></div>
       <div class="pbody"><div class="price"><s class="was">${was}</s><span class="amount" data-amt="${amt}">$${amt}</span><span class="per">per week</span></div><p class="term">${term}</p>
       ${t.stack?`<p class="stack">Everything in <b>${t.stack}</b>, plus</p>`:''}
