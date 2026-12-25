@@ -1986,7 +1986,9 @@ label.opt{padding:18px;--sqr:40}label.opt .oi{margin-bottom:16px}
 .wadd{margin-top:8px}.wadd button{min-height:44px;border-radius:100px}.wadd button.rm{padding:0 20px}.wplus{margin-top:0}.wdis{min-height:44px;margin-top:16px;border-radius:100px}
 .whud{margin:16px 0 8px}.wempty{--sqr:var(--rC);padding:40px 24px;margin:16px 0}
 .xspark svg{overflow:visible}
-@media(max-width:350px){.ptop svg{width:104px;height:104px;bottom:-16px}.ptop .role{max-width:calc(100% - 72px)}.p-vip .ptop{padding-top:64px}:root{--rB:36}.wex{--sqr:28}.who .chip{white-space:normal;border-radius:18px}}
+/* narrow VIP card: the label gets its own line, so it does not cover the name of the plan */
+@media(max-width:379px),(min-width:981px) and (max-width:1159px){.p-vip .ptop{padding-top:64px}}
+@media(max-width:350px){.ptop svg{width:104px;height:104px;bottom:-16px}.ptop .role{max-width:calc(100% - 72px)}:root{--rB:36}.wex{--sqr:28}.who .chip{white-space:normal;border-radius:18px}}
 .wmenu{--sqr:24;padding:8px}.wmenu button{min-height:44px;--sqr:14}
 .wqc{--sqr:var(--rA);width:min(420px,100%);padding:var(--pA)}.wqc h3{margin-bottom:8px}.wqc p{margin-bottom:24px}.wqc .btn{margin-top:0}.wqc .btn+.btn{margin-top:12px}
 .wrest{padding-right:12px}.wrest button:not(.ropen){height:44px}
