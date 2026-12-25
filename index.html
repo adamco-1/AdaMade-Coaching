@@ -170,10 +170,10 @@ header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 7
 .ptop svg{position:absolute;right:-14px;bottom:-24px;width:130px;height:130px;opacity:.95}
 .ptop h3{font-size:1.65rem;max-width:11ch;position:relative}
 .ptop .role{font-size:.9rem;margin-top:.5rem;max-width:24ch;position:relative}
-/* deep enough for white text: 4.5 to 1 or more everywhere behind the words */
-.p-essential .ptop{background:linear-gradient(150deg,#12808C,#0E5C80)}
-.p-transform .ptop{background:linear-gradient(150deg,#7558F2,#4A35D6)}
-.p-vip .ptop{background:linear-gradient(120deg,#5F53E0,#845FCF 55%,#AE5F9F)}
+/* the light sits in the bottom right corner, away from the words, so white text keeps 4.5 to 1 or more */
+.p-essential .ptop{background:radial-gradient(48% 105% at 100% 100%,#5FE6E3,rgba(63,208,212,.62) 38%,rgba(63,208,212,0)),linear-gradient(150deg,#0E6E80,#0F6C7E)}
+.p-transform .ptop{background:radial-gradient(52% 105% at 100% 100%,#BBA6FF,rgba(155,130,255,.62) 38%,rgba(139,107,255,0)),linear-gradient(150deg,#4A35D6,#5F47E2)}
+.p-vip .ptop{background:radial-gradient(52% 105% at 100% 100%,#F2B5D4,rgba(226,156,204,.66) 38%,rgba(201,139,192,0)),linear-gradient(120deg,#5548D6,#6E4FC6)}
 .pbody{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1}
 .price{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap}
 .amount{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:clamp(2.6rem,2rem + 2vw,3.4rem);line-height:1;letter-spacing:-.04em}
@@ -2432,7 +2432,7 @@ html.sqf .ghost{border-color:transparent!important;--bc:rgba(246,242,255,.2);--b
 
 <footer><div class="wrap foot">
   <p>© AdaMade Coaching · Online ASMR fitness coaching<br>Prototype: no real accounts or payments</p>
-  <div class="row" style="gap:1.3rem"><a href="#home" data-go="plans">Plans</a><a href="#home" data-go="how">How it works</a><a href="#home" data-go="questions">FAQs</a><a href="#home">YouTube</a><a href="#home">Contact</a></div>
+  <div class="row" style="gap:1.3rem"><a href="#home" data-go="plans">Plans</a><a href="#home" data-go="how">How it works</a><a href="#home" data-go="questions">FAQs</a><a href="https://youtube.com/@adam_made" target="_blank" rel="noopener">YouTube</a><a href="mailto:adamco.made@gmail.com">Email</a></div>
 </div></footer>
 
 <div class="edges" aria-hidden="true"><div class="erail top"><div class="frost top"></div></div><div class="erail bot"><div class="frost bot"></div></div></div>
