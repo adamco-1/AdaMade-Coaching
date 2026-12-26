@@ -73,24 +73,6 @@ export function Wave({n = 34, h = 40, v, seed = 3, c = '#fff', w = 200}: {n?: nu
   return <Svg width={w} height={h}>{bars.map((b, i) => <Rect key={i} x={i * g + g * 0.2} y={(h - b * h) / 2} width={g * 0.55} height={b * h} rx={g * 0.28} fill={c} opacity={i / n < v ? 1 : 0.32} />)}</Svg>;
 }
 
-/* ---------- bars you can slide a thumb across ---------- */
-export type BarD = {l: string; v: number; name: string};
-export function BarChart({data, w, h = 170, color = C.aqua, onPick, fmt}: {data: BarD[]; w: number; h?: number; color?: string; onPick?: (i: number | null) => void; fmt: (v: number) => string}) {
-  const mx = Math.max(1, ...data.map(d => d.v)), g = w / data.length, bw = Math.min(30, g * 0.62), [sel, setSel] = useState(data.length - 1), cur = useRef(-1);
-  useEffect(() => { let l = data.length - 1; while (l > 0 && !data[l].v) l--; setSel(l); onPick?.(l); }, [data]);
-  const pick = (x: number) => { const i = Math.max(0, Math.min(data.length - 1, Math.floor(x / g))); if (i !== cur.current) { cur.current = i; setSel(i); onPick?.(i); hx.tick(); play('tick', {rate: 0.8 + (data[i].v / mx) * 0.5}); } };
-  const pan = Gesture.Pan().activeOffsetX([-6, 6]).onUpdate(e => runOnJS(pick)(e.x)), tap = Gesture.Tap().onEnd(e => runOnJS(pick)(e.x));
-  return (
-    <GestureDetector gesture={Gesture.Race(pan, tap)}>
-      <View accessible accessibilityLabel={data.map(d => `${d.name}: ${fmt(d.v)}`).join(', ')} style={[{width: w, height: h + 26}, WEB && ({touchAction: 'pan-y', userSelect: 'none'} as any)]}>
-        <Row style={{height: h, alignItems: 'flex-end'}}>{data.map((d, i) => <View key={i} style={{width: g, alignItems: 'center', justifyContent: 'flex-end', height: h}}><GrowBar h={d.v ? Math.max(10, (d.v / mx) * h) : 5} w={bw} d={i * 45} c={i === sel ? color : 'rgba(255,232,224,.16)'} /></View>)}</Row>
-        <Row style={{height: 26, alignItems: 'flex-end'}}>{data.map((d, i) => <Txt key={i} v="tiny" center c={i === sel ? C.ink : C.faint} style={{width: g}}>{d.l}</Txt>)}</Row>
-      </View>
-    </GestureDetector>
-  );
-}
-function GrowBar({h, w, d, c}: {h: number; w: number; d: number; c: string}) { const p = useSharedValue(4); useEffect(() => { p.value = withDelay(d, withTiming(h, {duration: 760, easing: EASE})); }, [h]); const st = useAnimatedStyle(() => ({height: p.value})); return <Animated.View style={[{width: w, borderRadius: Math.min(w / 2, 8), backgroundColor: c}, st]} />; }
-
 /* ---------- a calm line ---------- */
 const AP = Animated.createAnimatedComponent(Path);
 export function LineChart({vals, w, h = 120, colors = [C.aqua, C.peach], min, max, dot = true, goal}: {vals: number[]; w: number; h?: number; colors?: string[]; min?: number; max?: number; dot?: boolean; goal?: number}) {

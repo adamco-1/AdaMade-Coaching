@@ -67,14 +67,17 @@ export function strength(hist: Session[]) {
   });
 }
 export function muscles(hist: Session[], days = 28) {
-  const H = hist.filter(h => h.t0 > Date.now() - days * DAY), cnt: Record<string, number> = {};
+  const H = hist.filter(h => h.t0 > Date.now() - days * DAY), cnt: Record<string, number> = {}, lead: Record<string, number> = {}, help: Record<string, number> = {};
   H.forEach(h => h.ex.forEach(e => {
     const x = EXI[e.id], gs = new Set<string>(); if (!x) return;
-    const add = (m: string, w: number) => { const g = GRP6.find(g => g[3].includes(m)); if (g && !gs.has(g[0])) { gs.add(g[0]); cnt[g[0]] = (cnt[g[0]] || 0) + e.sets.length * w; } };
-    x.m.forEach(m => add(m, 1)); x.s.forEach(m => add(m, 0.5));
+    const add = (m: string, w: number, to: Record<string, number>) => { const g = GRP6.find(g => g[3].includes(m)); if (g && !gs.has(g[0])) { gs.add(g[0]); cnt[g[0]] = (cnt[g[0]] || 0) + e.sets.length * w; to[g[0]] = (to[g[0]] || 0) + e.sets.length; } };
+    x.m.forEach(m => add(m, 1, lead)); x.s.forEach(m => add(m, 0.5, help));
   }));
   const all = Object.values(cnt).reduce((a, b) => a + b, 0);
-  return GRP6.map(([k, l, c]) => ({k, l, c, sets: cnt[k] || 0, pc: all ? (cnt[k] || 0) / all : 0}));
+  /* whole numbers that add up to 100: the largest remainders go up */
+  const ex = GRP6.map(g => (all ? ((cnt[g[0]] || 0) / all) * 100 : 0)), p = ex.map(Math.floor), up = ex.map((v, i) => [v - p[i], i]).sort((a, b) => b[0] - a[0]); for (let i = 0, n = all ? 100 - p.reduce((a, b) => a + b, 0) : 0; i < n; i++) p[up[i][1]]++;
+  /* pc: the exact share. p: the share to show. lead: sets where it was the main muscle. help: sets where it helped */
+  return GRP6.map(([k, l, c], i) => ({k, l, c, pc: all ? (cnt[k] || 0) / all : 0, p: p[i], lead: lead[k] || 0, help: help[k] || 0}));
 }
 export function weeks8(hist: Session[]) {
   const mon = +monday();

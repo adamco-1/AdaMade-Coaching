@@ -5,12 +5,14 @@ import {C, LIGHTS, LightId, PAD} from '../theme';
 import {EXI, KEYLIFTS, exByName, libName} from '../lib/data';
 import {Session, addDays, dow, kfmt, muscles, nfmt, parseYmd, recOf, stats, strength, weeks8, ymd} from '../lib/stats';
 import {kgOf, useApp} from '../lib/store';
-import {BarChart, BarD, Head, LineChart, LinkTxt, Orb, Round, Segs} from '../ui/bits';
+import {BodyMap, sets} from '../ui/BodyMap';
+import {Climb} from '../ui/Climb';
+import {Head, LineChart, LinkTxt, Orb, Round, Segs} from '../ui/bits';
 import {Figure} from '../ui/Figure';
 import {Icon} from '../ui/Icon';
 import {LitScroll} from '../ui/LitScroll';
 import {openSheet} from '../ui/fx';
-import {Bar, Btn, Count, Metal, Press, Rise, Row, Sq, Tile, Txt, useFrame} from '../ui/kit';
+import {Bar, Btn, Count, Metal, Morph, Press, Rise, Row, Sq, Tile, Txt, useFrame} from '../ui/kit';
 import {ExSheet, GoalSheet, LibrarySheet, SessionSheet, WeightSheet, fmtSet} from '../ui/sheets';
 
 type T = 'str' | 'body' | 'hist';
@@ -38,14 +40,21 @@ function Lifts({cw}: {cw: number}) {
   const s = useApp(), z = (cw - 10) / 2;
   return <View><Head t="Best lifts" right={<LinkTxt t="All exercises" onPress={() => openSheet(<LibrarySheet />, true)} />} /><Row style={{flexWrap: 'wrap', gap: 10}}>{KEYLIFTS.map((k, i) => { const x = exByName(libName(k, s.ans.kit))!, r = recOf(s.hist, x.id); return <Rise key={k} i={i} d={200}><Press onPress={() => openSheet(<ExSheet id={x.id} />, true)} label={`${x.n}, best ${r.best ? fmtSet(x.id, r.best) : 'not logged'}`}><Sq r={36} style={{width: z, padding: 17, height: 176, justifyContent: 'space-between'}}><View style={{alignItems: 'flex-end', marginTop: -6, marginRight: -6}}><Figure id={x.id} size={84} still ground={false} /></View><View><Txt v="num" size={22}>{r.best ? (r.best.kg ? `${nfmt(r.best.kg)} kg` : fmtSet(x.id, r.best)) : 'Not yet'}</Txt><Txt v="small" c={C.faint} numberOfLines={1} style={{marginTop: 2}}>{x.n}</Txt></View></Sq></Press></Rise>; })}</Row></View>;
 }
+const HILL = 352;
 function Volume({cw}: {cw: number}) {
-  const hist = useApp(s => s.hist), light = useApp(s => s.light), [i, setI] = useState<number | null>(null), data: BarD[] = useMemo(() => weeks8(hist).map(q => ({l: q.k ? new Date(q.a).toLocaleDateString('en-GB', {day: 'numeric', month: 'numeric'}) : 'Now', v: q.vol, name: q.k ? 'Week of ' + new Date(q.a).toLocaleDateString('en-GB', {day: 'numeric', month: 'long'}) : 'This week so far'})), [hist]);
-  const pick = useCallback((k: number | null) => setI(k), []), cur = data[i ?? 7] || data[7];
-  return <View><Head t="Weight lifted" /><Sq r={36} style={{padding: 18}}><Row style={{alignItems: 'baseline', gap: 6}}><Count to={cur.v} ms={420} size={32} f={v => nfmt(Math.round(v))} /><Txt v="label" size={15} c={C.faint}>kg</Txt></Row><Txt v="small" c={C.faint}>{cur.name}</Txt><View style={{marginTop: 16}}><BarChart data={data} w={cw - 36} h={130} color={LIGHTS[light].ramp[3]} onPick={pick} fmt={v => nfmt(Math.round(v)) + ' kg'} /></View></Sq></View>;
+  const hist = useApp(s => s.hist), W = useMemo(() => weeks8(hist).map(q => { const d = new Date(q.a); return {v: q.vol, l: q.k ? `${d.getDate()}/${d.getMonth() + 1}` : 'Now', name: q.k ? 'Week of ' + d.toLocaleDateString('en-GB', {day: 'numeric', month: 'long'}) : 'This week so far'}; }), [hist]);
+  const vals = useMemo(() => W.map(q => q.v), [W]), dates = useMemo(() => W.map(q => q.l), [W]), kg = (v: number) => nfmt(Math.round(v)), says = useMemo(() => W.map(q => `${q.name}, ${kg(q.v)} kg`), [W]), top = Math.max(...vals), best = vals.filter(v => v > 0).length > 1 ? vals.indexOf(top) : -1, [i, setI] = useState(vals[7] > 0 || !top ? 7 : 6), cur = W[i];
+  return <View><Head t="Weight lifted" /><Sq r={36} style={{height: HILL}}><Climb vals={vals} dates={dates} says={says} w={cw} h={HILL} r={36} onWeek={setI} />
+    <View style={{padding: 20, pointerEvents: 'none'}}><Row style={{alignItems: 'baseline', gap: 6}}><Count to={cur.v} ms={300} size={38} f={kg} /><Txt v="label" size={16} c={C.soft}>kg</Txt></Row><Txt v="small" c={C.soft} style={{marginTop: 2}}>{top ? cur.name + (i === best ? '. Your best week.' : '') : 'The weights you log build this hill.'}</Txt></View></Sq></View>;
 }
+const list = (A: string[]) => { const L = A.map((a, i) => (i ? a.toLowerCase() : a)); return L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} and ${L[L.length - 1]}`; };
 function Muscles({cw}: {cw: number}) {
-  const hist = useApp(s => s.hist), M = useMemo(() => muscles(hist), [hist]), mx = Math.max(0.01, ...M.map(m => m.pc)), low = M.filter(m => m.pc < 0.1);
-  return <View><Head t="Where the work went" right={<Txt v="small" c={C.faint}>4 weeks</Txt>} /><Sq r={36} style={{padding: 18, gap: 15}}>{M.map((m, i) => <Row key={m.k} style={{gap: 12}}><Txt v="med" size={15} style={{width: 82}}>{m.l}</Txt><View style={{flex: 1}}><Bar v={m.pc / mx} h={8} c={m.c} bg="rgba(255,232,224,.06)" d={i * 70} /></View><Txt v="num" size={14} style={{width: 40, textAlign: 'right'}}>{Math.round(m.pc * 100)}%</Txt></Row>)}<Txt v="small" c={C.faint}>{low.length ? `${low.map(m => m.l).join(' and ')} had the least.` : 'Well balanced.'}</Txt></Sq></View>;
+  const hist = useApp(s => s.hist), M = useMemo(() => muscles(hist), [hist]), [sel, setSel] = useState<string | null>(null), m = M.find(q => q.k === sel), low = M.filter(q => q.pc < 0.1), top = Math.max(...M.map(q => q.p)), most = M.filter(q => q.p === top);
+  const t = m ? m.l : !top ? 'No sessions in 4 weeks' : `${list(most.map(q => q.l))} did the most`, sub = m ? sets(m) : !top ? 'Your next session lights this up.' : low.length ? `${list(low.map(q => q.l))} had the least.` : 'Well balanced.';
+  return <View><Head t="Where the work went" right={<Txt v="small" c={C.faint}>4 weeks</Txt>} /><Sq r={36}>
+    <View style={{paddingHorizontal: 20, paddingTop: 20, marginBottom: 14}}><Morph k={t} align="flex-start"><Txt v="h2">{t}</Txt></Morph><Morph k={sub} align="flex-start" style={{marginTop: 2}}><Txt v="small" c={C.soft}>{sub}</Txt></Morph></View>
+    <BodyMap items={M} w={cw} sel={sel} onSel={setSel} />
+    <Txt v="small" center c={C.faint} style={{paddingHorizontal: 20, paddingTop: 6, paddingBottom: 18}}>{sel ? 'Touch it again to see them all.' : 'Touch a muscle to see its sets.'}</Txt></Sq></View>;
 }
 /* a new client sees what each step will unlock, not a page of empty charts */
 function Ladder() {

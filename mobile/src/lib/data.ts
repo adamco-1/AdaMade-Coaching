@@ -13,13 +13,14 @@ const BYNAME: Record<string, Ex> = Object.fromEntries(EXL.map(e => [norm(e.n), e
 export const exByName = (n: string): Ex | undefined => BYNAME[norm(n)] || EXL.find(e => norm(e.n).startsWith(norm(n)) || norm(n).startsWith(norm(e.n)));
 
 export const MUSCLE: Record<string, string> = {chest: 'Chest', triceps: 'Triceps', shoulders: 'Shoulders', biceps: 'Biceps', forearms: 'Forearms', lats: 'Lats', upperback: 'Upper back', lowerback: 'Lower back', abs: 'Abs', obliques: 'Obliques', quads: 'Quads', hamstrings: 'Hamstrings', glutes: 'Glutes', calves: 'Calves', full: 'Full body', cardio: 'Cardio'};
+/* the colours of the body graph. No two are alike, also for people who are colour-blind (tested with normal, red-blind and green-blind sight) */
 export const GRP6: [string, string, string, string[]][] = [
-  ['chest', 'Chest', '#FF8FB4', ['chest']],
-  ['back', 'Back', '#A98BFF', ['lats', 'upperback', 'lowerback']],
-  ['shoulders', 'Shoulders', '#FFA36B', ['shoulders']],
-  ['arms', 'Arms', '#C4AEFF', ['biceps', 'triceps', 'forearms']],
-  ['core', 'Core', '#FFE0A0', ['abs', 'obliques']],
-  ['legs', 'Legs', '#FFC9A3', ['quads', 'hamstrings', 'glutes', 'calves']],
+  ['chest', 'Chest', '#CE4B83', ['chest']],
+  ['back', 'Back', '#3781D9', ['lats', 'upperback', 'lowerback']],
+  ['shoulders', 'Shoulders', '#F5DA71', ['shoulders']],
+  ['arms', 'Arms', '#65BE99', ['biceps', 'triceps', 'forearms']],
+  ['core', 'Core', '#F18100', ['abs', 'obliques']],
+  ['legs', 'Legs', '#CFA8F4', ['quads', 'hamstrings', 'glutes', 'calves']],
 ];
 
 /* ---------- coaching plans ---------- */

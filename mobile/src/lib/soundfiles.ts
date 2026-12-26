@@ -34,6 +34,7 @@ export const FILES: Record<string, number> = {
   'pop2': require('../../assets/sounds/pop2.wav'),
   'burst': require('../../assets/sounds/burst.m4a'),
   'whoosh': require('../../assets/sounds/whoosh.m4a'),
+  'pluck': require('../../assets/sounds/pluck.m4a'),
   'rain': require('../../assets/sounds/rain.m4a'),
   'hum': require('../../assets/sounds/hum.m4a'),
   'waves': require('../../assets/sounds/waves.m4a'),

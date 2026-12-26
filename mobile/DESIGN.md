@@ -90,7 +90,7 @@ What we left out on purpose: guilt messages, countdown pressure, leagues, paid s
 - "Calmer motion" in Profile, and the phone's own reduced motion setting, remove the loops.
 - A headline colours each piece by itself. Never put a coloured piece inside another one: Safari does not paint it, and the italic word is lost.
 - A question with a text field keeps the question, the field and the button together at the top, above the keyboard. Answers start under the question, in large boxes with one icon each.
-- Exercise figures are brushed metal. The working muscles light up in your own colour.
+- Exercise figures are brushed metal. The working muscles light up in your own colour. (The body graph has its own six colours.)
 
 ## What is sample content
 
@@ -132,10 +132,22 @@ Adam chose Lens, the Lantern theme and glass at level 10 without: looking throug
 - The two other tabs are made ready 2 to 3 seconds after the start, so that the bubble starts at once.
 - The handwriting is the font "Nothing You Could Do" (SIL Open Font License 1.1).
 
-## Graphs: ideas waiting for a choice
+## The two graphs of Progress
 
-`designs/graphs/` is a page with three playable ideas for each graph of Progress. "Weight lifted": Barbell, Climb, Jar of light. "Where the work went": Body, Bloom, Strings. The app keeps its bars until Adam picks. When you build his choice:
+Adam chose **Climb** and **Body** from six playable ideas. The page with all six is in `designs/graphs/`.
 
-- The app must use the whole history. The page holds the numbers of the sample client.
-- Keep the intent check of `page.js`: a thumb that scrolls past must not play a graph.
-- Round the muscle shares so that they add up to 100. Today all six can round up, and they add up to 102.
+**Weight lifted: Climb.** Eight weeks are a hill, and a ball of light rolls over them.
+
+- `lib/climb.ts` holds the shape, the scale, the notes and the spring. `ui/Climb.web.tsx` draws it on a canvas, `ui/Climb.tsx` draws the same picture as vectors for iPhone and Android. Change both.
+- The scale fits any history. If one week is less than half of the best one, the ground is 0. A number of the scale moves to the right side when the hill crosses it.
+- The flag stands on the best week. It needs two weeks with weights.
+- Each week has its own note: heavier is higher (`pluck`, played at different speeds).
+- A thumb that scrolls past must not play it. It starts when the finger goes sideways, rests on it for 70 ms or taps.
+
+**Where the work went: Body.** Front and back as an engraving, with a line from each percentage to its muscle.
+
+- `lib/body.ts` holds the muscles as points and finds the muscle under a finger. `ui/BodyMap.tsx` draws it everywhere. `plan()` gives the place of each number and line.
+- Six colours, one for each group (`GRP6` in `lib/data.ts`): chest rose, back blue, shoulders gold, arms mint, core orange, legs lilac. Adam wants them clearly different. All pairs stay apart for normal, red-blind and green-blind sight, so test again if you change one.
+- At rest all six colours show. The chosen group lifts and the others go dim. A second touch shows them all again.
+- The shares always add up to 100 (`p` in `muscles()`). A muscle with no work has no light.
+- Give `GestureDetector` the prop `touchAction="pan-y"`. A style is not enough: without the prop the page does not scroll from there.

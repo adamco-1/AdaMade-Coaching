@@ -2,7 +2,7 @@
    Native builds use the WAVs that scripts/sounds.mjs renders from it; the web prototype renders them on the fly. */
 export type Pack = 'soft' | 'glass' | 'water' | 'wood';
 export const PACK_SOUNDS = ['tap', 'tick', 'log', 'win', 'pr', 'glow', 'xp'] as const;
-export const SHARED_SOUNDS = ['in', 'out', 'pop1', 'pop2', 'burst', 'whoosh', 'rain', 'hum', 'waves'] as const;
+export const SHARED_SOUNDS = ['in', 'out', 'pop1', 'pop2', 'burst', 'whoosh', 'pluck', 'rain', 'hum', 'waves'] as const;
 export type PackSound = (typeof PACK_SOUNDS)[number];
 export type SharedSound = (typeof SHARED_SOUNDS)[number];
 type Buf = {l: Float32Array; r: Float32Array; n: number; sr: number};
@@ -51,6 +51,8 @@ export function render(name: PackSound | SharedSound, pack: Pack = 'soft', sr = 
     case 'pop2': b = mk(0.4, sr); tone(b, 0, 400, 0.06, 0.55, 0.4, 900, 0.03, 0.003); noise(b, 0, 0.03, u => 0.3 * (1 - u) ** 2, () => 2300, 0.8, () => 0.4, 53); break;
     case 'burst': b = mk(2.6, sr); tone(b, 0, 180, 0.08, 0.7, 0, 760, 0.028, 0.002); noise(b, 0, 0.5, u => 0.5 * (1 - u) ** 4, u => 3200 - 2100 * u, 0.7, u => Math.sin(u * 20) * 0.5, 55); for (let i = 0; i < 14; i++) tone(b, 0.07 + i * 0.05 + (i % 3) * 0.012, 700 + ((i * 397) % 1500), 0.045, 0.13 * (1 - i / 16), i % 2 ? 0.85 : -0.85, 1000 + ((i * 397) % 1500) * 1.4, 0.03); break;
     case 'whoosh': b = mk(0.8, sr); brush(b, 0, 0.7, 0.34, 300, 1900); break;
+    /* one string of a harp. The graphs play it at different speeds, so each week and each muscle has its own note */
+    case 'pluck': b = mk(1.9, sr); tone(b, 0, N[3], 0.34, 0.6, 0, N[3], 0.05, 0.004); tone(b, 0, N[3] * 2, 0.17, 0.18, 0.2, N[3] * 2, 0.05, 0.003); tone(b, 0, N[3] * 3.01, 0.08, 0.06, -0.2); break;
     /* loops: twelve seconds, cross-faded so the join cannot be heard */
     default: {
       const T = 12, X = 1.5, big = mk(T + X, sr);
@@ -68,7 +70,7 @@ export function render(name: PackSound | SharedSound, pack: Pack = 'soft', sr = 
       return level(b, 0.42, false);
     }
   }
-  const peak: Partial<Record<string, number>> = {tap: 0.3, tick: 0.16, log: 0.42, xp: 0.34, in: 0.3, out: 0.32, pop1: 0.4, pop2: 0.45, whoosh: 0.26};
+  const peak: Partial<Record<string, number>> = {tap: 0.3, tick: 0.16, log: 0.42, xp: 0.34, in: 0.3, out: 0.32, pop1: 0.4, pop2: 0.45, whoosh: 0.26, pluck: 0.3};
   return level(b, peak[name] ?? 0.55, true);
 }
 function level(b: Buf, target: number, fade: boolean): Buf {
