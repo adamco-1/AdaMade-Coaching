@@ -1,31 +1,30 @@
-import React, {useCallback, useMemo, useState} from 'react';
-import {ScrollView, View} from 'react-native';
+import React, {useMemo, useState} from 'react';
+import {View} from 'react-native';
 import {LensBars} from '../lens/Lens';
-import {C, LIGHTS, LightId, PAD} from '../theme';
+import {C, PAD} from '../theme';
 import {EXI, KEYLIFTS, exByName, libName} from '../lib/data';
-import {Session, addDays, dow, kfmt, muscles, nfmt, parseYmd, recOf, stats, strength, weeks8, ymd} from '../lib/stats';
+import {muscles, nfmt, parseYmd, recOf, strength, weeks8} from '../lib/stats';
 import {kgOf, useApp} from '../lib/store';
 import {BodyMap, sets} from '../ui/BodyMap';
 import {Climb} from '../ui/Climb';
-import {Head, LineChart, LinkTxt, Orb, Round, Segs} from '../ui/bits';
+import {Big, Head, LineChart, LinkTxt, Segs} from '../ui/bits';
 import {Figure} from '../ui/Figure';
 import {Icon} from '../ui/Icon';
 import {LitScroll} from '../ui/LitScroll';
 import {openSheet} from '../ui/fx';
-import {Bar, Btn, Count, Metal, Morph, Press, Rise, Row, Sq, Tile, Txt, useFrame} from '../ui/kit';
-import {ExSheet, GoalSheet, LibrarySheet, SessionSheet, WeightSheet, fmtSet} from '../ui/sheets';
+import {Btn, Count, Metal, Morph, Press, Rise, Row, Sq, Txt, useFrame} from '../ui/kit';
+import {ExSheet, GoalSheet, LibrarySheet, WeightSheet, fmtSet} from '../ui/sheets';
 
-type T = 'str' | 'body' | 'hist';
-/* Progress: what is behind you. Nothing about today, nothing about the plan ahead. */
+type T = 'str' | 'body';
+/* Progress: how strong you are and how your body changes. The weeks, the days and the sessions live in Journey. */
 export function Progress() {
   const {w, h, top} = useFrame(), [t, setT] = useState<T>('str'), cw = w - PAD * 2;
   return <View style={{flex: 1, backgroundColor: C.bg}}>
-    <LitScroll tone={t === 'str' ? 'todo' : t === 'body' ? 'done' : 'gold'} h={h * 0.5} power={0.9} pad={{paddingTop: top + 10, paddingHorizontal: PAD, paddingBottom: 160}}>
-      <Segs value={t} set={setT} items={[['str', 'Strength'], ['body', 'Body'], ['hist', 'History']]} />
-      <View key={t} style={{marginTop: h < 740 ? 26 : 44}}>{t === 'str' ? <Strength cw={cw} /> : t === 'body' ? <Body cw={cw} /> : <History cw={cw} />}</View>
+    <LitScroll tone={t === 'str' ? 'todo' : 'done'} h={h * 0.5} power={0.9} pad={{paddingTop: top + 10, paddingHorizontal: PAD, paddingBottom: 160}}>
+      <Segs value={t} set={setT} items={[['str', 'Strength'], ['body', 'Body']]} />
+      <View key={t} style={{marginTop: h < 740 ? 26 : 44}}>{t === 'str' ? <Strength cw={cw} /> : <Body cw={cw} />}</View>
     </LitScroll></View>;
 }
-const Big = ({cap, n, unit, sub, sign}: {cap: string; n: number; unit: string; sub: string; sign?: boolean}) => <Rise style={{zIndex: 1}}><Txt v="cap" size={13} center>{cap}</Txt><Row style={{justifyContent: 'center', alignItems: 'baseline', gap: 6, marginTop: 6}}><Count to={n} size={68} f={v => (sign && v > 0 ? '+' : '') + (n % 1 ? v.toFixed(1) : String(Math.round(v)))} /><Txt v="h2" size={24} c={C.soft}>{unit}</Txt></Row><Txt center c={C.soft} style={{marginTop: 4}}>{sub}</Txt></Rise>;
 
 /* ---------- strength ---------- */
 function Strength({cw}: {cw: number}) {
@@ -72,24 +71,4 @@ function Body({cw}: {cw: number}) {
     <Row style={{gap: 9, marginTop: 16}}><View style={{flex: 1}}><Btn title="Log weight" onPress={() => openSheet(<WeightSheet />)} /></View><View style={{flex: 1}}><Btn kind="dark" title={g ? 'Change target' : 'Set a target'} onPress={() => openSheet(<GoalSheet />)} /></View></Row>
     {!!g && <Txt v="small" c={C.soft} center style={{marginTop: 14}}>{Math.abs(gap) < 0.3 ? `You are at your target of ${g} kg.` : `${Math.abs(gap)} kg from your target of ${g} kg.`}</Txt>}
     <View style={{marginTop: 34}}><Head t="Weigh-ins" /><Sq r={36} style={{paddingHorizontal: 18, paddingVertical: 4}}>{L.slice(-6).reverse().map((q, i, A) => { const pv = L[L.indexOf(q) - 1], k = pv ? Math.round((q.kg - pv.kg) * 10) / 10 : 0; return <Row key={q.d} style={{height: 54, justifyContent: 'space-between', borderTopWidth: i ? 1 : 0, borderColor: C.line}}><Txt c={C.soft}>{parseYmd(q.d).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'})}</Txt><Row style={{gap: 14}}><Txt v="small" c={C.faint}>{pv && k ? `${k > 0 ? '+' : ''}${k}` : ''}</Txt><Txt v="num" size={17}>{q.kg.toFixed(1)}</Txt></Row></Row>; })}</Sq></View></>;
-}
-
-/* ---------- history ---------- */
-function History({cw}: {cw: number}) {
-  const s = useApp(), [m, setM] = useState(0), now = new Date(), first = new Date(now.getFullYear(), now.getMonth() + m, 1), len = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), lead = dow(first), cell = (cw - 36 - 6 * 6) / 7, tr = useMemo(() => new Map(s.hist.map(h => [ymd(h.t0), h])), [s.hist]), cnt = [...tr.keys()].filter(k => k.startsWith(ymd(first).slice(0, 7))).length, old = s.hist.length ? new Date(s.hist[0].t0) : now, min = (old.getFullYear() - now.getFullYear()) * 12 + old.getMonth() - now.getMonth();
-  return <><Big cap="Sessions finished" n={s.hist.length} unit="" sub={s.hist.length ? `${kfmt(s.hist.reduce((a, h) => a + stats(h).vol, 0))} kg lifted in all.` : 'The first one is waiting on your Homepage.'} />
-    <Rise d={140} style={{marginTop: 24}}><Sq r={36} style={{padding: 18}}><Row style={{justifyContent: 'space-between', marginBottom: 12, marginTop: -6, marginRight: -6}}><View><Txt v="h3">{first.toLocaleDateString('en-GB', {month: 'long'})}</Txt><Txt v="small" c={C.faint}>{cnt === 1 ? '1 day trained' : `${cnt} days trained`}</Txt></View><Row style={{gap: 6}}><Round n="back" label="Month before" s={40} onPress={() => m > min && setM(m - 1)} c={m > min ? C.ink : C.ghost} bg="rgba(255,232,224,.06)" /><Round n="next" label="Month after" s={40} onPress={() => m < 0 && setM(m + 1)} c={m < 0 ? C.ink : C.ghost} bg="rgba(255,232,224,.06)" /></Row></Row>
-      <Row style={{flexWrap: 'wrap', gap: 6}}>{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <Txt key={'h' + i} v="tiny" c={C.faint} center style={{width: cell}}>{d}</Txt>)}{Array.from({length: lead}, (_, i) => <View key={'e' + i} style={{width: cell, height: cell}} />)}{Array.from({length: len}, (_, i) => { const k = ymd(addDays(first, i)), h = tr.get(k), g = s.glow[k], fut = k > ymd(now), td = k === ymd(now); return <Press key={i} disabled={!h} onPress={() => h && openSheet(<SessionSheet h={h} />, true)} label={`${i + 1}${h ? `, ${h.name}` : g === 'breath' ? ', breathed' : ''}`} scale={0.9}><Sq r={cell * 0.26} fill={h ? ['#FFD9A0', '#E08A5E'] : g === 'breath' ? 'rgba(255,143,180,.2)' : g === 'soft' ? 'rgba(169,139,255,.2)' : 'rgba(255,232,224,.045)'} stroke={td ? C.btn : 'transparent'} sw={1.5} style={{width: cell, height: cell, alignItems: 'center', justifyContent: 'center', opacity: fut ? 0.5 : 1}}><Txt v="label" size={13} c={h ? '#3A1E10' : g ? C.ink : C.faint}>{i + 1}</Txt></Sq></Press>; })}</Row>
-      <Row style={{gap: 16, marginTop: 14, flexWrap: 'wrap'}}>{[['#F0B482', 'Trained'], ['rgba(255,143,180,.42)', 'Breathed'], ['rgba(169,139,255,.42)', 'Cover day']].map(([c, l]) => <Row key={l} style={{gap: 7}}><View style={{width: 10, height: 10, borderRadius: 3, backgroundColor: c}} /><Txt v="small" size={13} c={C.faint}>{l}</Txt></Row>)}</Row></Sq></Rise>
-    <View style={{marginTop: 36}}><Miles /></View>
-    {s.hist.length > 0 && <View style={{marginTop: 36}}><Head t="Latest sessions" /><Sq r={36} style={{padding: 8}}>{s.hist.slice(-6).reverse().map(h => <Past key={h.id} h={h} />)}</Sq></View>}</>;
-}
-function Past({h}: {h: Session}) {
-  const S = stats(h), d = new Date(h.t0);
-  return <Press onPress={() => openSheet(<SessionSheet h={h} />, true)} label={`${h.name}, ${d.toLocaleDateString('en-GB')}`} scale={0.98}><Row style={{padding: 9, gap: 14}}><Tile size={52} fill={C.panel2}><Txt v="num" size={18} style={{lineHeight: 21}}>{d.getDate()}</Txt><Txt v="tiny" size={11} c={C.faint} style={{lineHeight: 13}}>{d.toLocaleDateString('en-GB', {month: 'short'})}</Txt></Tile><View style={{flex: 1}}><Txt v="med">{h.name}</Txt><Txt v="small" c={C.faint}>{Math.round(h.dur / 60)} min, {kfmt(S.vol)} kg</Txt></View>{S.prs.length > 0 && <View style={{height: 28, borderRadius: 99, backgroundColor: 'rgba(255,224,160,.15)', paddingHorizontal: 11, justifyContent: 'center'}}><Txt v="label" c={C.gold}>{S.prs.length} PR</Txt></View>}<Icon n="next" s={17} c={C.faint} /></Row></Press>;
-}
-function Miles() {
-  const s = useApp(), n = s.hist.length, vol = s.hist.reduce((a, h) => a + stats(h).vol, 0), prs = s.hist.reduce((a, h) => a + stats(h).prs.length, 0);
-  const M: [string, string, number, number, LightId][] = [['1', 'First session', n, 1, 'dusk'], ['10', 'Sessions', n, 10, 'tide'], ['25', 'Personal bests', prs, 25, 'blossom'], ['10k', 'Kilos lifted', vol, 10000, 'moss'], ['50', 'Sessions', n, 50, 'solar'], ['100k', 'Kilos lifted', vol, 100000, 'ember'], ['100', 'Sessions', n, 100, 'silver']];
-  return <View><Head t="Milestones" right={<Txt v="small" c={C.faint}>{M.filter(m => m[2] >= m[3]).length} of {M.length}</Txt>} /><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{marginHorizontal: -PAD}} contentContainerStyle={{paddingHorizontal: PAD, gap: 10}}>{[...M].sort((a, b) => +(b[2] >= b[3]) - +(a[2] >= a[3])).map(([t, b, v, g, l]) => { const ok = v >= g; return <Sq key={t + b} r={32} style={{width: 124, padding: 16, alignItems: 'center'}}><Orb size={82} ramp={LIGHTS[l].ramp} off={!ok}><Txt v="num" size={t.length > 3 ? 17 : 23}>{t}</Txt></Orb><Txt v="label" size={13} center style={{marginTop: 11}} c={ok ? C.ink : C.soft} numberOfLines={1}>{b}</Txt>{ok ? <Txt v="small" size={13} c={C.mint}>Reached</Txt> : <Bar v={v / g} h={5} c={C.btn} style={{width: 76, marginTop: 9, marginBottom: 5}} />}</Sq>; })}</ScrollView></View>;
 }

@@ -28,7 +28,7 @@ export function LensDone(p: DoneP) {
   return S.bad ? <PlainDone {...p} /> : <div ref={S.box} data-lens="done" style={fill} />;
 }
 export function LensWeeks(p: WeeksP) {
-  const P = useRef(p); P.current = p; const S = useScene((el, o) => weeks(el, P.current.geo, {...o, ...P.current, onWeek: i => P.current.onWeek(i)}), [p.geo.w, p.geo.H, p.n, p.now, p.held.join()]);
+  const P = useRef(p); P.current = p; const S = useScene((el, o) => weeks(el, P.current.geo, {...o, ...P.current, onWeek: i => P.current.onWeek(i)}), [p.geo.w, p.geo.H, p.n, p.now, p.held.join(), p.marks.join()]);
   return S.bad ? <PlainWeeks {...p} /> : <div ref={S.box} data-lens="weeks" style={{...block, height: p.geo.H}} />;
 }
 export function LensBars(p: BarsP) {

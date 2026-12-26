@@ -19,9 +19,9 @@ You earn new colours for it. That is the collecting game, and it is the only thi
 
 | Tab | Answers | Never shows |
 | --- | --- | --- |
-| Homepage | What do I do today? The workout tile, the seven days under it, three dials, streak, wind down, today's note | Charts, history |
-| Journey | What is ahead? Sessions left this week and every week of the program | Today's dials, the seven days, results |
-| Progress | What have I built? Strength, Body, History | Today, the plan, the streak |
+| Homepage | What do I do today? The workout tile, the seven days under it, three dials, streak, wind down | Charts, history |
+| Journey | Where am I on the road? Sessions left this week, today's note, every week of the program with its days, sessions finished, milestones | Today's dials, strength and body charts |
+| Progress | What have I built? Strength and Body | Today, the plan, the sessions, the streak |
 
 Messages and video reviews happen on WhatsApp, so there is no coach tab.
 
@@ -54,6 +54,11 @@ Inspired by the opening of Wabi. "Stop Starting Over." waits on a black screen, 
 - `src/lib/glass.ts` holds one shader for both worlds: WebGL in the browser (`Glass.web.tsx`), Skia in the installed app (`Glass.tsx`).
 - The words are drawn at every pixel that the screen has. Only the light behind them may get fewer pixels (`lib/pace.ts`). A phone in low power mode, or a page inside another page, runs at 30 frames a second. That is not a slow phone, so do not take pixels away for it.
 - No WebGL: a plain version with the same words. Reduced motion: one crossfade. Keyboard and screen readers: one button.
+
+## The survey
+
+- `ui/Choice.tsx` is one answer. It sinks at once, light runs out from the place that was touched, the icon wakes, the tick draws itself and the other answers step back. The next question comes after 640 ms.
+- Changing the answers later (Your profile, Change answers): Back on the first question and the cross on every question leave the survey. Nothing changes until "Use this program".
 
 ## Movement in numbers
 
@@ -120,10 +125,13 @@ Adam chose Lens, the Lantern theme and glass at level 10 without: looking throug
 | Part | How it works |
 | --- | --- |
 | The week | The tile stands above the seven days. The glass slides over the days one to one with the finger and the tiles move with it. A swipe on the tile does the same. A tap turns the tile over to its exercises. The button below follows the chosen day |
+| The bubble over the days | Soft glass (`jelly` in `stage.ts`). It gets longer and flatter while it travels, opens a little past its size when it lands, then settles. The glass in Journey does the same. Adam asked for squishy and alive, so keep the small overshoot |
+| Paper | The tile that you leave curls, folds down its middle and stays at the side at 77 per cent. The next one unfolds. It is a true bend in the shader (`meet()` in `gl.ts`), so words, foil and shade bend with it. The outline is drawn last and the foil lines stop 5 px before it |
 | The tile | Foil lines light up where the lamp falls. One large number, a handwritten line, and Adam as an engraving made from pictures that are already in `film/d/` (`public/figures.webp`). A finished day has the kilograms, a coming day the minutes, a rest day a foil moon |
 | Logging a set | Weight on the left edge, reps on the right, both upright (`ui/Ruler`). Push up for more, as in Pour. Marks swell near the needle. A ring marks last time, gold marks a best. Tap a mark to go there, tap the number to type it (62.5 works). The name of the exercise slides sideways to change it |
 | Rest | One minute (`restSecs`). Pull the light in the glass up or down, 5 seconds to 3 minutes. "Use 1:40 for every rest" keeps it. The number changes colour at the waterline |
 | The bubble | Homepage, Journey and Progress open from the point you touched. The edge is a sound wave: three soft waves, one behind the other (`nav/bubble`). Reduced motion: a crossfade of 160 ms |
+| The calendar in Journey | The only calendar. A grid of weeks, seven small lights under each (trained, breathed, cover day). The glass chooses a week and its seven days open below. Tap a trained day for the session (`ui/past.tsx`). Weeks run Monday to Sunday, as on the Homepage (`weekOne`) |
 | Finish | The tile of the day turns to foil. Tap it to see the sets |
 
 - `src/lens/gl.ts` draws (three passes, and only when something changed), `stage.ts` holds springs and touch, `scenes.ts` the screens, `week.ts` the words, `plates.ts` the pictures of the tiles.

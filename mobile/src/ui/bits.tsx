@@ -8,7 +8,7 @@ import {hx} from '../lib/haptics';
 import {play} from '../lib/sound';
 import {Ticks} from './Dial';
 import {Icon} from './Icon';
-import {Press, Row, Txt, WEB, useCalm, useUid} from './kit';
+import {Count, Press, Rise, Row, Txt, WEB, useCalm, useUid} from './kit';
 
 /* ---------- a light you can hold: glass on the outside, the ramp inside ---------- */
 export const Orb = memo(function Orb({size = 96, ramp, off, children}: {size?: number; ramp: Ramp; off?: boolean; children?: React.ReactNode}) {
@@ -95,3 +95,5 @@ export function HoldBtn({title, onDone, ms = 900}: {title: string; onDone: () =>
 export const Head = ({t, right, style}: {t: string; right?: React.ReactNode; style?: any}) => <Row style={[{justifyContent: 'space-between', marginBottom: 12, minHeight: 30}, style]}><Txt v="h2" size={18} accessibilityRole="header">{t}</Txt>{right}</Row>;
 export const LinkTxt = ({t, onPress}: {t: string; onPress: () => void}) => <Press onPress={onPress} label={t} hit={4}><Row style={{gap: 2, height: 44, marginVertical: -14, paddingLeft: 14, marginLeft: -14}}><Txt v="label" size={14} c={C.soft}>{t}</Txt><Icon n="next" s={15} c={C.faint} /></Row></Press>;
 export const Round = ({n, onPress, label, s = 44, c = C.ink, bg = 'rgba(255,232,224,.1)'}: {n: string; onPress: () => void; label: string; s?: number; c?: string; bg?: string}) => <Press onPress={onPress} label={label} hit={4} scale={0.9} style={{width: s, height: s, borderRadius: s, backgroundColor: bg, borderWidth: 1, borderColor: 'rgba(255,232,224,.07)', alignItems: 'center', justifyContent: 'center'}}><Icon n={n} s={s * 0.47} c={c} /></Press>;
+/* one big figure at the top of a page */
+export const Big = ({cap, n, unit, sub, sign}: {cap: string; n: number; unit: string; sub: string; sign?: boolean}) => <Rise style={{zIndex: 1}}><Txt v="cap" size={13} center>{cap}</Txt><Row style={{justifyContent: 'center', alignItems: 'baseline', gap: 6, marginTop: 6}}><Count to={n} size={68} f={v => (sign && v > 0 ? '+' : '') + (n % 1 ? v.toFixed(1) : String(Math.round(v)))} /><Txt v="h2" size={24} c={C.soft}>{unit}</Txt></Row><Txt center c={C.soft} style={{marginTop: 4}}>{sub}</Txt></Rise>;

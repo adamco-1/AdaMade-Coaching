@@ -6,5 +6,5 @@ export type RestGeo = {w: number; h: number; cy: number; RR: number};
 export type RestP = {geo: RestGeo; clock: () => number; breath: () => number; hold: () => void; set: (s: number) => void};
 export type DoneP = {w: number; h: number; cy: number; k: number; tile: DayTile};
 export type WeeksGeo = {w: number; cols: number; pitch: number; y0: number; H: number};
-export type WeeksP = {geo: WeeksGeo; n: number; now: number; held: string[]; rows: string[]; onWeek: (i: number) => void};
+export type WeeksP = {geo: WeeksGeo; n: number; now: number; held: string[]; /* seven letters for each week: t trained, b breathed, s cover day, n nothing, f to come */ marks: string[]; rows: string[]; onWeek: (i: number) => void};
 export type BarsP = {w: number; h: number; vals: (number | null)[]; names: string[]; onPick: (i: number) => void};

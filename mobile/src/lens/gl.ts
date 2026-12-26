@@ -20,14 +20,21 @@ vec3 tx(sampler2D t,vec2 p){return texture(t,vec2(p.x/uRes.x,1.-p.y/uRes.y)).rgb
 const SCENE = HEAD + `uniform float uMix,uCell,uIns;uniform sampler2D uA,uB,uM,uX,uF;uniform vec3 uS1,uS2,uHand,uLampC;
 uniform vec3 uCs;                     /* tile: width, height, corner */
 uniform vec4 uLamp;                   /* x, y, power, radius */
-uniform mat3 uH[3];uniform vec4 uC[3],uD[3],uE[3],uBb[3];
+uniform mat3 uH[3];uniform vec4 uC[3],uD[3],uE[3],uBb[3],uP[3]; /* uP: place, fold, how soft the fold is */
+/* where the eye meets the paper at p. The paper bends round a line from top to bottom: q.x runs along the paper, th is its slope there, j how much it is seen from the side */
+vec3 eye(int i,vec2 p,out vec3 o){o=uH[i]*vec3(0.,0.,-1100.);return uH[i]*vec3(p-uP[i].xy,1100.);}
+bool meet(int i,vec2 p,out vec2 q,out float th,out float j){
+  vec3 o,d=eye(i,p,o);float t=-o.z/d.z;q=o.xy+t*d.xy;th=0.;j=1.;if(t<=0.)return false;
+  float F=uP[i].z,r=uP[i].w;if(abs(F)<.004)return true;float R=r/F,u=q.x,k=1.,z=0.;
+  for(int n=0;n<6;n++){float v=clamp(u,-r,r);th=F*v/r;float c=cos(th),s=sin(th);z=R*(1.-c)+(u-v)*s;k=c*d.z-s*d.x;if(n<5)u-=clamp(((R*s+(u-v)*c-o.x)*d.z-(z-o.z)*d.x)/k,-70.,70.);}
+  t=(z-o.z)/d.z;q=vec2(u,o.y+t*d.y);j=min(abs(d.z/k),4.);return t>0.;}
 /* a foil tile: paper, foil lines that catch the light, an engraved figure, ink and handwriting */
 vec4 tile(int i,vec2 p,float ins){
   vec4 C=uC[i],D=uD[i],E=uE[i];vec4 bb=uBb[i];
   if(C.y<.002||p.x<bb.x||p.y<bb.y||p.x>bb.z||p.y>bb.w)return vec4(0.);
-  vec3 h=uH[i]*vec3(p,1.);if(h.z<=0.)return vec4(0.);
-  vec2 q=h.xy/h.z,hs=uCs.xy*.5;float bl=C.z,d=sq(q,hs,uCs.z),w=.5/E.x+bl*9.,a=1.-smoothstep(-w,w,d);if(a<=0.)return vec4(0.);
-  float back=D.w;vec2 t=D.xy,n=q/uCs.xy,cq=vec2(q.x*(1.-2.*back),q.y);
+  vec2 q;float th,jx;if(!meet(i,p,q,th,jx))return vec4(0.);
+  vec2 hs=uCs.xy*.5;float bl=C.z,d=sq(q,hs,uCs.z),px=(hs.x-abs(q.x)<hs.y-abs(q.y)?jx:1.)/E.x,w=.5*px+bl*9.,a=1.-smoothstep(-w,w,d);if(a<=0.)return vec4(0.);
+  float back=D.w;vec2 t=D.xy+vec2(th*.8,0.),n=q/uCs.xy,cq=vec2(q.x*(1.-2.*back),q.y);
   vec3 c=mix(uS1,uS2,clamp(n.y+.5+n.x*.35-t.y*.35,0.,1.));
   vec2 cell=vec2(mod(C.x,4.),floor(C.x/4.)),cu=clamp(vec2(cq.x/uCs.x+.5,(cq.y+hs.y)/uCell),.003,.997),uv=(cell+cu)/vec2(4.,2.);
   bool in2=back>.5;float lod=bl*4.6;
@@ -40,7 +47,8 @@ vec4 tile(int i,vec2 p,float ins){
     float f=an+t.x*3.2+t.y*1.6;m=.16+pow(.5+.5*cos(2.*(f-.9)),7.)*1.15+.35*pow(.5+.5*cos(f*3.+1.),9.);hu=an/6.283+t.x*.6+r*.0022;ln*=smoothstep(10.,16.,r);
   }else{float f=q.y*.285+5.6*noise(q*.0155+C.x*3.1)+1.1*sin(q.x*.028+C.x*2.);ln=smoothstep(.40,.10,abs(fract(f)-.5));}
   ln=mix(ln,.45,smoothstep(0.,.3,bl));vec3 fo=pal(hu+m*.10);
-  float k=in2?.22:1.,L=ln*m*lit*k*area,S=m*(.35+.65*lit)*k*area;
+  /* the lines stop before the edge, so that the outline stays clean */
+  float k=in2?.22:1.,L=ln*m*lit*k*area*(1.-smoothstep(-8.,-4.5,d)),S=m*(.35+.65*lit)*k*area;
   c+=fo*(L*1.25+S*(.20+.5*bl)*lit+S*.04);
   /* the engraved figure sits a little above the paper, so it moves less than the foil */
   if(E.y>-.5&&!in2){vec2 fq=cq+t*vec2(-7.,-5.);vec2 fu=vec2((E.y+clamp(fq.x/uCs.x+.5,.004,.996))/4.,clamp((fq.y+hs.y)/uCell,.004,.996));vec4 f=textureLod(uF,fu,lod);
@@ -53,9 +61,12 @@ vec4 tile(int i,vec2 p,float ins){
   vec3 ic=fo*(.42+1.0*m*lit)+.10*lit;c=mix(c,mix(mix(uInk,c,.62),ic,.25+.75*lit),M.b);
   c=mix(c,uInk,M.r);float rv=smoothstep(0.,9.,D.z*E.z+14.-(cq.x+hs.x)+(cq.y+hs.y-330.)*.35);c=mix(c,in2?uAcc:uHand,M.g*(in2?1.:rv));
   /* the edge catches the same light */
-  float rim=1.-smoothstep(0.,1.25/E.x+bl*8.,abs(d+.8)),g1=max(dot(normalize(q/hs+1e-4),normalize(vec2(.75,-.65)+t*1.4)),0.);
-  c+=mix(uInk,fo,.35)*rim*(.11+.62*g1*g1*g1)*(1.-.75*min(bl*1.4,1.));
   float sw=n.x*.8+n.y*.45-t.x*1.5+.62;c+=.055*exp(-sw*sw*26.);
+  /* bent paper: the half that looks at the lamp is lighter, the other one lies in its own shade, and the fold is worn a little */
+  float F=uP[i].z,side=clamp((uP[i].x-uLamp.x)/110.,-1.,1.);c*=1.-.42*(1.-cos(th))-.46*sin(th)*side;c+=mix(uInk,fo,.5)*.16*smoothstep(.25,.8,abs(F))*exp(-q.x*q.x/2.2)*(in2?0.:1.);
+  /* the outline lies on top of everything that is printed on the tile */
+  float rim=1.-smoothstep(.35*px,1.15*px+bl*8.,abs(d+.9)),g1=max(dot(normalize(q/hs+1e-4),normalize(vec2(.75,-.65)+t*1.4)),0.);
+  c=mix(c,mix(uS1,uS2,.35)+mix(uInk,fo,.35)*(.17+.66*g1*g1*g1),rim*(1.-.6*min(bl*1.4,1.)));
   return vec4(c*a,a)*C.y;
 }
 vec3 page(vec2 p,float ins){vec2 q=clamp(p/uRes,.0005,.9995);vec3 a=texture(uA,q).rgb;if(ins<.5&&uMix<=0.)return a;return mix(a,texture(uB,q).rgb,ins>.5?1.:uMix);}
@@ -64,20 +75,21 @@ vec3 scene(vec2 p,float ins){
   if(uLamp.z>0.){vec2 v=p-uLamp.xy;l=uLamp.z*exp(-dot(v,v)/(uLamp.w*uLamp.w));c=c*(1.+l*.85)+uLampC*l*.20;}
   for(int i=0;i<3;i++){
     if(uC[i].y<.002)continue;vec4 bb=uBb[i];if(p.x<bb.x-60.||p.x>bb.z+60.||p.y>bb.w+80.||p.y<bb.y-60.)continue;
-    vec3 h=uH[i]*vec3(p-vec2(0.,20.),1.);if(h.z>0.){float s=(1.-smoothstep(-34.,46.,sq(h.xy/h.z,uCs.xy*.5,uCs.z)))*uC[i].y*(1.-uC[i].z);c*=mix(vec3(1.),uShade,s*.8);}
+    vec3 o,h=eye(i,p-vec2(0.,20.),o);float t=-o.z/h.z;if(t>0.){float s=(1.-smoothstep(-34.,46.,sq(o.xy+t*h.xy,uCs.xy*.5*vec2(cos(uP[i].z),1.),uCs.z)))*uC[i].y*(1.-uC[i].z);c*=mix(vec3(1.),uShade,s*.8);}
     vec4 q=tile(i,p,ins);
     if(uLamp.z>0.)q.rgb*=.80+.62*l;c=c*(1.-q.a)+q.rgb;}
   return c;
 }
 void main(){O=vec4(scene(at(),uIns),1.);}`;
 /* pass 2: one piece of glass on top of it */
-const LENS = HEAD + `uniform sampler2D uS0,uSee;uniform vec2 uV;uniform vec3 uLampC;uniform vec4 uLamp;
+const LENS = HEAD + `uniform sampler2D uS0,uSee;uniform vec4 uJ;uniform float uEgg;uniform vec3 uLampC;uniform vec4 uLamp;
 uniform vec4 uG,uBall;uniform float uPw;                 /* centre, size, on | enlarge, glow, fill, level | light round it */
 vec3 see(vec2 p,float ins){p=clamp(p,vec2(.5),uRes-.5);return ins>.5?tx(uSee,p):tx(uS0,p);}
 vec3 ball(vec2 p,vec3 back){
   vec4 g=uG;if(g.w<.5||g.z<1.)return back;vec2 d=p-g.xy;float R=g.z;
   if(length(d)>R*1.9+20.)return back;
-  float sp=min(length(uV),1.);vec2 dir=sp>.01?normalize(uV):vec2(0.,1.);float s=1.+sp*.12,al=dot(d,dir);vec2 e=dir*(al/s)+(d-dir*al)*sqrt(s);float L=length(e),rr=min(L/R,1.);
+  /* soft glass: longer the way it goes, flatter across, and a little heavier in front. uJ: direction, length, height */
+  vec2 dir=uJ.xy;float al=dot(d,dir);vec2 e=dir*(al/uJ.z)+(d-dir*al)/(uJ.w*(1.+uEgg*clamp(al/R,-1.2,1.2)));float L=length(e),rr=min(L/R,1.);
   back*=mix(vec3(1.),uShade,smoothstep(R*1.55,R*.72,length(d-vec2(0.,R*.3)))*mix(.8,.42,smoothstep(50.,170.,R))*.4);back+=pal(atan(d.y,d.x)/6.283+.1)*exp(-max(L-R,0.)/(R*.26))*.12*(1.+2.*uPw);
   if(L>R+1.)return back;
   vec2 u=L>.001?e/L:vec2(0.);float q=rr*rr*rr;q*=q;float z=sqrt(max(1.-rr*rr,0.)),mg=uBall.x;vec3 col=vec3(0.),sum=vec3(0.);float j=(hash(p)-.5)*.1;
@@ -123,7 +135,7 @@ export function glass(cv: HTMLCanvasElement, W: number, H: number, DPR: number, 
       const now = performance.now(); if (was) step(now - was); was = now; last = key;
       put(0, u, {uIns: 0}); tri(F[0]);
       /* what the glass sees is only drawn where there is glass */
-      const G = u.uG as number[]; if (G[3] > 0.5) { const a = G[2] * 1.12 + 14, x = Math.max(0, Math.floor((G[0] - a) * d)), y = Math.max(0, Math.floor((H - G[1] - a) * d)), w = Math.min(cv.width, Math.ceil((G[0] + a) * d)) - x, h = Math.min(cv.height, Math.ceil((H - G[1] + a) * d)) - y; if (w > 0 && h > 0) { put(0, u, {uIns: 1}); g.enable(g.SCISSOR_TEST); g.scissor(x, y, w, h); tri(F[1]); g.disable(g.SCISSOR_TEST); } }
+      const G = u.uG as number[]; if (G[3] > 0.5) { const a = G[2] * 1.45 + 14, x = Math.max(0, Math.floor((G[0] - a) * d)), y = Math.max(0, Math.floor((H - G[1] - a) * d)), w = Math.min(cv.width, Math.ceil((G[0] + a) * d)) - x, h = Math.min(cv.height, Math.ceil((H - G[1] + a) * d)) - y; if (w > 0 && h > 0) { put(0, u, {uIns: 1}); g.enable(g.SCISSOR_TEST); g.scissor(x, y, w, h); tri(F[1]); g.disable(g.SCISSOR_TEST); } }
       put(1, u); tri(null);
     },
     /* draw the next frame even if nothing changed */
@@ -132,15 +144,12 @@ export function glass(cv: HTMLCanvasElement, W: number, H: number, DPR: number, 
   };
 }
 export type Pose = {x: number; y: number; rx?: number; ry?: number; rz?: number; s?: number};
-/* where a tile lies in space, turned the other way round: from a point on the screen to a point on the tile */
+/* where a tile lies in space: r turns a direction in the room into a direction on the tile, bb is the box round it on the screen */
 export const place = ({x, y, rx = 0, ry = 0, rz = 0, s = 1}: Pose, w: number, h: number) => {
   const D = 1100, cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz);
   const c1 = [cy * cz, sx * sy * cz + cx * sz, -cx * sy * cz + sx * sz], c2 = [-cy * sz, -sx * sy * sz + cx * cz, cx * sy * sz + sx * cz];
   const m = [c1[0] * s * D, c2[0] * s * D, 0, c1[1] * s * D, c2[1] * s * D, 0, c1[2] * s, c2[2] * s, D]; /* the nearer side is larger */
-  const [a, b, c, d, e, f, g, i, j] = m, A = e * j - f * i, B = -(d * j - f * g), C = d * i - e * g, det = a * A + b * B + c * C, k = 1 / det;
-  const I = [A * k, -(b * j - c * i) * k, (b * f - c * e) * k, B * k, (a * j - c * g) * k, -(a * f - c * d) * k, C * k, -(a * i - b * g) * k, (a * e - b * d) * k];
-  /* move the screen to the centre of the tile first, then keep h.z positive */
-  const M = [I[0], I[1], I[2] - I[0] * x - I[1] * y, I[3], I[4], I[5] - I[3] * x - I[4] * y, I[6], I[7], I[8] - I[6] * x - I[7] * y], q = 1000;
+  const c3 = [c1[1] * c2[2] - c1[2] * c2[1], c1[2] * c2[0] - c1[0] * c2[2], c1[0] * c2[1] - c1[1] * c2[0]];
   let bb = [1e9, 1e9, -1e9, -1e9]; for (const [u, v] of [[-w, -h], [w, -h], [w, h], [-w, h]]) { const X = m[0] * u / 2 + m[1] * v / 2, Y = m[3] * u / 2 + m[4] * v / 2, Z = m[6] * u / 2 + m[7] * v / 2 + m[8], px = x + X / Z, py = y + Y / Z; bb = [Math.min(bb[0], px), Math.min(bb[1], py), Math.max(bb[2], px), Math.max(bb[3], py)]; }
-  return {m: [M[0], M[3], M[6], M[1], M[4], M[7], M[2], M[5], M[8]].map(v => v * q), bb, back: cx * cy < 0 ? 1 : 0}; 
+  return {r: [0, 1, 2].flatMap(n => [c1[n] / s, c2[n] / s, c3[n] / s]), bb, back: cx * cy < 0 ? 1 : 0}; 
 };

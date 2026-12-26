@@ -9,8 +9,9 @@ import {Ans, DAYS, buildPlan} from '../lib/data';
 import {hx} from '../lib/haptics';
 import {play} from '../lib/sound';
 import {tierOf, useApp} from '../lib/store';
-import {home} from '../nav';
+import {back, home} from '../nav';
 import {Commit, Round} from '../ui/bits';
+import {CHOICE, Choice} from '../ui/Choice';
 import {Icon, Mark} from '../ui/Icon';
 import {Glass} from '../ui/Glass';
 import {From, Light} from '../ui/Light';
@@ -30,8 +31,11 @@ const ASK: Record<string, Q> = {
   sleep: {k: 'sleep', t: 'How much do\nyou sleep?', b: 'Muscle is built at night.', o: [['low', 'Under 6 hours', 'We will start gently', 'moon1'], ['mid', '6 to 7 hours', 'Nearly there', 'moon2'], ['good', '7 hours or more', 'You recover well', 'moon3']]},
 };
 export function Welcome() {
-  const s = useApp(), again = !!s.name, {w, h, top, bottom} = useFrame(), [st, setSt] = useState<Step>(again ? 'goal' : 'splash'), [a, setA] = useState<Ans>(s.ans), [picked, setPicked] = useState<Record<string, boolean>>({}), [name, setName] = useState(s.name), busy = useRef(false);
-  const i = FLOW.indexOf(st), go = (n: Step) => { busy.current = false; setSt(n); }, next = () => { if (st === 'plan' && again) { s.replan(a); toast('Your program is updated.', 'check'); home(); return; } go(FLOW[i + 1]); }, prev = () => go(st === 'goal' && again ? 'goal' : i <= 0 ? 'hello' : st === 'plan' ? 'days' : FLOW[i - 1]);
+  const s = useApp(), again = !!s.name, {w, h, top, bottom} = useFrame(), [st, setSt] = useState<Step>(again ? 'goal' : 'splash'), [a, setA] = useState<Ans>(s.ans), [picked, setPicked] = useState<Record<string, boolean>>({}), [name, setName] = useState(s.name), busy = useRef(false), calm = useCalm(), wait = useRef<any>(0);
+  /* changing the answers later: you can leave at any step, and your old answers and program stay as they are */
+  const leave = () => { clearTimeout(wait.current); if (!s.onboarded) s.set({onboarded: true}); toast('Your program stays as it was.'); back(); };
+  useEffect(() => () => clearTimeout(wait.current), []);
+  const i = FLOW.indexOf(st), go = (n: Step) => { busy.current = false; setSt(n); }, next = () => { if (st === 'plan' && again) { s.replan(a); toast('Your program is updated.', 'check'); home(); return; } go(FLOW[i + 1]); }, prev = () => { clearTimeout(wait.current); if (st === 'goal' && again) { leave(); return; } go(i <= 0 ? 'hello' : st === 'plan' ? 'days' : FLOW[i - 1]); };
   const end = () => { go('in'); setTimeout(() => { s.finishOnboarding(name.trim() || 'Friend', a, 7); home(); }, 1500); };
   const days = +a.days, from: From = st === 'build' ? 'bottom' : st === 'days' || st === 'in' || st === 'breath' ? 'full' : 'top', power = st === 'splash' ? 0.25 : st === 'hello' ? 1 : st === 'days' ? 0.34 + (days - 2) * 0.11 : st === 'build' ? 0.9 : st === 'plan' ? 0.9 : st === 'breath' ? 0.62 : st === 'in' ? 1 : 0.3 + i * 0.09;
   return (
@@ -39,10 +43,10 @@ export function Welcome() {
       {st !== 'hello' && <Light tone={st === 'plan' ? 'done' : st === 'breath' ? 'rest' : st === 'days' ? (['lantern', 'blossom', 'ember', 'solar'] as const)[days - 2] : 'lantern'} h={h} from={from} power={power} quick={st === 'days' || st === 'in'}/>}
       {st === 'splash' ? <Splash done={() => go('hello')} /> : st === 'hello' ? <Hello go={() => { play('log'); go(again ? 'goal' : 'name'); }} /> : st === 'in' ? <View style={{flex: 1, justifyContent: 'center', paddingHorizontal: PAD}}><Metal center max={64} kind="white">{`Welcome\n${name.trim() || 'in'}`}</Metal></View> : st === 'build' ? <Build done={next} /> : (
         <View style={{flex: 1, paddingTop: top + 8, paddingBottom: Math.max(18, bottom)}}>
-          <Row style={{gap: 16, height: 44, paddingHorizontal: PAD}}><Round n="back" label="Back" onPress={prev} bg="rgba(12,8,19,.36)" /><View style={{flex: 1}}><Bar v={(i + 1) / FLOW.length} from={i / FLOW.length} h={4} c={C.btn} bg="rgba(255,232,224,.2)" /></View><View style={{width: 44}} /></Row>
+          <Row style={{gap: 16, height: 44, paddingHorizontal: PAD}}><Round n="back" label="Back" onPress={prev} bg="rgba(12,8,19,.36)" /><View style={{flex: 1}}><Bar v={(i + 1) / FLOW.length} from={i / FLOW.length} h={4} c={C.btn} bg="rgba(255,232,224,.2)" /></View>{again ? <Round n="close" label="Close and keep my program" onPress={leave} bg="rgba(12,8,19,.36)" /> : <View style={{width: 44}} />}</Row>
           <View key={st} style={{flex: 1}}>
             {st === 'name' && <Name v={name} set={setName} next={next} />}
-            {ASK[st] && <Ask q={ASK[st]} v={picked[st] || again ? (a as any)[ASK[st].k] : ''} pick={v => { if (busy.current) return; busy.current = true; setA(q => ({...q, [ASK[st].k]: v})); setPicked(q => ({...q, [st]: true})); setTimeout(next, 430); }} />}
+            {ASK[st] && <Ask q={ASK[st]} v={picked[st] || again ? (a as any)[ASK[st].k] : ''} pick={v => { if (busy.current) return; busy.current = true; clearTimeout(wait.current); setA(q => ({...q, [ASK[st].k]: v})); setPicked(q => ({...q, [st]: true})); wait.current = setTimeout(next, calm ? 320 : CHOICE); }} />}
             {st === 'days' && <Days v={a.days} set={d => setA(q => ({...q, days: d}))} done={() => setTimeout(next, 420)} />}
             {st === 'plan' && <Plan a={a} go={next} again={again} />}
             {st === 'breath' && <Breath end={end} />}
@@ -97,13 +101,11 @@ function Name({v, set, next}: {v: string; set: (s: string) => void; next: () => 
 }
 /* an iPhone pushes the page up when its keyboard opens. Nothing here is under the keyboard, so the page goes straight back */
 const stay = () => { if (WEB) [0, 60, 160, 320, 520].forEach(t => setTimeout(() => { window.scrollTo(0, 0); document.scrollingElement?.scrollTo(0, 0); }, t)); };
-/* The answers: large boxes under the question, one icon each. They take the height that the screen has. */
+/* The answers: large boxes under the question, one icon each. They take the height that the screen has. ui/Choice is one box. */
 function Ask({q, v, pick}: {q: Q; v: string; pick: (v: string) => void}) {
-  const {h, top, bottom} = useFrame(), sm = h < 740, gap = sm ? 10 : 12, free = h - top - 52 - (sm ? 20 : 28) - 118 - (sm ? 18 : 24) - Math.max(18, bottom), z = Math.round(Math.max(h < 620 ? 74 : 84, Math.min(112, (free - gap * 3) / 4))), r = Math.min(36, z / 3.2), pad = sm ? 14 : 18, tile = Math.min(60, z - pad * 2);
+  const {w, h, top, bottom} = useFrame(), [hit, setHit] = useState(''), sm = h < 740, gap = sm ? 10 : 12, free = h - top - 52 - (sm ? 20 : 28) - 118 - (sm ? 18 : 24) - Math.max(18, bottom), z = Math.round(Math.max(h < 620 ? 74 : 84, Math.min(112, (free - gap * 3) / 4))), r = Math.min(36, z / 3.2), pad = sm ? 14 : 18, tile = Math.min(60, z - pad * 2);
   return <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingHorizontal: PAD, paddingBottom: 4}}><View style={{marginTop: sm ? 20 : 28}}><Metal max={36}>{q.t}</Metal><Rise d={140}><Txt c={C.soft} size={h < 620 ? 15 : 16} style={{marginTop: 10}}>{q.b}</Txt></Rise></View>
-    <View style={{gap, marginTop: sm ? 18 : 24}}>{q.o.map(([k, t, b, ic], i) => { const on = v === k; return <Rise key={k} i={i} d={200}><Press sound="tick" haptic="firm" onPress={() => pick(k)} label={`${t}. ${b}`} selected={on} scale={0.98}><Sq r={r} fill={on ? 'rgba(255,232,224,.16)' : 'rgba(26,18,32,.78)'} stroke={on ? C.btn : 'rgba(255,232,224,.09)'} sw={on ? 2 : 1} style={{paddingLeft: pad, paddingRight: 20, height: z, flexDirection: 'row', alignItems: 'center', gap: 16}}>
-      <Sq r={tile * 0.24} fill={on ? C.btn : 'rgba(255,211,180,.1)'} style={{width: tile, height: tile, alignItems: 'center', justifyContent: 'center'}}><Icon n={ic} s={Math.round(tile * 0.6)} c={on ? C.night : '#FFD3B4'} tint={on ? 0.3 : 0.16} w={1.7} /></Sq>
-      <View style={{flex: 1}}><Txt v="h3" size={sm ? 19 : 21}>{t}</Txt><Txt v="small" size={sm ? 14 : 15} c={C.soft} style={{marginTop: 2}}>{b}</Txt></View>{on && <Pop><View style={{width: 28, height: 28, borderRadius: 28, backgroundColor: C.btn, alignItems: 'center', justifyContent: 'center'}}><Icon n="check" s={17} c={C.night} w={3} /></View></Pop>}</Sq></Press></Rise>; })}</View></ScrollView>;
+    <View style={{gap, marginTop: sm ? 18 : 24}}>{q.o.map(([k, t, b, ic], i) => <Rise key={k} i={i} d={200}><Choice t={t} b={b} ic={ic} n={i} on={v === k} dim={!!hit && hit !== k} w={w - PAD * 2} z={z} r={r} pad={pad} tile={tile} sm={sm} onPick={() => { if (hit) return; setHit(k); pick(k); }} /></Rise>)}</View></ScrollView>;
 }
 
 /* one enormous number. The room gets warmer as it climbs. */
@@ -115,8 +117,13 @@ function Days({v, set, done}: {v: Ans['days']; set: (d: Ans['days']) => void; do
   const jump = (k: number) => { x.value = withSpring(k - 2, SPRING.settle); on(k); };
   return <View style={{flex: 1}}><View style={{marginTop: sm ? 20 : 36, paddingHorizontal: PAD}}><Metal max={36} kind="white">{'How often will\nyou train?'}</Metal></View>
     <GestureDetector gesture={g}><View accessible accessibilityRole="adjustable" accessibilityLabel="Days a week" accessibilityValue={{min: 2, max: 5, now: +v}} accessibilityActions={[{name: 'increment'}, {name: 'decrement'}]} onAccessibilityAction={e => jump(Math.max(2, Math.min(5, cur.current + (e.nativeEvent.actionName === 'increment' ? 1 : -1))))} style={[{flex: 1, justifyContent: 'center', overflow: 'hidden'}, WEB && ({touchAction: 'pan-y', userSelect: 'none', cursor: 'grab'} as any)]}>{[2, 3, 4, 5].map(k => <Huge key={k} k={k} x={x} gap={gap} size={Math.min(260, h * 0.34)} />)}</View></GestureDetector>
-    <Row style={{justifyContent: 'center', gap: 6}}>{[2, 3, 4, 5].map(k => <Press key={k} onPress={() => jump(k)} label={`${k} days`} hit={4} style={{height: 44, width: 40, alignItems: 'center', justifyContent: 'center'}}><View style={{width: +v === k ? 26 : 7, height: 7, borderRadius: 7, backgroundColor: +v === k ? C.btn : 'rgba(255,232,224,.4)'}} /></Press>)}</Row>
+    <Row style={{justifyContent: 'center', gap: 6}}>{[2, 3, 4, 5].map(k => <Press key={k} onPress={() => jump(k)} label={`${k} days`} hit={4} style={{height: 44, width: 40, alignItems: 'center', justifyContent: 'center'}}><Dot on={+v === k} /></Press>)}</Row>
     <View style={{paddingHorizontal: PAD}}><Morph k={v} style={{height: 56}}><Txt v="h2" size={22} center>{WORD[v]}</Txt><Txt center c={C.soft} style={{marginTop: 3}}>{DAYS[v].map(d => DAYN[d].slice(0, 3)).join(', ')} to begin with</Txt></Morph><View style={{height: sm ? 14 : 24}} /><Commit width={w - PAD * 2} title={`Drag to commit to ${v} days`} onDone={done} /></View></View>;
+}
+/* the dot of the chosen number grows into a small bar */
+function Dot({on}: {on: boolean}) {
+  const p = useSharedValue(on ? 1 : 0), st = useAnimatedStyle(() => ({width: 7 + 19 * p.value, opacity: 0.4 + 0.6 * Math.min(1, p.value)})); useEffect(() => { p.value = withSpring(on ? 1 : 0, SPRING.joy); }, [on]);
+  return <Animated.View style={[{height: 7, borderRadius: 7, backgroundColor: C.btn}, st]} />;
 }
 function Huge({k, x, gap, size}: {k: number; x: SharedValue<number>; gap: number; size: number}) {
   const st = useAnimatedStyle(() => { const d = k - 2 - x.value, a = Math.min(1, Math.abs(d)); return {opacity: 1 - a * 0.7, transform: [{translateX: d * gap}, {scale: 1 - a * 0.42}]}; });

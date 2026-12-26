@@ -168,7 +168,9 @@ export function glowCount(g: Record<string, GlowKind>) {
 const MILES = [3, 7, 14, 21, 30, 45, 60, 90, 120, 180, 365];
 export const nextMile = (n: number) => MILES.find(m => m > n) || n + 30;
 export const tierOf = (s: {tier: TierId}) => TIERS.find(t => t.id === s.tier)!;
-export const weekNo = (s: {tier: TierId; joined: string}) => Math.min(tierOf(s).weeks, Math.max(1, Math.ceil((Date.now() - +parseYmd(s.joined) + 1) / (7 * DAY))));
+/* weeks run from Monday to Sunday everywhere. Week 1 is the one you joined in */
+export const weekOne = (s: {joined: string}) => { const d = parseYmd(s.joined); return addDays(d, -dow(d)); };
+export const weekNo = (s: {tier: TierId; joined: string}) => Math.min(tierOf(s).weeks, Math.max(1, Math.round((+monday() - +weekOne(s)) / (7 * DAY)) + 1));
 export type Today = {plan: PlanDay[]; wd: number[]; todayIdx: number; doneToday: boolean; next: number; nextIn: number; doneN: number; doneMap: boolean[]; rest: boolean};
 export function todayOf(s: State): Today {
   const plan = buildPlan(s.ans), mon = ymd(monday()), t = dow(), doneMap = plan.map((_, i) => !!s.done[mon + '.' + i]), todayIdx = s.wd.indexOf(t);
