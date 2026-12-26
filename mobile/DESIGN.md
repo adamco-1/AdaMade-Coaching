@@ -131,3 +131,11 @@ Adam chose Lens, the Lantern theme and glass at level 10 without: looking throug
 - Safari empties a canvas that was hidden. `stage.ts` draws it again when it comes back (`fresh`). Test in the engine of Safari: `webkit2gtk-driver` with `/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser`.
 - The two other tabs are made ready 2 to 3 seconds after the start, so that the bubble starts at once.
 - The handwriting is the font "Nothing You Could Do" (SIL Open Font License 1.1).
+
+## Graphs: ideas waiting for a choice
+
+`designs/graphs/` is a page with three playable ideas for each graph of Progress. "Weight lifted": Barbell, Climb, Jar of light. "Where the work went": Body, Bloom, Strings. The app keeps its bars until Adam picks. When you build his choice:
+
+- The app must use the whole history. The page holds the numbers of the sample client.
+- Keep the intent check of `page.js`: a thumb that scrolls past must not play a graph.
+- Round the muscle shares so that they add up to 100. Today all six can round up, and they add up to 102.
