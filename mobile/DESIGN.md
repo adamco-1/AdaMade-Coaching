@@ -4,14 +4,14 @@ One codebase (Expo, React Native) for iPhone, Android and the phone browser.
 
 ## The idea
 
-One pool of light. The screen is true black, and a single light breathes at the top of it, four seconds in and six seconds out. The light tells you where you stand before you read a word:
+A lantern in a dark room. The ground is a warm near black (`#0C0813`), the words are warm paper and there is one lamp: the piece of glass where a screen has one, or a pool of light at the top that breathes, four seconds in and six seconds out. The light tells you where you stand before you read a word:
 
 | Light | Meaning |
 | --- | --- |
-| Your own colour | There is something to do |
-| Mint | Done |
+| Your own colour (Lantern from the start) | There is something to do |
+| Warm peach | Done |
 | Gold | A personal best, or a reward |
-| Night blue | Rest and breathing |
+| Quiet violet | Rest and breathing |
 
 You earn new colours for it. That is the collecting game, and it is the only thing you collect.
 
@@ -19,8 +19,8 @@ You earn new colours for it. That is the collecting game, and it is the only thi
 
 | Tab | Answers | Never shows |
 | --- | --- | --- |
-| Homepage | What do I do today? Session, three dials, streak, wind down, today's note | The week, charts, history |
-| Journey | What is ahead? Sessions left this week, the week, the program phases | Today's dials, results |
+| Homepage | What do I do today? The workout tile, the seven days under it, three dials, streak, wind down, today's note | Charts, history |
+| Journey | What is ahead? Sessions left this week and every week of the program | Today's dials, the seven days, results |
 | Progress | What have I built? Strength, Body, History | Today, the plan, the streak |
 
 Messages and video reviews happen on WhatsApp, so there is no coach tab.
@@ -31,11 +31,11 @@ Messages and video reviews happen on WhatsApp, so there is no coach tab.
 | --- | --- | --- |
 | Ahead | Black screen, one coloured light with halftone dots | Everywhere |
 | Ahead | One big metallic headline for the one thing that matters. Ours is in Fraunces, the calm serif from the website | Every headline |
-| Ahead | White pill first, dark pill second | Every screen |
+| Ahead | Bright pill first, dark pill second | Every screen |
 | Ahead | One question a screen, moves on by itself, giant number for days, drag to commit | Onboarding |
 | Ahead | Light climbing from the floor while the plan is made | Onboarding, reward |
 | Ahead | 3, 2, 1 inside a ring of ticks | Start of a session |
-| Ahead | Set rows, two wheels, a PR tag on the wheel before you lift, one button | Logging a set |
+| Ahead | Two numbers, a sign of a new best before you lift, one button | Logging a set, now with two upright rulers |
 | Ahead | Rest as its own calm screen, with what is next | Rest, now with breathing |
 | Ahead | Sets counted up, then a flood of light | Finish |
 | Ahead | Particles forming a shape | Dumbbell, breathing sphere, sessions left |
@@ -60,7 +60,7 @@ Inspired by the opening of Wabi. "Stop Starting Over." waits on a black screen, 
 | --- | --- |
 | Press | Answers in 30 ms, sinks to 0.98, springs back |
 | Words of a headline | One by one out of a blur, 85 ms apart |
-| Tabs | Crossfade, 200 ms |
+| A page, a tab, the rest | The bubble: 960 ms open, 820 ms closed (iPhone and Android builds: crossfade, 200 ms) |
 | Message at the edge | Stays 4.1 seconds and is read aloud |
 | Drag | One to one, and it keeps the speed of the finger |
 | Hint that moves | Twice, then it rests |
@@ -72,14 +72,14 @@ One thing on a screen may move by itself, and that is the light. Everything else
 1. Three dials a day: train, breathe, protein. Close all three and a light is waiting.
 2. The streak: train, or take three breaths. Cover days protect it.
 3. A light for the month: 15 days earns it, and it leaves when the month ends. It cannot be bought.
-4. The wheel shows when the next number would be a best, before you lift it.
+4. The ruler turns gold where the next number would be a best, before you lift it.
 5. Something small changes daily: today's note, and rain for sleep in the evening.
 
 What we left out on purpose: guilt messages, countdown pressure, leagues, paid streak repair. A session you miss is not marked as missed. It stays open as "Any time".
 
 ## Rules
 
-- One main action per screen, in white.
+- One main action per screen, in peach (`C.btn`).
 - Headlines and numbers use Fraunces, the same as the website, and one word can be italic. Everything else is Onest. Reading text is 13 or larger, small tags go down to 11.
 - Words on a dark light are white. Words on a flood of bright light are near black.
 - Corners are continuous, 60% smoothing. Tiles use 24% of their width. Cards use twice their padding. Buttons are full pills.
@@ -109,12 +109,21 @@ Fraunces and Onest, both under the SIL Open Font License 1.1. The app carries fo
 
 ## Lens: the design Adam chose
 
-Adam chose Lens from the ten designs. `designs/lens/` is the playable study of it (open `designs/lens/index.html` through a small web server). It has one dial for the amount of glass (1 to 10) and one for the light (Light, Ink, Lantern, Dusk). The real app does not use it yet: Adam picks the level and the dark theme first.
+Adam chose Lens, the Lantern theme and glass at level 10 without: looking through the tile, glass tabs, glass buttons, glass for logging a set, and the bent edge of the screen. The studies are in `designs/lens/` (ten levels, three dark themes) and `designs/lens-options/` (four ways each for sets, rest and the bubble). He chose Ruler, but upright, then Pour and Voice.
 
-- **The week.** The lens slides over the days one to one with the finger, and the workout tiles move with it. A swipe on the tile does the same. A tap turns the tile over to its list of exercises. From level 6, hold the tile and the glass shows the exercises through it.
-- **The tile.** Foil lines light up where the light falls and move with the tilt. It has one large number, a handwritten line that writes itself, and Adam as an engraving made from pictures that are already in `film/d/`. A finished day has the kilograms lifted. A coming day has the minutes. A rest day has a foil moon.
-- **The rest clock** (from level 5). The liquid falls for 90 seconds and breathes, 4 seconds in and 6 out. The time changes colour at the waterline, so it can be read all the way down. The wave in `app.js` (`line()`) must stay the same as the wave in `glass.js` (`sy`).
-- **Levels.** 1 welcome, 2 finish, 3 schedule, 4 sets, 5 rest, 6 look inside a tile, 7 progress and journey, 8 tabs, 9 buttons, 10 the edge of the screen and the change of page. Each level keeps the ones before it. Up to 7 there is one piece of glass on a screen, and it always shows something that cannot be seen without it.
-- **Dark themes.** Ink is true black and the bright rim shows the glass. Lantern makes the glass the lamp. Dusk is an evening sky, so the glass has colour to bend.
-- **Files.** `kit.js` (the shared engine), `glass.js` (the picture in three passes; it draws only when something changes), `tiles.js` (the week and the tiles), `app.js` (screens, themes and levels), `page.js` (the list and the player bar). `shots/` holds the pictures of the list.
-- The handwriting is the font "Nothing You Could Do" (SIL Open Font License 1.1). The numbers and the notes are samples.
+**Where the glass is:** the welcome, the week on the Homepage, the rest, the finish, the weeks in Journey and the strength chart in Progress. One piece on a screen, and it always shows something that you cannot read without it.
+
+| Part | How it works |
+| --- | --- |
+| The week | The tile stands above the seven days. The glass slides over the days one to one with the finger and the tiles move with it. A swipe on the tile does the same. A tap turns the tile over to its exercises. The button below follows the chosen day |
+| The tile | Foil lines light up where the lamp falls. One large number, a handwritten line, and Adam as an engraving made from pictures that are already in `film/d/` (`public/figures.webp`). A finished day has the kilograms, a coming day the minutes, a rest day a foil moon |
+| Logging a set | Weight on the left edge, reps on the right, both upright (`ui/Ruler`). Push up for more, as in Pour. Marks swell near the needle. A ring marks last time, gold marks a best. Tap a mark to go there, tap the number to type it (62.5 works). The name of the exercise slides sideways to change it |
+| Rest | One minute (`restSecs`). Pull the light in the glass up or down, 5 seconds to 3 minutes. "Use 1:40 for every rest" keeps it. The number changes colour at the waterline |
+| The bubble | A page opens from the point you touched. Its edge is a sound wave: three soft waves, one behind the other (`nav/bubble`). Reduced motion: a crossfade of 160 ms |
+| Finish | The tile of the day turns to foil. Tap it to see the sets |
+
+- `src/lens/gl.ts` draws (three passes, and only when something changed), `stage.ts` holds springs and touch, `scenes.ts` the screens, `week.ts` the words, `plates.ts` the pictures of the tiles.
+- Without WebGL, and in the iPhone and Android builds for now, `Plain.tsx` shows the same places with the same words and taps, without glass. To bring the glass there, the shaders in `gl.ts` must move to Skia, as `ui/Glass.tsx` does for the welcome.
+- Safari empties a canvas that was hidden. `stage.ts` draws it again when it comes back (`fresh`). Test in the engine of Safari: `webkit2gtk-driver` with `/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser`.
+- The two other tabs are made ready 2 to 3 seconds after the start, so that the bubble starts at once.
+- The handwriting is the font "Nothing You Could Do" (SIL Open Font License 1.1).

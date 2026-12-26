@@ -48,7 +48,7 @@ float say(vec2 p, float v, float second){
 }
 vec3 scene(vec2 p, vec2 w){
   vec3 c = ramp(pool(p)) + beads(p);
-  return mix(c, vec3(0.973, 0.965, 0.992), clamp(say(p, w.x, 0.0) + say(p, w.y, 1.0), 0.0, 1.0));
+  return mix(c, vec3(0.965, 0.914, 0.894), clamp(say(p, w.x, 0.0) + say(p, w.y, 1.0), 0.0, 1.0));
 }
 /* where the ball sends the eye, for a point rr from its middle (0) to its rim (1) */
 float bend(float rr, float n){ float q = rr * rr * rr; q *= q; return rr * (uMag - (1.75 + n) * q * q * (0.55 + 0.45 * q)); }
@@ -118,7 +118,7 @@ export function pose(q: Stage, x: number, y: number, vx: number, vy: number, s: 
   const mix = (a: number, b: number, k: number) => a + (b - a) * k, st = (a: number, b: number, v: number) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
   const p = Math.max(-0.1, Math.min(1.15, (q.y0 - y) / (q.y0 - q.y1))), up = st(0, 0.42, p), k = Math.max(0, Math.min(1.06, s)), one = Math.min(1, k), slow = Math.max(0, 1 - s);
   const R = mix(mix(q.r0, q.rm, up), q.r1, k), c = st(0.02, 0.16, p) * (1 - st(0.3, 0.72, p)) * slow;
-  return {uRes: [q.W, q.H], uC: [x, y + (1 - enter) * q.r0 * 0.7], uV: [vx * slow, vy * slow], uR: Math.max(8, R), uTime: still ? 9 : t, uRise: mix(st(0.1, 1, p) * 0.5, 1, one), uPow: mix(0.62, 0.95, one) * enter, uA: (1 - st(0.1, 0.4, p)) * enter * slow, uB: st(0.35, 0.82, one), uIn: Math.max(st(0.16, 0.36, p), one), uOn: Math.min(1, enter * 2), uGlow: 0.12 + 0.85 * c, uSplit: 0.55, uBead: still ? 0 : st(0.85, 1, one), uMag: mix(1, 0.8, one), uClear: mix(0.2 + 0.2 * up, 1, one), uC0: [0, 0, 0], uC1: [0.11, 0.059, 0.369], uC2: [0.357, 0.231, 0.941], uC3: [0.69, 0.549, 1], uC4: [1, 0.867, 0.941]};
+  return {uRes: [q.W, q.H], uC: [x, y + (1 - enter) * q.r0 * 0.7], uV: [vx * slow, vy * slow], uR: Math.max(8, R), uTime: still ? 9 : t, uRise: mix(st(0.1, 1, p) * 0.5, 1, one), uPow: mix(0.62, 0.95, one) * enter, uA: (1 - st(0.1, 0.4, p)) * enter * slow, uB: st(0.35, 0.82, one), uIn: Math.max(st(0.16, 0.36, p), one), uOn: Math.min(1, enter * 2), uGlow: 0.12 + 0.85 * c, uSplit: 0.55, uBead: still ? 0 : st(0.85, 1, one), uMag: mix(1, 0.8, one), uClear: mix(0.2 + 0.2 * up, 1, one), uC0: [0.047, 0.031, 0.075], uC1: [0.227, 0.106, 0.227], uC2: [0.635, 0.322, 0.416], uC3: [1, 0.753, 0.557], uC4: [1, 0.941, 0.863]};
 }
 /* the two headlines, laid out once for both homes */
 export type Line = {t: string; it?: boolean; size: number; y: number; h: 0 | 1};

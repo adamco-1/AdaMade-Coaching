@@ -23,5 +23,5 @@ function Layer({k, pts, a, f, b, size, cols, sv}: any) {
     }
     return {d: d || 'M0 0', strokeOpacity: [0.35, 0.65, 1][k] * (0.25 + f.value * 0.75) * (1 - b.value)};
   });
-  return <AP animatedProps={ap} stroke={cols ? cols[[0, 2, 5][k]] : ['#7A5CFF', '#5FD9DA', '#F2D9EC'][k]} strokeWidth={[1.6, 2.2, 2.8][k] * (size / 300)} strokeLinecap="round" fill="none" />;
+  return <AP animatedProps={ap} stroke={cols ? cols[[0, 2, 5][k]] : ['#FFA36B', '#FFD9A0', '#FFD0DC'][k]} strokeWidth={[1.6, 2.2, 2.8][k] * (size / 300)} strokeLinecap="round" fill="none" />;
 }

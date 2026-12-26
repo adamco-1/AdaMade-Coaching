@@ -20,7 +20,7 @@ export const Figure = memo(function Figure({id, size = 260, still, ground = true
   const f = Math.min(k, N - 1);
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
-      <Defs><LinearGradient id={g} gradientUnits="userSpaceOnUse" x1="14" y1="10" x2="86" y2="92"><Stop offset="0" stopColor={R[2]} /><Stop offset=".55" stopColor={R[3]} /><Stop offset="1" stopColor={R[2]} /></LinearGradient><LinearGradient id={g + 'm'} gradientUnits="userSpaceOnUse" x1="26" y1="4" x2="74" y2="98"><Stop offset="0" stopColor="#FFFFFF" /><Stop offset=".45" stopColor="#CFCBD8" /><Stop offset="1" stopColor="#7D798C" /></LinearGradient></Defs>
+      <Defs><LinearGradient id={g} gradientUnits="userSpaceOnUse" x1="14" y1="10" x2="86" y2="92"><Stop offset="0" stopColor={R[2]} /><Stop offset=".55" stopColor={R[3]} /><Stop offset="1" stopColor={R[2]} /></LinearGradient><LinearGradient id={g + 'm'} gradientUnits="userSpaceOnUse" x1="26" y1="4" x2="74" y2="98"><Stop offset="0" stopColor="#FFFFFF" /><Stop offset=".45" stopColor="#D6C8C6" /><Stop offset="1" stopColor="#857484" /></LinearGradient></Defs>
       {ground && F.gy != null && <Ellipse cx="50" cy={F.gy + 1.2} rx="38" ry="1.600" fill="#000" opacity=".4" />}
       {F.parts.map((q: any, i: number) => <Path key={i} d={q.d[f]} fill={q.fill ? paint(q.fill) : 'none'} stroke={q.stroke ? paint(q.stroke) : undefined} strokeWidth={q.sw || 0} strokeLinecap="round" strokeLinejoin="round" opacity={q.op ?? 1} />)}
     </Svg>

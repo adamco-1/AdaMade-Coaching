@@ -1,0 +1,10 @@
+import type {DayTile, Geo} from './week';
+
+export type WeekP = {geo: Geo; days: DayTile[]; today: number; day: number; onDay: (i: number) => void};
+export type RestGeo = {w: number; h: number; cy: number; RR: number};
+/* clock: seconds left. breath: seconds since the first breath. hold: a finger is on the light. set: the light was let go here */
+export type RestP = {geo: RestGeo; clock: () => number; breath: () => number; hold: () => void; set: (s: number) => void};
+export type DoneP = {w: number; h: number; cy: number; k: number; tile: DayTile};
+export type WeeksGeo = {w: number; cols: number; pitch: number; y0: number; H: number};
+export type WeeksP = {geo: WeeksGeo; n: number; now: number; held: string[]; rows: string[]; onWeek: (i: number) => void};
+export type BarsP = {w: number; h: number; vals: (number | null)[]; names: string[]; onPick: (i: number) => void};

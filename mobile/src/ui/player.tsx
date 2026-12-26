@@ -15,6 +15,6 @@ export function usePlayer(bed: 'rain' | 'waves' | 'hum', len: number) {
 }
 export function PlayRow({p, title, sub, label}: {p: ReturnType<typeof usePlayer>; title: string; sub: string; label: string}) {
   return <Press label={label} onPress={p.toggle} scale={0.98} sound={null}><Sq r={36} fill={p.on ? 'night' : C.panel} style={{padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14}}>
-    <View style={{width: 52, height: 52, borderRadius: 52, backgroundColor: p.on ? '#fff' : 'rgba(255,255,255,.09)', alignItems: 'center', justifyContent: 'center'}}><Icon n={p.on ? 'pause' : 'play'} s={24} c={p.on ? C.night : C.ink} /></View>
+    <View style={{width: 52, height: 52, borderRadius: 52, backgroundColor: p.on ? C.btn : 'rgba(255,232,224,.09)', alignItems: 'center', justifyContent: 'center'}}><Icon n={p.on ? 'pause' : 'play'} s={24} c={p.on ? C.night : C.ink} /></View>
     <View style={{flex: 1}}><Txt v="h3">{title}</Txt><Txt v="small" c={C.faint}>{p.t > 0 ? `${clock(p.len - p.t)} left` : sub}</Txt></View><Row style={{paddingRight: 6}}><Wave w={40} h={28} n={8} v={p.on ? Math.max(0.09, p.t / p.len) : 0} /></Row></Sq></Press>;
 }

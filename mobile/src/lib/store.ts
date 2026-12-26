@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {create} from 'zustand';
 import {createJSONStorage, persist} from 'zustand/middleware';
 import type {LightId} from '../theme';
-import {Ans, DAYS, EXI, PlanDay, TierId, TIERS, buildPlan, parseRx, restFor} from './data';
+import {Ans, DAYS, EXI, PlanDay, TierId, TIERS, buildPlan, parseRx} from './data';
 import {DAY, Session, SetLog, addDays, daysFromToday, daysWithToday, dow, lastSets, lvl, monday, parseYmd, prOf, recOf, seedHist, seedLogs, stats, ymd} from './stats';
 
 export type GlowKind = 'train' | 'breath' | 'soft';
@@ -20,7 +20,7 @@ export type State = {
   glow: Record<string, GlowKind>; bestGlow: number; softDays: number; softNote: number; dials: Record<string, Dials>; fuel: Record<string, number>; goalKg: number | null;
   lights: LightId[]; light: LightId; waiting: number; opened: number; monthly: string[];
   live: Live | null; last: Session | null;
-  pack: Pack; soundOn: boolean; hapticsOn: boolean; calm: boolean;
+  tips: number /* how often the hint on the rulers was shown */; restSecs: number /* the rest after every set, one minute until you change it */; pack: Pack; soundOn: boolean; hapticsOn: boolean; calm: boolean;
   status: 'active' | 'cancelled'; goalDays: number;
   set: (p: Partial<State>) => void;
   startSample: () => void;
@@ -54,14 +54,14 @@ const base = () => ({
   onboarded: false, sample: false, name: '', ans: DEF, tier: 'vip' as TierId, bill: 'monthly' as const, joined: ymd(Date.now()), planned: ymd(Date.now()), wd: DAYS['4'],
   hist: [] as Session[], xp: 0, logs: [] as {d: string; kg: number}[], done: {} as Record<string, number>,
   glow: {} as Record<string, GlowKind>, bestGlow: 0, softDays: 2, softNote: 0, dials: {} as Record<string, Dials>, fuel: {} as Record<string, number>, goalKg: null as number | null,
-  lights: ['dusk', 'tide', 'ember'] as LightId[], light: 'dusk' as LightId, waiting: 0, opened: 0, monthly: [] as string[],
+  lights: ['lantern', 'dusk', 'tide', 'ember'] as LightId[], light: 'lantern' as LightId, waiting: 0, opened: 0, monthly: [] as string[],
   live: null as Live | null, last: null as Session | null, goalDays: 7,
   status: 'active' as const,
 });
 export const useApp = create<State>()(
   persist(
     (set, get) => ({
-      ready: false, ...base(), pack: 'soft', soundOn: true, hapticsOn: true, calm: false,
+      ready: false, ...base(), restSecs: 60, tips: 0, pack: 'soft', soundOn: true, hapticsOn: true, calm: false,
       set: p => set(p),
       startSample: () => {
         const ans = DEF, wd = daysWithToday(ans.days), hist = seedHist(ans, wd), xp = hist.reduce((a, h) => a + h.xp, 0) + 340;
@@ -69,7 +69,7 @@ export const useApp = create<State>()(
         for (let i = 12; i >= 1; i--) { const k = ymd(addDays(Date.now(), -i)); glow[k] = tr.has(k) ? 'train' : i === 9 ? 'soft' : 'breath'; }
         const mon = ymd(monday()), done: Record<string, number> = {};
         wd.forEach((d, i) => { if (d < dow()) done[mon + '.' + i] = 1; });
-        set({...base(), onboarded: true, sample: true, name: 'Sam', ans, wd, hist, xp, logs: seedLogs(), done, glow, bestGlow: 21, joined: ymd(Date.now() - 63 * DAY), planned: ymd(Date.now() - 63 * DAY), goalDays: 14, goalKg: 80, waiting: 0});
+        set({...base(), onboarded: true, sample: true, name: 'Sam', ans, wd, hist, xp, logs: seedLogs(), done, glow, bestGlow: 21, joined: ymd(addDays(monday(), -49)), planned: ymd(addDays(monday(), -49)), goalDays: 14, goalKg: 80, waiting: 0});
       },
       finishOnboarding: (name, ans, goalDays) => {
         const wd = daysFromToday(ans.days);
@@ -100,18 +100,18 @@ export const useApp = create<State>()(
       },
       addFuel: g => { const t = ymd(Date.now()), v = Math.max(0, (get().fuel[t] || 0) + g); set({fuel: {...get().fuel, [t]: v}}); if (v >= proteinOf(get())) get().close('fuel'); },
       moveDay: (i, d) => { const wd = [...get().wd], j = wd.indexOf(d); if (j >= 0) wd[j] = wd[i]; wd[i] = d; set({wd}); },
-      beginFree: nid => { const s = get(); set({live: {name: 'Free session', day: null, t0: Date.now(), xi: 0, ex: [], xp: 0, restEnd: null, restDur: restFor(s.ans.goal)}}); get().addEx(nid); },
+      beginFree: nid => { const s = get(); set({live: {name: 'Free session', day: null, t0: Date.now(), xi: 0, ex: [], xp: 0, restEnd: null, restDur: s.restSecs}}); get().addEx(nid); },
       addXp: n => set({xp: get().xp + n}),
       begin: day => {
         const s = get(), p = buildPlan(s.ans)[day];
         const ex: LiveEx[] = p.ex.map(e => ({id: e.id, rx: e.rx, sets: Array.from({length: parseRx(e.rx).n}, () => ({}))}));
-        set({live: {name: p.name, day, t0: Date.now(), xi: 0, ex, xp: 0, restEnd: null, restDur: restFor(s.ans.goal)}});
+        set({live: {name: p.name, day, t0: Date.now(), xi: 0, ex, xp: 0, restEnd: null, restDur: s.restSecs}});
       },
       logSet: (xi, si, v) => {
         const s = get(), L = s.live!; const e = L.ex[xi];
         const bar = recOf(s.hist, e.id, e.sets.filter((x, i) => x.ok && i !== si)), pr = prOf(e.id, v, bar), xp = 10 + (pr ? 50 : 0);
         const ex = L.ex.map((x, i) => (i === xi ? {...x, sets: x.sets.map((q, j) => (j === si ? {...v, pr: pr ? pr[0] : undefined, ok: true} : q))} : x));
-        const left = ex.some(x => x.sets.some(q => !q.ok)), rest = restFor(s.ans.goal);
+        const left = ex.some(x => x.sets.some(q => !q.ok)), rest = s.restSecs;
         set({live: {...L, ex, xp: L.xp + xp, restEnd: left ? Date.now() + rest * 1000 : null, restDur: rest}});
         return {pr, xp};
       },
@@ -151,7 +151,10 @@ export const useApp = create<State>()(
       },
       logWeight: kg => { const t = ymd(Date.now()); set({logs: [...get().logs.filter(l => l.d !== t), {d: t, kg}]}); },
     }),
-    {name: 'adamade-app-2', storage: createJSONStorage(() => AsyncStorage), partialize: ({ready, ...s}) => s as State, onRehydrateStorage: () => () => useApp.setState({ready: true})},
+    {name: 'adamade-app-2', version: 1,
+      /* Lantern joined in version 1. Whoever was still on the first light moves to it, and keeps every light they have */
+      migrate: (o: any, v) => (v < 1 && o ? {...o, restSecs: 60, tips: 0, lights: ['lantern', ...(o.lights || []).filter((l: string) => l !== 'lantern')], light: !o.light || o.light === 'dusk' ? 'lantern' : o.light} : o),
+      storage: createJSONStorage(() => AsyncStorage), partialize: ({ready, ...s}) => s as State, onRehydrateStorage: () => () => useApp.setState({ready: true})},
   ),
 );
 

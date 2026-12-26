@@ -18,7 +18,7 @@ let closer: (() => void) | null = null;
 export const closeSheet = () => (closer ? closer() : useFx.setState({sheet: null}));
 let tt: any;
 export const toast = (text: string, icon?: string) => { clearTimeout(tt); useFx.setState({toast: {id: uid++, text, icon}}); tt = setTimeout(() => useFx.setState({toast: null}), 4100); };
-const BRAND = [C.violet, C.aqua, C.peach, C.gold, '#fff'];
+const BRAND = [C.coral, C.gold, C.peach, C.violet, '#fff'];
 export const spark = (x: number, y: number, n = 16, r = 90, c = BRAND) => { const id = uid++; useFx.setState(s => ({sparks: [...s.sparks, {id, x, y, n, r, c}]})); setTimeout(() => useFx.setState(s => ({sparks: s.sparks.filter(q => q.id !== id)})), 1100); };
 export const fly = (x: number, y: number, tx: number, ty: number, text: string, c = C.gold) => { const id = uid++; useFx.setState(s => ({flies: [...s.flies, {id, x, y, tx, ty, text, c}]})); setTimeout(() => useFx.setState(s => ({flies: s.flies.filter(q => q.id !== id)})), 1300); };
 /* centre of a view, inside the app frame */
@@ -44,11 +44,11 @@ function Sheet({node, full}: {node: ReactNode; full?: boolean}) {
   const st = useAnimatedStyle(() => ({transform: [{translateY: Math.max(-20, y.value)}]})), dim = useAnimatedStyle(() => ({opacity: Math.max(0, 1 - y.value / (h * 0.7))}));
   return (
     <View style={StyleSheet.absoluteFill}>
-      <Animated.View style={[StyleSheet.absoluteFill, {backgroundColor: 'rgba(0,0,0,.74)'}, WEB && ({backgroundColor: 'rgba(0,0,0,.52)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)'} as any), dim]}><Pressable accessibilityLabel="Close" style={{flex: 1}} onPress={close} /></Animated.View>
+      <Animated.View style={[StyleSheet.absoluteFill, {backgroundColor: 'rgba(7,4,11,.8)'}, WEB && ({backgroundColor: 'rgba(7,4,11,.6)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)'} as any), dim]}><Pressable accessibilityLabel="Close" style={{flex: 1}} onPress={close} /></Animated.View>
       <Animated.View style={[{position: 'absolute', left: G, right: G, bottom: Math.max(G, bottom - 16), maxHeight: h - top - 14, height: full ? h - top - 14 : undefined}, st]}>
-        <Sq r={44} fill="#17161C" stroke="rgba(255,255,255,.10)" style={{paddingBottom: 18, flexShrink: 1, flexGrow: full ? 1 : 0, overflow: 'hidden', borderRadius: 40}}>
+        <Sq r={44} fill="#1C1523" stroke="rgba(255,232,224,.10)" style={{paddingBottom: 18, flexShrink: 1, flexGrow: full ? 1 : 0, overflow: 'hidden', borderRadius: 40}}>
           <GestureDetector gesture={pan}><View style={[{height: 58, justifyContent: 'center', alignItems: 'center', zIndex: 2}, WEB && ({touchAction: 'none', cursor: 'grab'} as any)]}><View style={{width: 36, height: 4, borderRadius: 4, backgroundColor: C.line2, marginBottom: 24}} />
-            <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close" style={{position: 'absolute', right: 10, top: 8, width: 48, height: 48, alignItems: 'center', justifyContent: 'center'}}><View style={{width: 36, height: 36, borderRadius: 36, backgroundColor: 'rgba(255,255,255,.09)', alignItems: 'center', justifyContent: 'center'}}><Icon n="close" s={18} c={C.soft} w={2.2} /></View></Pressable></View></GestureDetector>
+            <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close" style={{position: 'absolute', right: 10, top: 8, width: 48, height: 48, alignItems: 'center', justifyContent: 'center'}}><View style={{width: 36, height: 36, borderRadius: 36, backgroundColor: 'rgba(255,232,224,.09)', alignItems: 'center', justifyContent: 'center'}}><Icon n="close" s={18} c={C.soft} w={2.2} /></View></Pressable></View></GestureDetector>
           {node}
         </Sq>
       </Animated.View>
@@ -59,7 +59,7 @@ export const SheetScroll = ({children, pad = 24}: {children: ReactNode; pad?: nu
 function Toast({text, icon}: {text: string; icon?: string}) {
   const {top} = useFrame(), p = useSharedValue(0); useEffect(() => { p.value = withSpring(1, SPRING.settle); }, []);
   const st = useAnimatedStyle(() => ({opacity: p.value, transform: [{translateY: (1 - p.value) * -30}]}));
-  return <Animated.View accessibilityLiveRegion="polite" style={[{position: 'absolute', top: top + 8, left: 20, right: 20, alignItems: 'center', pointerEvents: 'none'}, st]}><View style={{flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: '#23212A', borderWidth: 1, borderColor: 'rgba(255,255,255,.1)', borderRadius: 999, paddingLeft: icon ? 14 : 20, paddingRight: 20, paddingVertical: 11}}>{icon && <Icon n={icon} s={20} c={C.gold} />}<Txt v="label" size={15} style={{flexShrink: 1}}>{text}</Txt></View></Animated.View>;
+  return <Animated.View accessibilityLiveRegion="polite" style={[{position: 'absolute', top: top + 8, left: 20, right: 20, alignItems: 'center', pointerEvents: 'none'}, st]}><View style={{flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: '#2E2433', borderWidth: 1, borderColor: 'rgba(255,232,224,.1)', borderRadius: 999, paddingLeft: icon ? 14 : 20, paddingRight: 20, paddingVertical: 11}}>{icon && <Icon n={icon} s={20} c={C.gold} />}<Txt v="label" size={15} style={{flexShrink: 1}}>{text}</Txt></View></Animated.View>;
 }
 export function FxHost() {
   const {sheet, toast: t, sparks, flies} = useFx(), calm = useCalm(), box = useRef<any>(null);

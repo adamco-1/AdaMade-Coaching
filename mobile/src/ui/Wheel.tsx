@@ -43,7 +43,7 @@ const Item = memo(function Item({v, near, pr, unit, at, go}: {v: number; near: n
         <Txt v="num" size={big ? 40 : 44} c={on && pr ? C.gold : C.ink} style={{lineHeight: IH}}>{v}</Txt>
         <Txt v="label" size={14} c={C.faint} style={{marginLeft: 6, fontFamily: F.semi, opacity: on ? 1 : 0}}>{unit}</Txt>
       </View>
-      {pr && near < 2 && <View style={{position: 'absolute', right: 2, top: on ? 2 : 15, height: 21, paddingHorizontal: 8, borderRadius: 99, backgroundColor: on ? C.gold : 'rgba(255,227,163,.18)', justifyContent: 'center'}}><Txt v="tiny" size={11} c={on ? '#4A2E00' : C.gold}>PR</Txt></View>}
+      {pr && near < 2 && <View style={{position: 'absolute', right: 2, top: on ? 2 : 15, height: 21, paddingHorizontal: 8, borderRadius: 99, backgroundColor: on ? C.gold : 'rgba(255,224,160,.18)', justifyContent: 'center'}}><Txt v="tiny" size={11} c={on ? C.night : C.gold}>PR</Txt></View>}
     </Pressable>
   );
 });

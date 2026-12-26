@@ -24,7 +24,7 @@ export function Reward() {
   const orb = useAnimatedStyle(() => ({transform: [{translateY: -out.value * h * 0.22}, {scale: 1 + p.value * 0.16 - out.value * 0.5}]})), rg = useAnimatedStyle(() => ({opacity: 1 - out.value}));
   const show: LightId = r?.kind === 'light' ? r.id : r ? 'solar' : TEASE[i % TEASE.length], tone: Tone = r ? (r.kind === 'light' ? r.id : 'gold') : 'todo', N = r ? (r.kind === 'light' ? LIGHTS[r.id].name : r.kind === 'xp' ? `+${r.n} XP` : 'Cover\nday') : '';
   /* pale lights carry night coloured words, deep lights carry white ones */
-  const pale = r ? bright(rampOf(tone, s.light)) : false, ink = pale ? 'rgba(11,8,18,.84)' : C.ink;
+  const pale = r ? bright(rampOf(tone, s.light)) : false, ink = pale ? 'rgba(26,16,32,.84)' : C.ink;
   return (
     <View style={{flex: 1, backgroundColor: C.bg}}><Light tone={tone} h={h} from={r ? 'full' : 'bottom'} power={r ? (pale ? 1 : 0.8) : held ? 1 : 0.42} quick={!!r || held} />
       <View style={{flex: 1, paddingTop: top + 8, paddingHorizontal: PAD, paddingBottom: Math.max(18, bottom)}}>

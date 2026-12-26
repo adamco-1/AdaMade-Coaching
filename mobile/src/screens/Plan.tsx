@@ -21,7 +21,7 @@ export function Plan({route}: {route: {params: {d: number}}}) {
   return (
     <View style={{flex: 1, backgroundColor: C.bg}}>
       <LitScroll tone={done ? 'done' : 'todo'} h={h * 0.6} pad={{paddingTop: top + 8, paddingHorizontal: PAD, paddingBottom: 150}}>
-        <Round n="back" label="Back" onPress={back} bg="rgba(10,8,16,.36)" />
+        <Round n="back" label="Back" onPress={back} bg="rgba(12,8,19,.36)" />
         <Txt v="cap" size={13} style={{marginTop: h < 740 ? 34 : 84}}>{done ? 'Done this week' : today ? 'Today' : DAYN[s.wd[d]]}</Txt>
         <View style={{marginTop: 10}}><Metal max={56}>{p.name.replace(/^(\S+) (.+)$/, '$1\n$2')}</Metal></View>
         <Rise d={200}><Row style={{gap: 7, marginTop: 16, flexWrap: 'wrap'}}><Pill><Txt v="label" size={14}>{s.ans.len} minutes</Txt></Pill><Pill><Txt v="label" size={14}>{LABEL.kit[s.ans.kit]}</Txt></Pill></Row></Rise>

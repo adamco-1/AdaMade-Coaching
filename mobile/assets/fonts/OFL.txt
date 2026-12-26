@@ -4,6 +4,9 @@ Copyright 2020 The Fraunces Project Authors (https://github.com/undercasetype/Fr
 Onest (Onest-*.ttf)
 Copyright 2021 The Onest Project Authors (https://github.com/googlefonts/onest)
 
+Nothing You Could Do (Hand.ttf), by Kimberly Geswein
+Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 https://scripts.sil.org/OFL

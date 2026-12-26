@@ -14,12 +14,12 @@ export const exByName = (n: string): Ex | undefined => BYNAME[norm(n)] || EXL.fi
 
 export const MUSCLE: Record<string, string> = {chest: 'Chest', triceps: 'Triceps', shoulders: 'Shoulders', biceps: 'Biceps', forearms: 'Forearms', lats: 'Lats', upperback: 'Upper back', lowerback: 'Lower back', abs: 'Abs', obliques: 'Obliques', quads: 'Quads', hamstrings: 'Hamstrings', glutes: 'Glutes', calves: 'Calves', full: 'Full body', cardio: 'Cardio'};
 export const GRP6: [string, string, string, string[]][] = [
-  ['chest', 'Chest', '#F2B5D4', ['chest']],
-  ['back', 'Back', '#A88BFF', ['lats', 'upperback', 'lowerback']],
-  ['shoulders', 'Shoulders', '#3FD0D4', ['shoulders']],
-  ['arms', 'Arms', '#C9B8FF', ['biceps', 'triceps', 'forearms']],
-  ['core', 'Core', '#8FE3CF', ['abs', 'obliques']],
-  ['legs', 'Legs', '#FFC2A8', ['quads', 'hamstrings', 'glutes', 'calves']],
+  ['chest', 'Chest', '#FF8FB4', ['chest']],
+  ['back', 'Back', '#A98BFF', ['lats', 'upperback', 'lowerback']],
+  ['shoulders', 'Shoulders', '#FFA36B', ['shoulders']],
+  ['arms', 'Arms', '#C4AEFF', ['biceps', 'triceps', 'forearms']],
+  ['core', 'Core', '#FFE0A0', ['abs', 'obliques']],
+  ['legs', 'Legs', '#FFC9A3', ['quads', 'hamstrings', 'glutes', 'calves']],
 ];
 
 /* ---------- coaching plans ---------- */
@@ -63,7 +63,6 @@ const SPLITS: Record<string, [string, string[]][]> = {
 /* weekday numbers, Monday is 0 */
 export const DAYS: Record<string, number[]> = {2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4, 5]};
 const RX: Record<string, {s: number; r: string; rest: string}> = {strength: {s: 5, r: '5', rest: '2 to 3 minutes'}, muscle: {s: 4, r: '8–10', rest: '90 seconds'}, fat: {s: 3, r: '12–15', rest: '45 seconds'}, fitness: {s: 3, r: '10', rest: '60 seconds'}};
-export const restFor = (g: string) => ({strength: 150, muscle: 90, fat: 45, fitness: 60} as Record<string, number>)[g] || 90;
 export type PlanEx = {id: string; n: string; rx: string};
 export type PlanDay = {name: string; ex: PlanEx[]; focus: string};
 export function buildPlan(p: Ans): PlanDay[] {

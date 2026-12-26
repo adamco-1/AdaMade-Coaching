@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>AdaMade app</title>
-<meta name="claude:search" content="A working phone app prototype for AdaMade Coaching, a calm ASMR strength program. A client answers a short onboarding, trains with weight wheels, a rest timer that breathes and full screen personal bests, then closes three daily dials (train, breathe, protein) to earn new colours of light for the app. Three tabs: Homepage for today, Journey for the plan ahead, Progress for what is behind. True black screens, one breathing pool of violet light, wide metallic headlines and soft sounds. Similar in kind to a workout logger, a habit tracker and a coaching app.">
+<meta name="claude:search" content="A working phone app prototype for AdaMade Coaching, a calm ASMR strength program. A client answers a short onboarding, slides through foil tiles of the week under a piece of liquid glass, logs sets on two upright rulers, pours the rest time like light in a glass, then closes three daily dials (train, breathe, protein) to earn new colours of light for the app. Three tabs: Homepage for today, Journey for the plan ahead, Progress for what is behind. Dark plum screens lit by one warm lamp, calm serif headlines, soft sounds, and pages that open in a bubble shaped like a sound wave. Similar in kind to a workout logger, a habit tracker and a coaching app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0C0813">
 <meta name="description" content="Your program, your progress and one small breath, every day.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,11 +14,16 @@
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <style>
-html,body{height:100%;margin:0;background:#000000;color-scheme:dark;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
-body{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}
+html,body{height:100%;margin:0;background:#0C0813;color-scheme:dark;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+body{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}::selection{background:rgba(255,163,107,.42)}
 #root{display:flex;height:100%;flex:1}
+/* the parts that the lens screens draw outside React */
+.lens-pad{appearance:none;border:0;padding:0;margin:0;background:none;color:transparent;font-size:0;outline:none;-webkit-touch-callout:none}.lens-pad:focus-visible{box-shadow:inset 0 0 0 2px #FFD3B4}
+.lens-say{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lens-time{position:absolute;left:0;right:0;text-align:center;line-height:1;margin-top:-.5em;font-family:FrauncesNum;letter-spacing:-.028em;pointer-events:none}
+.lens-mark{position:absolute;right:16px;display:flex;align-items:center;gap:8px;margin-top:-10px;font:normal 14px/20px OnestMedium;color:#A79BA7;pointer-events:none}.lens-mark::before{content:'';width:8px;height:2px;border-radius:2px;background:#6E5B68}
 /* on a computer the app sits in a phone sized frame */
-@media (min-width:600px){html,body{background:#0B0A0F}#root{box-sizing:border-box;padding:20px 0}[data-shell]{border-radius:44px;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 0 0 9px #000,0 0 0 10px rgba(255,255,255,.12),0 40px 120px rgba(91,59,240,.22)}}
+@media (min-width:600px){html,body{background:#07040B}#root{box-sizing:border-box;padding:20px 0}[data-shell]{border-radius:44px;box-shadow:0 0 0 1px rgba(255,232,224,.1),0 0 0 9px #07040B,0 0 0 10px rgba(255,232,224,.12),0 40px 120px rgba(255,150,110,.16)}}
 </style>
 </head>
 <body>

@@ -35,5 +35,5 @@ export const Glass = memo(function Glass(p: GlassP) {
     raf = requestAnimationFrame(draw); const lost = (e: Event) => { e.preventDefault(); cancelAnimationFrame(raf); cv.style.display = 'none'; P.current.onFail?.(); }; cv.addEventListener('webglcontextlost', lost);
     return () => { dead = true; cancelAnimationFrame(raf); cv.removeEventListener('webglcontextlost', lost); g.getExtension('WEBGL_lose_context')?.loseContext(); cv.remove(); };
   }, [p.q.W, p.q.H]);
-  return <div ref={box} aria-hidden style={{position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', background: '#000'}} />;
+  return <div ref={box} aria-hidden style={{position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', background: '#0C0813'}} />;
 });

@@ -37,4 +37,4 @@ export function points(shape: Shape, n: number): P3[] {
   return out;
 }
 /* colour runs violet, aqua, peach across the shape */
-export const TINT = ['#B79CFF', '#8FB6F5', '#5FD9DA', '#A9D3D8', '#F2B5D4', '#FFFFFF'];
+export const TINT = ['#FF8FB4', '#C4AEFF', '#FFD9A0', '#FFD3B4', '#FFC9A3', '#FFFFFF'];

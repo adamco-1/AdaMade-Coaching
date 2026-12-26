@@ -7,7 +7,7 @@ import {useUid} from './kit';
 
 const AC = Animated.createAnimatedComponent(Circle);
 /* smooth progress ring */
-export function Ring({size, v, sw = 12, colors = GRAD as readonly string[], track = 'rgba(255,255,255,.12)', d = 0, from = 0, sweep = 360, children, ms = 1300}: {size: number; v: number; sw?: number; colors?: readonly string[]; track?: string; d?: number; from?: number; sweep?: number; children?: React.ReactNode; ms?: number}) {
+export function Ring({size, v, sw = 12, colors = GRAD as readonly string[], track = 'rgba(255,232,224,.12)', d = 0, from = 0, sweep = 360, children, ms = 1300}: {size: number; v: number; sw?: number; colors?: readonly string[]; track?: string; d?: number; from?: number; sweep?: number; children?: React.ReactNode; ms?: number}) {
   const r = (size - sw) / 2, L = 2 * Math.PI * r, arc = (L * sweep) / 360, p = useSharedValue(from), id = useUid(), rot = sweep === 360 ? -90 : 90 + (360 - sweep) / 2;
   useEffect(() => { p.value = withDelay(d, withTiming(Math.max(0, Math.min(1, v)), {duration: ms, easing: EASE})); }, [v]);
   const ap = useAnimatedProps(() => ({strokeDashoffset: L - arc * p.value, strokeOpacity: p.value < 0.004 ? 0 : 1}));

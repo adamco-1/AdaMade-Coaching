@@ -38,7 +38,7 @@ export function Txt({v = 'body', c = C.ink, size, center, style, ...p}: TextProp
   return <Text allowFontScaling={false} {...p} style={[V[v], {color: c}, size ? {fontSize: size, lineHeight: Math.round(size * (TRACK[v] ? 1.1 : 1.34)), ...(TRACK[v] ? {letterSpacing: size * TRACK[v]} : null)} : null, center && {textAlign: 'center'}, style]} />;
 }
 /* The headline: calm serif, sized to fit the line, with a soft fall of light across it. Put a word between *stars* for the italic. */
-const METAL = {ink: ['#FFFFFF', '#F4F1FA', '#BDB7CC'], gold: ['#FFF9E6', '#FFE3A3', '#E3B184'], mint: ['#FFFFFF', '#DDFFF3', '#8AD9C6'], dark: ['#0B0812', '#0B0812', '#2A2440'], white: ['#FFFFFF', '#FFFFFF', '#F3EFFF']};
+const METAL = {ink: ['#FFF8F2', '#F3E6E0', '#D9B6A8'], gold: ['#FFF9E6', '#FFE3A3', '#E3B184'], mint: ['#FFF6EC', '#FFE0C6', '#FFB98E'], dark: ['#1A1020', '#1A1020', '#4A2A44'], white: ['#FFFFFF', '#FFFAF5', '#FFE9DA']};
 /* a line as words, and each word as plain and italic pieces */
 const words = (l: string) => { let it = false; return l.split(' ').map(w => { const o: {t: string; it: boolean}[] = []; w.split('*').forEach((t, i) => { if (i) it = !it; if (t) o.push({t, it}); }); return o; }); };
 const mixHex = (a: string, b: string, k: number) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
@@ -64,7 +64,7 @@ export function Press({children, onPress, onLongPress, style, scale = 0.98, soun
   );
 }
 export function Btn({title, onPress, kind = 'white', icon, right, style, disabled, small, sound}: {title: string; onPress?: () => void; kind?: 'white' | 'dark' | 'ghost' | 'warm'; icon?: React.ReactNode; right?: React.ReactNode; style?: StyleProp<ViewStyle>; disabled?: boolean; small?: boolean; sound?: 'tap' | 'tick' | null}) {
-  const bg = {white: '#FFFFFF', dark: 'rgba(255,255,255,.1)', ghost: 'transparent', warm: C.peach}[kind], fg = kind === 'white' || kind === 'warm' ? C.night : C.ink;
+  const bg = {white: C.btn, dark: 'rgba(255,232,224,.1)', ghost: 'transparent', warm: C.peach}[kind], fg = kind === 'white' || kind === 'warm' ? C.night : C.ink;
   return (
     <Press wrap={small ? undefined : {alignSelf: 'stretch'}} onPress={onPress} disabled={disabled} label={title} haptic="firm" sound={sound === undefined ? 'tap' : sound} style={[{height: small ? 44 : 56, borderRadius: 999, backgroundColor: bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: small ? 20 : 28, opacity: disabled ? 0.35 : 1}, style]}>
       {icon}<Morph k={title}><Txt v="btn" c={fg} size={small ? 15 : 17} numberOfLines={1} style={{textAlign: 'center'}}>{title}</Txt></Morph>{right}
@@ -77,12 +77,12 @@ export const Row = ({style, ...p}: React.ComponentProps<typeof View>) => <View {
 export type Fill = string | readonly string[] | 'todo' | 'done' | 'gold' | 'night';
 /* lit cards: near black, with a light resting on the top right corner */
 const LIT: Record<string, {base: [string, string]; a: string; b: string; c: string}> = {
-  todo: {base: ['#1F1740', '#131119'], a: '#7A5CFF', b: '#D9A8FF', c: '#F2B5D4'},
-  done: {base: ['#0C2C2D', '#101416'], a: '#1FA89B', b: '#8FF0D6', c: '#3FD0D4'},
-  gold: {base: ['#3A2424', '#171216'], a: '#E2905F', b: '#FFE3A3', c: '#F2B5D4'},
-  night: {base: ['#121638', '#101117'], a: '#4650D8', b: '#9CC7FF', c: '#7A5CFF'},
+  todo: {base: ['#3A2130', '#1A121F'], a: '#C0627A', b: '#FFC9A3', c: '#A98BFF'},
+  done: {base: ['#3B2420', '#1A1218'], a: '#E08A5E', b: '#FFD9A0', c: '#FF8FB4'},
+  gold: {base: ['#3A2424', '#1A1218'], a: '#E2905F', b: '#FFE3A3', c: '#F2B5D4'},
+  night: {base: ['#241A3C', '#140F1E'], a: '#6E55C8', b: '#C4AEFF', c: '#FF8FB4'},
 };
-const LINE = 'rgba(255,255,255,.07)';
+const LINE = 'rgba(255,232,224,.07)';
 export function Sq({r = 36, fill = C.panel, stroke = LINE, sw = 1, dash, style, children, onLayout, dots, glow}: {r?: number; fill?: Fill; stroke?: string; sw?: number; dash?: string; style?: StyleProp<ViewStyle>; children?: React.ReactNode; onLayout?: (e: LayoutChangeEvent) => void; dots?: boolean; glow?: string}) {
   const [z, setZ] = useState({w: 0, h: 0}), id = useUid();
   const aur = typeof fill === 'string' ? LIT[fill] : undefined, d = useMemo(() => squircle(z.w, z.h, r), [z.w, z.h, r]);
@@ -111,7 +111,7 @@ export function Sq({r = 36, fill = C.panel, stroke = LINE, sw = 1, dash, style, 
 export const Tile = ({size = 44, fill = C.panel2, children, style, stroke}: {size?: number; fill?: Fill; children?: React.ReactNode; style?: StyleProp<ViewStyle>; stroke?: string}) => (
   <Sq r={size * 0.24} fill={fill} stroke={stroke} style={[{width: size, height: size, alignItems: 'center', justifyContent: 'center'}, style]}>{children}</Sq>
 );
-export const Pill = ({children, style, bg = 'rgba(255,255,255,.1)'}: {children: React.ReactNode; style?: StyleProp<ViewStyle>; bg?: string}) => <Row style={[{height: 34, borderRadius: 999, backgroundColor: bg, paddingHorizontal: 14, gap: 7}, style]}>{children}</Row>;
+export const Pill = ({children, style, bg = 'rgba(255,232,224,.1)'}: {children: React.ReactNode; style?: StyleProp<ViewStyle>; bg?: string}) => <Row style={[{height: 34, borderRadius: 999, backgroundColor: bg, paddingHorizontal: 14, gap: 7}, style]}>{children}</Row>;
 
 /* ---------- motion helpers ---------- */
 /* text and cards arrive out of a soft blur, once. On the web the browser's own animator does it, so it never drops a frame. */
@@ -174,7 +174,7 @@ function Digit({from, to, size, c, d, go, ghost}: {from: number; to: number; siz
   return <View style={{height: h, width: size * DW, overflow: 'hidden'}}><Animated.View style={st}>{Array.from({length: 20}, (_, k) => <Txt key={k} v="num" size={size} c={c} center style={{height: h, lineHeight: h}}>{k % 10}</Txt>)}</Animated.View></View>;
 }
 /* a line that fills: xp, volume, hearts */
-export function Bar({v, h = 10, c = C.aqua, bg = 'rgba(255,255,255,.12)', d = 0, from = 0, grad = false, style}: {v: number; h?: number; c?: string; bg?: string; d?: number; from?: number; grad?: boolean; style?: StyleProp<ViewStyle>}) {
+export function Bar({v, h = 10, c = C.aqua, bg = 'rgba(255,232,224,.12)', d = 0, from = 0, grad = false, style}: {v: number; h?: number; c?: string; bg?: string; d?: number; from?: number; grad?: boolean; style?: StyleProp<ViewStyle>}) {
   const p = useSharedValue(from), [w, setW] = useState(0), id = useUid();
   useEffect(() => { p.value = withDelay(d, withTiming(Math.max(0, Math.min(1, v)), {duration: 900, easing: EASE})); }, [v]);
   const st = useAnimatedStyle(() => ({width: Math.max(p.value > 0.001 ? h : 0, p.value * w)}));
