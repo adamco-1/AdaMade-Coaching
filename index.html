@@ -4005,7 +4005,7 @@ const light={gust(){},blow(){}};
     light.blow=()=>{if(P.length){nextGust=clock;wake()}};
     let rt=0;const ready=document.fonts?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
     ready.then(()=>{const all=!document.fonts||document.fonts.status==='loaded';build();
-      new IntersectionObserver(es=>{seen=es[0].isIntersecting;seen?wake():stop()},{rootMargin:'60px'}).observe(host);/* back on the screen: draw it again, because a phone can empty a canvas that it does not show */
+      new IntersectionObserver(es=>{seen=es[0].isIntersecting;if(seen&&!P.length)build();seen?wake():stop()},{rootMargin:'60px'}).observe(host);/* back on the screen: draw it again, because a phone can empty a canvas that it does not show */
       document.addEventListener('visibilitychange',()=>document.hidden?stop():wake());addEventListener('pageshow',wake);
       addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(build,150)});
       if(!all)document.fonts.ready.then(()=>{build(1);wake()})});
