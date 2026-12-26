@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>AdaMade: Lens, pick one of each</title>
+<meta name="claude:search" content="A playable phone app prototype for a calm strength coaching brand in the dark Lantern theme with liquid glass. Workout tiles above the week schedule. Twelve options to compare: four ways to log a set (One tap, Ruler, Rack, Page), four ways to change the rest time (Drops, Pour, Dial, Two buttons) and four sound wave page transitions (Hum, Echo, Waveform, Voice). Also: rest timer, set logging, weight picker, prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C0813">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="list">
+  <h1 class="f">Pick one <i>of each.</i></h1>
+  <p class="lead">Lantern is in, and the tiles now sit above your week. Three things are left to choose. Tap any picture to try it. Your choices stay on while you play.</p>
+  <button class="cta" id="play">Play the whole app</button>
+  <div id="qs"></div>
+  <section id="mix" data-r="48"><h2 class="f">Your mix</h2><p aria-live="polite"></p><button class="cta" id="copy">Copy my choice</button></section>
+  <footer>The numbers and the handwritten notes are samples. The pictures are from your website.</footer>
+</main>
+<section id="view" aria-label="Lens app">
+  <div id="stage"></div>
+  <div id="bar">
+    <div class="row">
+      <button id="b-all" aria-label="All options"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
+      <div id="topic" role="tablist" aria-label="What to compare"></div>
+      <button id="b-snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 9.500v5h3l4.500 3.500V6L8 9.500z"/><path class="wv" d="M16 9.200a4 4 0 010 5.600M18.500 6.700a7.500 7.500 0 010 10.600"/></svg></button>
+    </div>
+    <div class="row" id="opts" role="radiogroup"></div>
+  </div>
+</section>
+<script src="kit.js"></script>
+<script src="glass.js"></script>
+<script src="wave.js"></script>
+<script src="tiles.js"></script>
+<script src="app.js"></script>
+<script src="sets.js"></script>
+<script src="rest.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
