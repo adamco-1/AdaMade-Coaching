@@ -1405,6 +1405,12 @@ html.filming :is(header,.dock){-webkit-backdrop-filter:none;backdrop-filter:none
 .breathing .aura{transform:scale(var(--as,1));transition-duration:var(--at,4s)}
 .breath>div:first-child{transition:opacity 1.2s}
 .breathing .breath>div:first-child{opacity:.28}
+/* the sections below the breath (the plans first) step back too */
+#calm~.sec{transition:opacity 1.2s}.breathing #calm~.sec{opacity:.22}
+/* the end of the breath: one soft ring leaves the orb, then a quiet light rests behind the button. Only transform and opacity move */
+.oring{position:absolute;inset:0;border-radius:50%;pointer-events:none;border:2px solid rgba(214,200,255,.9);box-shadow:0 0 28px rgba(155,123,234,.55),inset 0 0 28px rgba(63,208,212,.3);opacity:0}
+.breath .row{position:relative;isolation:isolate}
+.bglow{position:absolute;z-index:-1;border-radius:100px;pointer-events:none;box-shadow:0 0 0 5px rgba(183,156,255,.3),0 0 46px 8px rgba(155,123,234,.85);opacity:0}
 .breathing header:not(:hover):not(:focus-within){opacity:.3}
 
 
@@ -2269,7 +2275,7 @@ html.sqf .vtip{background:none}html.sqf .vtip::before,html.sqf .vtip::after{back
 
   <section class="sec" id="breathe"><div class="wrap breath">
     <div>
-      <span class="chip"><i></i>Try it now · 30 seconds</span>
+      <span class="chip"><i></i>Try it now</span>
       <h2 style="margin-top:20px;max-width:14ch">Take one slow breath with me.</h2>
       <p class="soft" style="margin-top:16px;max-width:42ch">Every session in your program starts like this: in for four, hold for two, out for six. It helps you settle, so your first set feels calm and controlled.</p>
       <div class="row" style="margin-top:32px"><a class="btn bhot" href="#join">Build my program</a></div>
@@ -3930,15 +3936,21 @@ function holdBtn(b,fn,ms=900){
     const de=document.documentElement,air=(k,s,z)=>{snd.breath(k,s);de.style.setProperty('--as',z);de.style.setProperty('--at',s+'s')};
     const clearBars=()=>PH.forEach(p=>{p.classList.remove('on');const b=p.querySelector('b');b.style.transition='transform .5s';b.style.transform='scaleX(0)'});
     const end=()=>{tm.forEach(clearTimeout);tm=[];clearInterval(iv);orb.classList.remove('go');de.classList.remove('breathing');air('stop',1.2,1);set(.76,1.2);clearBars();say('Tap to<br>breathe','Three slow rounds')};
+    /* the session ends as quietly as it began: a ring of light leaves the orb, then the light comes to the button */
+    const glow=(cl,box,css,kf,o)=>{const g=document.createElement('span');g.className=cl;g.setAttribute('aria-hidden','true');g.style.cssText=css;box.appendChild(g);g.animate(kf,o).onfinish=()=>g.remove()};
+    const settle=()=>{if(still||!orb.animate)return;const b=document.querySelector('.breath .bhot');
+      glow('oring',orb,'',[{transform:'scale(.5)',opacity:0},{opacity:.8,offset:.22},{transform:'scale(1.1)',opacity:0}],{duration:2800,easing:'cubic-bezier(.3,.5,.3,1)'});
+      if(b)glow('bglow',b.parentNode,`left:${b.offsetLeft}px;top:${b.offsetTop}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px`,[{opacity:0},{opacity:1,offset:.35},{opacity:.85,offset:.6},{opacity:0}],{duration:4200,delay:1000,easing:'ease-in-out'})};
     /* a session needs the orb in view: bring it to the middle at the start, and stop if the visitor scrolls on */
-    if(window.IntersectionObserver)new IntersectionObserver(e=>{if(!e[0].isIntersecting&&orb.classList.contains('go'))end()}).observe(orb);
+    if(window.IntersectionObserver)new IntersectionObserver(e=>{if(e[e.length-1].intersectionRatio<.5&&orb.classList.contains('go'))end()},{threshold:[0,.5]}).observe(orb);/* less than half of the orb in view: the visitor has left, so the page gets its light back */
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&orb.classList.contains('go'))end()});
     orb.addEventListener('click',()=>{if(orb.classList.contains('go'))return end();orb.classList.add('go');de.classList.add('breathing');let t=0;
       const r=orb.getBoundingClientRect(),oy=(r.top+r.height/2)/innerHeight;if(oy>.6||oy<.3)orb.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});
       for(let n=1;n<=3;n++){
         tm.push(setTimeout(()=>{set(1,4);phase(0,'Breathe in',4,n);air('in',4,1.14);buzz(8)},t));t+=4000;
         tm.push(setTimeout(()=>{phase(1,'Hold',2,n);buzz(4)},t));t+=2000;
         tm.push(setTimeout(()=>{set(.56,6);phase(2,'Breathe out',6,n);air('out',6,.94);buzz(4)},t));t+=6000}
-      tm.push(setTimeout(()=>{end();say('Feel calmer?','Tap to go again');confetti(orb,30)},t))});
+      tm.push(setTimeout(()=>{end();say('Feel calmer?','Tap to go again');settle()},t))});
   }
 }
 /* the thread of light in the hero. gust: a breath of the ASMR word sends a glint along it. blow: the light asks the word for a breath */
@@ -3996,7 +4008,7 @@ const light={gust(){},blow(){}};
     light.blow=()=>{if(P.length){nextGust=clock;wake()}};
     let rt=0;const ready=document.fonts?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
     ready.then(()=>{const all=!document.fonts||document.fonts.status==='loaded';build();
-      new IntersectionObserver(es=>{seen=es[0].isIntersecting;seen?wake():stop()},{rootMargin:'60px'}).observe(host);/* back on the screen: draw it again, because a phone can empty a canvas that it does not show */
+      new IntersectionObserver(es=>{seen=es[0].isIntersecting;if(seen&&!P.length)build();seen?wake():stop()},{rootMargin:'60px'}).observe(host);/* back on the screen: draw it again, because a phone can empty a canvas that it does not show */
       document.addEventListener('visibilitychange',()=>document.hidden?stop():wake());addEventListener('pageshow',wake);
       addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(build,150)});
       if(!all)document.fonts.ready.then(()=>{build(1);wake()})});
@@ -4979,6 +4991,6 @@ hot?.ready?hot.ready(boot):boot(hot?.data);
 /* app mode: keep a copy of the app so it opens without a connection */
 if(document.documentElement.classList.contains('app')&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
-<script src="film/film.js?v=3" defer onerror="window.filmOff&&filmOff()"></script>
+<script src="film/film.js?v=4" defer onerror="window.filmOff&&filmOff()"></script>
 </body>
 </html>
