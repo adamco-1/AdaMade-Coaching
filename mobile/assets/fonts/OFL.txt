@@ -1,5 +1,5 @@
-AdaMade Wide (Wide.ttf) is a modified cut of Mona Sans.
-Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona"
+Fraunces (Fraunces*.ttf), static cuts made from the website font
+Copyright 2020 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 
 Onest (Onest-*.ttf)
 Copyright 2021 The Onest Project Authors (https://github.com/googlefonts/onest)

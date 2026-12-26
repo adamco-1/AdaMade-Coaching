@@ -28,7 +28,7 @@ export function Dock({tab, set}: {tab: TabId; set: (t: TabId) => void}) {
         <Row style={{gap: 10}}>
           <Row accessibilityRole="tablist" style={[{width: W, height: 66, borderRadius: 999, padding: 4}, ...GLASS]}>
             <Animated.View style={[{position: 'absolute', left: 4, top: 4, width: one, height: 56, borderRadius: 999, backgroundColor: 'rgba(255,255,255,.13)'}, st]} />
-            {TABS.map(([id, l, ic]) => { const on = id === tab; return <Pressable key={id} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{selected: on}} onPress={() => { hx.tap(); play('tap'); set(id); }} style={{width: one, height: 56, alignItems: 'center', justifyContent: 'center', gap: 2}}><Icon n={ic} s={23} c={on ? '#FFFFFF' : '#A7A3B3'} tint={on ? 0.34 : 0.06} w={on ? 2.1 : 1.8} /><Txt v="tiny" size={11.5} c={on ? C.ink : C.faint} style={{lineHeight: 15}}>{l}</Txt></Pressable>; })}
+            {TABS.map(([id, l, ic]) => { const on = id === tab; return <Pressable key={id} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{selected: on}} onPress={() => { hx.tap(); play('tap'); set(id); }} style={{width: one, height: 56, alignItems: 'center', justifyContent: 'center', gap: 2}}><Icon n={ic} s={23} c={on ? '#FFFFFF' : '#A7A3B3'} tint={on ? 0.6 : 0} w={on ? 2.1 : 1.8} /><Txt v="tiny" size={11.5} c={on ? C.ink : C.faint} style={{lineHeight: 15}}>{l}</Txt></Pressable>; })}
           </Row>
           <Press onPress={() => openSheet(<AddSheet />)} label="Log something" scale={0.92} style={[{width: 66, height: 66, borderRadius: 66, alignItems: 'center', justifyContent: 'center'}, ...GLASS]}><Icon n="plus" s={27} c="#fff" w={2.2} /></Press>
         </Row>

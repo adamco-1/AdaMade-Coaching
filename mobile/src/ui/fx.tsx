@@ -17,7 +17,7 @@ export const openSheet = (node: ReactNode, full = false) => useFx.setState({shee
 let closer: (() => void) | null = null;
 export const closeSheet = () => (closer ? closer() : useFx.setState({sheet: null}));
 let tt: any;
-export const toast = (text: string, icon?: string) => { clearTimeout(tt); useFx.setState({toast: {id: uid++, text, icon}}); tt = setTimeout(() => useFx.setState({toast: null}), 2600); };
+export const toast = (text: string, icon?: string) => { clearTimeout(tt); useFx.setState({toast: {id: uid++, text, icon}}); tt = setTimeout(() => useFx.setState({toast: null}), 4100); };
 const BRAND = [C.violet, C.aqua, C.peach, C.gold, '#fff'];
 export const spark = (x: number, y: number, n = 16, r = 90, c = BRAND) => { const id = uid++; useFx.setState(s => ({sparks: [...s.sparks, {id, x, y, n, r, c}]})); setTimeout(() => useFx.setState(s => ({sparks: s.sparks.filter(q => q.id !== id)})), 1100); };
 export const fly = (x: number, y: number, tx: number, ty: number, text: string, c = C.gold) => { const id = uid++; useFx.setState(s => ({flies: [...s.flies, {id, x, y, tx, ty, text, c}]})); setTimeout(() => useFx.setState(s => ({flies: s.flies.filter(q => q.id !== id)})), 1300); };

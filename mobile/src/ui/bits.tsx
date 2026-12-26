@@ -42,7 +42,7 @@ export function ArcDial({n = 10, value, onChange, size, label, children}: {n?: n
 /* ---------- drag to commit ---------- */
 export function Commit({title, onDone, width}: {title: string; onDone: () => void; width: number}) {
   const H = 64, K = 52, span = width - K - 12, x = useSharedValue(0), s0 = useSharedValue(0), hint = useSharedValue(0), last = useRef(0), fin = useRef(false), calm = useCalm();
-  useEffect(() => { if (!calm) hint.value = withRepeat(withSequence(withTiming(1, {duration: 900, easing: EASE_IO}), withTiming(0, {duration: 900, easing: EASE_IO}), withDelay(1200, withTiming(0, {duration: 1}))), -1); return () => cancelAnimation(hint); }, []);
+  useEffect(() => { if (!calm) hint.value = withRepeat(withSequence(withTiming(1, {duration: 900, easing: EASE_IO}), withTiming(0, {duration: 900, easing: EASE_IO}), withDelay(1200, withTiming(0, {duration: 1}))), 2); return () => cancelAnimation(hint); }, []);
   const buzz = (u: number) => { const k = Math.floor(u * 8); if (k !== last.current) { last.current = k; hx.swell(u); play('tick', {rate: 0.7 + u * 0.7, vol: 0.7}); } };
   const done = () => { if (fin.current) return; fin.current = true; hx.win(); play('log'); onDone(); };
   const g = Gesture.Pan().minDistance(0).onBegin(() => { s0.value = x.value; }).onUpdate(e => { x.value = Math.max(0, Math.min(span, s0.value + e.translationX)); runOnJS(buzz)(x.value / span); }).onEnd(() => { if (x.value > span * 0.82) { x.value = withSpring(span, SPRING.settle); runOnJS(done)(); } else x.value = withSpring(0, SPRING.settle); });

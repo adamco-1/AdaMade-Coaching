@@ -1,20 +1,21 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View} from 'react-native';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
-import Animated, {SharedValue, runOnJS, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming} from 'react-native-reanimated';
+import Animated, {SharedValue, runOnJS, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming} from 'react-native-reanimated';
 import Svg, {Path, Rect} from 'react-native-svg';
-import {C, EASE_IO, F, LIGHTS, PAD, SPRING} from '../theme';
+import {C, EASE, EASE_IO, F, PAD, SPRING} from '../theme';
+import {lines, stage} from '../lib/glass';
 import {Ans, DAYS, buildPlan} from '../lib/data';
 import {hx} from '../lib/haptics';
 import {play} from '../lib/sound';
 import {tierOf, useApp} from '../lib/store';
 import {home} from '../nav';
 import {Commit, Round} from '../ui/bits';
-import {Cloud} from '../ui/Cloud';
-import {Icon} from '../ui/Icon';
+import {Icon, Mark} from '../ui/Icon';
+import {Glass} from '../ui/Glass';
 import {From, Light} from '../ui/Light';
 import {toast} from '../ui/fx';
-import {Bar, Btn, Metal, Morph, Pop, Press, Rise, Row, Sq, Txt, WEB, useCalm, useFrame} from '../ui/kit';
+import {Bar, Btn, Metal, Morph, Pop, Press, Rise, Row, Sq, THRU, Txt, WEB, useCalm, useFrame} from '../ui/kit';
 import {DAYN} from '../ui/sheets';
 import {HoldOrb, useBreath} from './Breathe';
 
@@ -25,17 +26,17 @@ const ASK: Record<string, Q> = {
   goal: {k: 'goal', t: 'What are you\nhere for?', b: 'Pick the one that matters most right now.', o: [['strength', 'Get stronger', 'Heavier lifts, fewer reps'], ['muscle', 'Build muscle', 'Add size and shape'], ['fat', 'Lose fat', 'Leaner, and still strong'], ['fitness', 'Get fitter', 'More stamina, more energy']]},
   level: {k: 'level', t: 'Where are you\nstarting from?', b: 'Be honest. It sets your first weeks.', o: [['beginner', 'New to it', 'Less than 6 months of training'], ['intermediate', 'Some experience', '6 months to 2 years'], ['advanced', 'Experienced', 'More than 2 years']]},
   kit: {k: 'kit', t: 'Where will\nyou train?', b: 'Every exercise is chosen to fit.', o: [['gym', 'Full gym', 'Bars, cables and machines'], ['home', 'Dumbbells at home', 'One pair is plenty'], ['body', 'Just my body', 'No equipment at all']]},
-  len: {k: 'len', t: 'How long is\na session?', b: 'Rest is included.', o: [['30', '30 minutes', 'Short and focused'], ['45', '45 minutes', 'The standard programme'], ['60', '60 minutes', 'Extra work at the end']]},
+  len: {k: 'len', t: 'How long is\na session?', b: 'Rest is included.', o: [['30', '30 minutes', 'Short and focused'], ['45', '45 minutes', 'The standard program'], ['60', '60 minutes', 'Extra work at the end']]},
   sleep: {k: 'sleep', t: 'How much do\nyou sleep?', b: 'Muscle is built at night.', o: [['low', 'Under 6 hours', 'We will start gently'], ['mid', '6 to 7 hours', 'Nearly there'], ['good', '7 hours or more', 'You recover well']]},
 };
 export function Welcome() {
   const s = useApp(), again = !!s.name, {w, h, top, bottom} = useFrame(), [st, setSt] = useState<Step>(again ? 'goal' : 'splash'), [a, setA] = useState<Ans>(s.ans), [picked, setPicked] = useState<Record<string, boolean>>({}), [name, setName] = useState(s.name), busy = useRef(false);
-  const i = FLOW.indexOf(st), go = (n: Step) => { busy.current = false; setSt(n); }, next = () => { if (st === 'plan' && again) { s.replan(a); toast('Your programme is updated.', 'check'); home(); return; } go(FLOW[i + 1]); }, prev = () => go(st === 'goal' && again ? 'goal' : i <= 0 ? 'hello' : st === 'plan' ? 'days' : FLOW[i - 1]);
+  const i = FLOW.indexOf(st), go = (n: Step) => { busy.current = false; setSt(n); }, next = () => { if (st === 'plan' && again) { s.replan(a); toast('Your program is updated.', 'check'); home(); return; } go(FLOW[i + 1]); }, prev = () => go(st === 'goal' && again ? 'goal' : i <= 0 ? 'hello' : st === 'plan' ? 'days' : FLOW[i - 1]);
   const end = () => { go('in'); setTimeout(() => { s.finishOnboarding(name.trim() || 'Friend', a, 7); home(); }, 1500); };
   const days = +a.days, from: From = st === 'build' ? 'bottom' : st === 'days' || st === 'in' || st === 'breath' ? 'full' : 'top', power = st === 'splash' ? 0.25 : st === 'hello' ? 1 : st === 'days' ? 0.34 + (days - 2) * 0.11 : st === 'build' ? 0.9 : st === 'plan' ? 0.9 : st === 'breath' ? 0.62 : st === 'in' ? 1 : 0.3 + i * 0.09;
   return (
     <KeyboardAvoidingView style={{flex: 1, backgroundColor: C.bg}} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Light tone={st === 'plan' ? 'done' : st === 'breath' ? 'rest' : st === 'days' ? (['tide', 'dusk', 'blossom', 'ember'] as const)[days - 2] : 'dusk'} h={h} from={from} power={power} quick={st === 'days' || st === 'in'} />
+      {st !== 'hello' && <Light tone={st === 'plan' ? 'done' : st === 'breath' ? 'rest' : st === 'days' ? (['tide', 'dusk', 'blossom', 'ember'] as const)[days - 2] : 'dusk'} h={h} from={from} power={power} quick={st === 'days' || st === 'in'}/>}
       {st === 'splash' ? <Splash done={() => go('hello')} /> : st === 'hello' ? <Hello go={() => { play('log'); go(again ? 'goal' : 'name'); }} /> : st === 'in' ? <View style={{flex: 1, justifyContent: 'center', paddingHorizontal: PAD}}><Metal center max={64} kind="white">{`Welcome\n${name.trim() || 'in'}`}</Metal></View> : st === 'build' ? <Build done={next} /> : (
         <View style={{flex: 1, paddingTop: top + 8, paddingBottom: Math.max(18, bottom)}}>
           <Row style={{gap: 16, height: 44, paddingHorizontal: PAD}}><Round n="back" label="Back" onPress={prev} bg="rgba(10,8,16,.36)" /><View style={{flex: 1}}><Bar v={(i + 1) / FLOW.length} from={i / FLOW.length} h={4} c="#fff" bg="rgba(255,255,255,.2)" /></View><View style={{width: 44}} /></Row>
@@ -62,15 +63,34 @@ function Splash({done}: {done: () => void}) {
     <Animated.View style={[S, a]}><Svg width={z} height={z} viewBox="0 0 120 120"><Rect x="14" y="32" width="18" height="56" rx="9" fill="#fff" /></Svg></Animated.View><Animated.View style={[S, b]}><Svg width={z} height={z} viewBox="0 0 120 120"><Rect x="88" y="32" width="18" height="56" rx="9" fill="#fff" /></Svg></Animated.View>
     <View style={S}><Svg width={z} height={z} viewBox="0 0 120 120"><AP d="M30 60C40.900 76 49.100 76 60 60S79.100 44 90 60" stroke="#fff" strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray="80 80" animatedProps={ap} /></Svg></View></View></View>;
 }
+/* The way in. A ball of glass waits at the foot of the screen. Pull it up and the light follows; the next headline can only be read through it.
+   Let go early and it all runs backwards. Past halfway it settles into a small round button, and only then do the choices appear. */
 function Hello({go}: {go: () => void}) {
-  const s = useApp(), {w, h, top, bottom} = useFrame(), R = LIGHTS.dusk.ramp;
-  return <View style={{flex: 1, paddingTop: top, paddingBottom: Math.max(18, bottom), paddingHorizontal: PAD}}>
-    <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}><Cloud shape="dumbbell" size={Math.min(w * 0.86, h * 0.42)} n={1900} cols={['#FFFFFF', R[4], '#FFFFFF', R[3], '#FFFFFF', R[4]]} /></View>
-    <Metal max={92} lh={0.9}>{'Strong,\nsoftly.'}</Metal><Rise d={300}><Txt size={17} c={C.soft} style={{marginTop: 14, lineHeight: 25}}>Calm coaching, one session at a time.</Txt></Rise>
-    <Rise d={420} style={{marginTop: 24, gap: 9}}><Btn title="Get started" onPress={go} /><Btn kind="dark" title="Look around as Sam, week 10" onPress={() => { s.startSample(); home(); }} /></Rise></View>;
+  const st = useApp(), {w, h, top, bottom} = useFrame(), calm = useCalm(), q = useMemo(() => stage(w, h, top), [w, h, top]), L = useMemo(() => lines(w, h, q.y1), [w, h, q]), [on, setOn] = useState(false), [plain, setPlain] = useState(false), once = useRef(false);
+  const x = useSharedValue(w / 2), y = useSharedValue(q.y0), s = useSharedValue(0), enter = useSharedValue(calm ? 1 : 0), ox = useSharedValue(0), oy = useSharedValue(0), past = useSharedValue(false), veil = useSharedValue(0);
+  useEffect(() => { enter.value = withDelay(60, withTiming(1, {duration: calm ? 1 : 1900, easing: EASE})); }, []);
+  useEffect(() => { x.value = w / 2; y.value = on ? q.y1 : q.y0; }, [q]);
+  const say = (up: boolean) => { hx[up ? 'firm' : 'soft'](); play(up ? 'pop1' : 'tick', {vol: 0.7}); }, land = () => { hx.win(); play('log', {vol: 0.8}); setOn(true); }, leave = () => { hx.soft(); setOn(false); };
+  const open = () => { if (once.current && on) return; once.current = true; if (calm) { veil.value = withSequence(withTiming(1, {duration: 150}), withDelay(60, withTiming(0, {duration: 220}))); setTimeout(() => { y.value = q.y1; s.value = 1; land(); }, 170); return; } play('whoosh', {vol: 0.5}); y.value = withTiming(q.y1, {duration: 1500, easing: EASE_IO}); s.value = withDelay(980, withSpring(1, SPRING.soft)); setTimeout(land, 1180); };
+  const g = Gesture.Pan().activeOffsetY([-5, 5]).activeOffsetX([-8, 8]).onStart(() => { ox.value = x.value; oy.value = y.value; past.value = on; if (on) s.value = withSpring(0.84, SPRING.soft); })
+    .onUpdate(e => { x.value = ox.value + e.translationX; y.value = Math.min(q.y0 + 26, oy.value + e.translationY); const p = (q.y0 - y.value) / (q.y0 - q.y1) > (on ? 0.4 : 0.56); if (p !== past.value) { past.value = p; runOnJS(say)(p); } })
+    .onEnd(e => { const p = (q.y0 - y.value) / (q.y0 - q.y1), up = on ? !(p < 0.4 || e.velocityY > 1400) : p > 0.56 || e.velocityY < -650, v = {velocity: e.velocityY}; x.value = withSpring(w / 2, {...SPRING.soft, velocity: e.velocityX}); y.value = withSpring(up ? q.y1 : q.y0, {...SPRING.soft, ...v}); s.value = withSpring(up ? 1 : 0, SPRING.soft); if (up !== on) runOnJS(up ? land : leave)(); });
+  const poke = () => { hx.soft(); play('pop2', {vol: 0.6}); if (!calm) s.value = withSequence(withTiming(0.9, {duration: 90}), withSpring(1, SPRING.joy)); };
+  const tap = Gesture.Tap().maxDistance(8).onEnd(e => { if (!on) runOnJS(open)(); else if (Math.hypot(e.x - w / 2, e.y - q.y1) < 56) runOnJS(poke)(); });
+  const hint = useAnimatedStyle(() => ({opacity: Math.max(0, enter.value * 3 - 2) * Math.max(0, 1 - ((q.y0 - y.value) / (q.y0 - q.y1)) * 7)})), mark = useAnimatedStyle(() => ({opacity: Math.max(0, s.value * 3 - 2), transform: [{translateX: x.value - w / 2}, {translateY: y.value - q.y1}, {scale: 0.7 + 0.3 * s.value}]})), vs = useAnimatedStyle(() => ({opacity: veil.value})), A = StyleSheet.absoluteFill;
+  return <View style={{flex: 1}}>
+    {plain ? <><Light tone="dusk" h={h} from={on ? 'top' : 'bottom'} power={0.9} /><View key={on ? 1 : 0} style={{position: 'absolute', left: PAD, right: PAD, top: on ? q.y1 + 60 : h * 0.2}}><Metal center max={56}>{on ? 'Start Making\n*Progress.*' : 'Stop Starting\nOver.'}</Metal></View></> : <Glass q={q} x={x} y={y} s={s} enter={enter} calm={calm} onFail={() => setPlain(true)} />}
+    <GestureDetector gesture={Gesture.Race(g, tap)}><View accessible accessibilityRole={on ? 'header' : 'button'} accessibilityLabel={on ? 'Start Making Progress.' : 'Stop Starting Over. Swipe up, or tap, to begin'} accessibilityActions={[{name: 'activate'}]} onAccessibilityAction={open} onAccessibilityTap={open} {...(WEB ? {tabIndex: on ? -1 : 0, onKeyDown: (e: any) => { if (!on && (e.nativeEvent.key === 'Enter' || e.nativeEvent.key === ' ')) { e.preventDefault(); open(); } }} : null) as any} style={[A, WEB && ({touchAction: 'none', cursor: on ? 'default' : 'grab', userSelect: 'none', outlineStyle: 'none'} as any)]} /></GestureDetector>
+    <Animated.View style={[{position: 'absolute', left: 0, right: 0, bottom: Math.max(26, bottom + 8), alignItems: 'center', pointerEvents: 'none'}, hint]}><Icon n="up" s={22} c="#fff" w={2.2} /><Txt v="med" c="rgba(255,255,255,.86)" style={{marginTop: 4}}>Swipe up to begin</Txt></Animated.View>
+    <Animated.View style={[{position: 'absolute', left: w / 2 - 20, top: q.y1 - 20, pointerEvents: 'none'}, mark]}><Mark s={40} bg={false} /></Animated.View>
+    {on && <View style={[THRU.fill, {justifyContent: 'flex-end', paddingHorizontal: PAD, paddingBottom: Math.max(18, bottom)}]}>
+      <View style={{position: 'absolute', left: PAD, right: PAD, top: L[3].y + L[3].size * 0.42, pointerEvents: 'none'}}><Rise soft d={420}><Txt center size={17} c={C.soft} style={{lineHeight: 25}}>Calm coaching, one session at a time.</Txt></Rise></View>
+      <Rise d={760} style={{gap: 9}}><Btn title="Get started" onPress={go} /><Btn kind="dark" title="Look around as Sam, week 10" onPress={() => { st.startSample(); home(); }} /></Rise></View>}
+    <Animated.View style={[A, {backgroundColor: C.bg, pointerEvents: 'none'}, vs]} />
+  </View>;
 }
 function Name({v, set, next}: {v: string; set: (s: string) => void; next: () => void}) {
-  return <View style={{flex: 1, paddingHorizontal: PAD}}><View style={{marginTop: 28}}><Metal max={36}>{'What should\nI call you?'}</Metal></View><View style={{flex: 1, justifyContent: 'center'}}><TextInput value={v} onChangeText={t => set(t.slice(0, 14))} placeholder="Your name" placeholderTextColor="rgba(248,246,253,.26)" accessibilityLabel="Your first name" autoCapitalize="words" autoCorrect={false} returnKeyType="done" onSubmitEditing={() => v.trim() && next()} style={[{fontFamily: F.wide, fontSize: 38, letterSpacing: -1.4, color: C.ink, width: '100%', height: 70}, WEB && ({outlineStyle: 'none'} as any)]} /><View style={{height: 1.5, backgroundColor: 'rgba(255,255,255,.22)'}} /></View><Btn title="Continue" disabled={!v.trim()} onPress={next} /></View>;
+  return <View style={{flex: 1, paddingHorizontal: PAD}}><View style={{marginTop: 28}}><Metal max={36}>{'What should\nI *call* you?'}</Metal></View><View style={{flex: 1, justifyContent: 'center'}}><TextInput value={v} onChangeText={t => set(t.slice(0, 14))} placeholder="Your name" placeholderTextColor="rgba(248,246,253,.26)" accessibilityLabel="Your first name" autoCapitalize="words" autoCorrect={false} returnKeyType="done" onSubmitEditing={() => v.trim() && next()} style={[{fontFamily: F.display, fontSize: 38, letterSpacing: -1.4, color: C.ink, width: '100%', height: 70}, WEB && ({outlineStyle: 'none'} as any)]} /><View style={{height: 1.5, backgroundColor: 'rgba(255,255,255,.22)'}} /></View><Btn title="Continue" disabled={!v.trim()} onPress={next} /></View>;
 }
 function Ask({q, v, pick}: {q: Q; v: string; pick: (v: string) => void}) {
   const {h} = useFrame(), sm = h < 740;
@@ -94,7 +114,7 @@ function Huge({k, x, gap, size}: {k: number; x: SharedValue<number>; gap: number
   return <Animated.View style={[{position: 'absolute', left: 0, right: 0, alignItems: 'center'}, st]}><Txt v="num" size={size} center style={{lineHeight: size * 1.05}}>{k}</Txt></Animated.View>;
 }
 
-/* light climbs from the floor while the programme is put together */
+/* light climbs from the floor while the program is put together */
 function Build({done}: {done: () => void}) {
   const {h} = useFrame(), T = ['Choosing\nyour lifts', 'Setting\nthe pace', 'Placing\nyour rest'], [k, setK] = useState(0);
   useEffect(() => { play('whoosh'); const t = [1, 2].map(n => setTimeout(() => { hx.firm(); play('tick', {rate: 0.8 + n * 0.2}); setK(n); }, n * 1400)); t.push(setTimeout(() => { hx.win(); play('win'); done(); }, 4300)); return () => t.forEach(clearTimeout); }, []);
@@ -102,8 +122,8 @@ function Build({done}: {done: () => void}) {
 }
 function Plan({a, go, again}: {a: Ans; go: () => void; again: boolean}) {
   const s = useApp(), p = buildPlan(a), T = tierOf(s), {h} = useFrame(), sm = h < 740;
-  return <View style={{flex: 1, paddingHorizontal: PAD}}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom: 14}}><View style={{marginTop: sm ? 14 : 36}}><Metal max={40} kind="mint">{`Your ${a.days} day\nprogramme`}</Metal><Rise d={160}><Txt c={C.soft} style={{marginTop: 10}}>{T.weeks} weeks, {+a.days * T.weeks} sessions. You can move any day later.</Txt></Rise></View>
-    <Sq r={36} fill="rgba(19,18,23,.86)" style={{paddingHorizontal: 18, paddingVertical: 4, marginTop: sm ? 16 : 26}}>{p.map((d, i) => <Rise key={d.name} i={i} d={260}><Row style={{gap: 16, paddingVertical: sm ? 13 : 16, borderTopWidth: i ? 1 : 0, borderColor: C.line}}><View style={{width: 30, height: 30, borderRadius: 30, backgroundColor: 'rgba(143,227,207,.16)', alignItems: 'center', justifyContent: 'center'}}><Txt v="num" size={14} c={C.mint}>{i + 1}</Txt></View><View style={{flex: 1}}><Txt v="h3">{d.name}</Txt><Txt v="small" c={C.faint} numberOfLines={1}>{d.ex.slice(0, 3).map(e => e.n).join(', ')}</Txt></View></Row></Rise>)}</Sq></ScrollView><Rise d={600}><Btn title={again ? 'Use this programme' : 'Use this plan'} onPress={go} /></Rise></View>;
+  return <View style={{flex: 1, paddingHorizontal: PAD}}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom: 14}}><View style={{marginTop: sm ? 14 : 36}}><Metal max={40} kind="mint">{`Your ${a.days} day\n*program*`}</Metal><Rise d={160}><Txt c={C.soft} style={{marginTop: 10}}>{T.weeks} weeks, {+a.days * T.weeks} sessions. You can move any day later.</Txt></Rise></View>
+    <Sq r={36} fill="rgba(19,18,23,.86)" style={{paddingHorizontal: 18, paddingVertical: 4, marginTop: sm ? 16 : 26}}>{p.map((d, i) => <Rise key={d.name} i={i} d={260}><Row style={{gap: 16, paddingVertical: sm ? 13 : 16, borderTopWidth: i ? 1 : 0, borderColor: C.line}}><View style={{width: 30, height: 30, borderRadius: 30, backgroundColor: 'rgba(143,227,207,.16)', alignItems: 'center', justifyContent: 'center'}}><Txt v="num" size={14} c={C.mint}>{i + 1}</Txt></View><View style={{flex: 1}}><Txt v="h3">{d.name}</Txt><Txt v="small" c={C.faint} numberOfLines={1}>{d.ex.slice(0, 3).map(e => e.n).join(', ')}</Txt></View></Row></Rise>)}</Sq></ScrollView><Rise d={600}><Btn title={again ? 'Use this program' : 'Use this plan'} onPress={go} /></Rise></View>;
 }
 function Breath({end}: {end: () => void}) {
   const {w, h} = useFrame(), sm = h < 740, B = useBreath(1, () => { hx.win(); play('glow'); end(); }), T = {idle: 'One breath first', in: 'Breathe in', full: 'Let go', out: 'Breathe out'}[B.ph], S = {idle: 'Press and hold as you breathe in', in: 'slowly, for four', full: 'and let it all out', out: 'softly, for six'}[B.ph];

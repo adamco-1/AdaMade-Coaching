@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {AppState, StyleSheet, View} from 'react-native';
 import {useFonts} from 'expo-font';
+import Animated, {useAnimatedStyle, useSharedValue, withTiming} from 'react-native-reanimated';
 import * as SplashScreen from 'expo-splash-screen';
 import {StatusBar} from 'expo-status-bar';
 import {DarkTheme, NavigationContainer} from '@react-navigation/native';
@@ -25,13 +26,19 @@ import {FxHost} from './src/ui/fx';
 import {Frame, WEB} from './src/ui/kit';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
-const FONTS = {Wide: require('./assets/fonts/Wide.ttf'), Onest: require('./assets/fonts/Onest-Regular.ttf'), OnestMedium: require('./assets/fonts/Onest-Medium.ttf'), OnestSemi: require('./assets/fonts/Onest-SemiBold.ttf'), OnestBold: require('./assets/fonts/Onest-Bold.ttf')};
+const FONTS = {FrauncesDisplay: require('./assets/fonts/FrauncesDisplay.ttf'), FrauncesNum: require('./assets/fonts/FrauncesNum.ttf'), FrauncesText: require('./assets/fonts/FrauncesText.ttf'), FrauncesItalic: require('./assets/fonts/FrauncesItalic.ttf'), Onest: require('./assets/fonts/Onest-Regular.ttf'), OnestMedium: require('./assets/fonts/Onest-Medium.ttf'), OnestSemi: require('./assets/fonts/Onest-SemiBold.ttf'), OnestBold: require('./assets/fonts/Onest-Bold.ttf')};
 const SCREENS: Record<TabId, React.ComponentType> = {home: Home, journey: Journey, progress: Progress};
 
+/* places on the tab bar sit beside each other, so they crossfade. Only going deeper slides. */
+function Pane({on, children}: {on: boolean; children: React.ReactNode}) {
+  const o = useSharedValue(on ? 1 : 0), st = useAnimatedStyle(() => ({opacity: o.value}));
+  useEffect(() => { o.value = on ? withTiming(1, {duration: 200}) : 0; }, [on]);
+  return <Animated.View style={[StyleSheet.absoluteFill, {display: on ? 'flex' : 'none'}, st]}>{children}</Animated.View>;
+}
 function Tabs() {
   const [tab, setTab] = useState<TabId>('home'), [seen, setSeen] = useState<TabId[]>(['home']);
   const set = (t: TabId) => { setSeen(s => (s.includes(t) ? s : [...s, t])); setTab(t); };
-  return <View style={{flex: 1, backgroundColor: C.bg}}>{seen.map(t => { const S = SCREENS[t]; return <View key={t} style={[StyleSheet.absoluteFill, {display: t === tab ? 'flex' : 'none'}]}><S /></View>; })}<Dock tab={tab} set={set} /></View>;
+  return <View style={{flex: 1, backgroundColor: C.bg}}>{seen.map(t => { const S = SCREENS[t]; return <Pane key={t} on={t === tab}><S /></Pane>; })}<Dock tab={tab} set={set} /></View>;
 }
 const nav = {...DarkTheme, colors: {...DarkTheme.colors, background: C.bg, card: C.bg, primary: C.lilac, text: C.ink, border: 'transparent'}};
 

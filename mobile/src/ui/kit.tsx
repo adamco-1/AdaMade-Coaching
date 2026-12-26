@@ -1,13 +1,13 @@
 import React, {createContext, useContext, useEffect, useId, useMemo, useRef, useState} from 'react';
 import {LayoutChangeEvent, Platform, Pressable, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewStyle} from 'react-native';
 import Animated, {FadeIn, FadeOut, SharedValue, cancelAnimation, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming} from 'react-native-reanimated';
-import Svg, {Defs, LinearGradient, Path, RadialGradient, Stop, Text as SvgText} from 'react-native-svg';
+import Svg, {Defs, LinearGradient, Path, RadialGradient, Stop, TSpan, Text as SvgText} from 'react-native-svg';
 import {C, EASE, F, GRAD, PAD, SPRING} from '../theme';
 import {hx} from '../lib/haptics';
 import {play} from '../lib/sound';
 import {squircle} from '../lib/squircle';
 import {useApp} from '../lib/store';
-import {fit} from '../lib/wide';
+import {fit, wide} from '../lib/wide';
 
 export const WEB = Platform.OS === 'web';
 /* layers that let touches through (compiled, because the web needs it that way) */
@@ -20,11 +20,11 @@ export const useUid = () => 'g' + useId().replace(/[^a-zA-Z0-9]/g, '');
 
 /* ---------- type ---------- */
 const V: Record<string, TextStyle> = {
-  hero: {fontFamily: F.wide, fontSize: 36, lineHeight: 38, letterSpacing: -1.3},
-  h1: {fontFamily: F.wide, fontSize: 27, lineHeight: 31, letterSpacing: -0.9},
-  h2: {fontFamily: F.wide, fontSize: 20, lineHeight: 25, letterSpacing: -0.6},
+  hero: {fontFamily: F.display, fontSize: 40, lineHeight: 43, letterSpacing: -1.1},
+  h1: {fontFamily: F.display, fontSize: 30, lineHeight: 35, letterSpacing: -0.75},
+  h2: {fontFamily: F.text, fontSize: 22, lineHeight: 27, letterSpacing: -0.4},
   h3: {fontFamily: F.semi, fontSize: 17, lineHeight: 23, letterSpacing: -0.2},
-  num: {fontFamily: F.wide, fontSize: 34, lineHeight: 38, letterSpacing: -1.2, fontVariant: ['tabular-nums']},
+  num: {fontFamily: F.num, fontSize: 38, lineHeight: 42, letterSpacing: -1.1},
   body: {fontFamily: F.body, fontSize: 16, lineHeight: 23},
   med: {fontFamily: F.med, fontSize: 16, lineHeight: 22},
   small: {fontFamily: F.body, fontSize: 14, lineHeight: 20},
@@ -33,26 +33,31 @@ const V: Record<string, TextStyle> = {
   cap: {fontFamily: F.semi, fontSize: 11.5, lineHeight: 15, letterSpacing: 0.9, textTransform: 'uppercase'},
   btn: {fontFamily: F.semi, fontSize: 17, lineHeight: 22, letterSpacing: -0.2},
 };
-const TRACK: Record<string, number> = {hero: -0.036, h1: -0.034, h2: -0.03, num: -0.036};
+const TRACK: Record<string, number> = {hero: -0.028, h1: -0.025, h2: -0.018, num: -0.028};
 export function Txt({v = 'body', c = C.ink, size, center, style, ...p}: TextProps & {v?: string; c?: string; size?: number; center?: boolean}) {
   return <Text allowFontScaling={false} {...p} style={[V[v], {color: c}, size ? {fontSize: size, lineHeight: Math.round(size * (TRACK[v] ? 1.1 : 1.34)), ...(TRACK[v] ? {letterSpacing: size * TRACK[v]} : null)} : null, center && {textAlign: 'center'}, style]} />;
 }
-/* brushed metal headline: capitals that run from white to grey, always sized to fit the line */
-const METAL = {ink: ['#FFFFFF', '#E9E6F1', '#9E99AD'], gold: ['#FFF9E6', '#FFE3A3', '#D79A74'], mint: ['#FFFFFF', '#D6FFF1', '#74C9B6'], dark: ['#0B0812', '#0B0812', '#2A2440'], white: ['#FFFFFF', '#FFFFFF', '#F3EFFF']};
-export function Metal({children, max = 50, width, center, kind = 'ink', d = 0, still, lh = 0.95, caps = true}: {children: string; max?: number; width?: number; center?: boolean; kind?: keyof typeof METAL; d?: number; still?: boolean; lh?: number; caps?: boolean}) {
-  const f = useFrame(), id = useUid(), W = width || f.w - PAD * 2, lines = (caps ? children.toUpperCase() : children).split('\n'), size = fit(lines, W, max), M = METAL[kind], H = Math.ceil(size * lh), box = Math.ceil(size * 1.2);
-  return <View accessible accessibilityRole="header" accessibilityLabel={children.replace(/\n/g, ' ')} style={{alignItems: center ? 'center' : 'flex-start', width: W}}>{lines.map((l, i) => {
-    const t = WEB ? <Txt v="hero" numberOfLines={1} style={[{fontSize: size, lineHeight: box, height: box, letterSpacing: size * -0.036, paddingRight: size * 0.06}, {backgroundImage: `linear-gradient(104deg,${M[0]} 8%,${M[1]} 46%,${M[2]} 100%)`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', overflow: 'visible', whiteSpace: 'pre'} as any]}>{l}</Txt>
-      : <Svg width={W} height={box}><Defs><LinearGradient id={id + i} x1="0" y1="0" x2="1" y2=".3">{M.map((c, k) => <Stop key={k} offset={[0.05, 0.46, 1][k]} stopColor={c} />)}</LinearGradient></Defs><SvgText x={center ? W / 2 : 0} y={size * 0.95} textAnchor={center ? 'middle' : 'start'} fontFamily={F.wide} fontSize={size} letterSpacing={size * -0.036} fill={`url(#${id + i})`}>{l}</SvgText></Svg>;
-    return <View key={i} style={{height: H, justifyContent: 'center'}}><View style={{height: box, marginVertical: -(box - H) / 2}}>{still ? t : <Rise d={d + i * 90} y={16} soft>{t}</Rise>}</View></View>; })}</View>;
+/* The headline: calm serif, sized to fit the line, with a soft fall of light across it. Put a word between *stars* for the italic. */
+const METAL = {ink: ['#FFFFFF', '#F4F1FA', '#BDB7CC'], gold: ['#FFF9E6', '#FFE3A3', '#E3B184'], mint: ['#FFFFFF', '#DDFFF3', '#8AD9C6'], dark: ['#0B0812', '#0B0812', '#2A2440'], white: ['#FFFFFF', '#FFFFFF', '#F3EFFF']};
+/* a line as words, and each word as plain and italic pieces */
+const words = (l: string) => { let it = false; return l.split(' ').map(w => { const o: {t: string; it: boolean}[] = []; w.split('*').forEach((t, i) => { if (i) it = !it; if (t) o.push({t, it}); }); return o; }); };
+const mixHex = (a: string, b: string, k: number) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+const along = (M: string[], u: number) => (u < 0.5 ? mixHex(M[0], M[1], u * 2) : mixHex(M[1], M[2], u * 2 - 1));
+export function Metal({children, max = 50, width, center, kind = 'ink', d = 0, still, lh = 1.03}: {children: string; max?: number; width?: number; center?: boolean; kind?: keyof typeof METAL; d?: number; still?: boolean; lh?: number}) {
+  const f = useFrame(), id = useUid(), W = width || f.w - PAD * 2, lines = children.split('\n'), size = fit(lines, W, max * 1.12), M = METAL[kind], H = Math.ceil(size * lh), box = Math.ceil(size * 1.4), ls = size * -0.028, pad = size * 0.16, sp = wide(' ', size); let n = 0;
+  return <View accessible accessibilityRole="header" accessibilityLabel={children.replace(/\n/g, ' ').replace(/\*/g, '')} style={{alignItems: center ? 'center' : 'flex-start', width: W}}>{lines.map((l, i) => { const ws = words(l), tot = Math.max(1, wide(l, size)); let at = 0;
+    return <View key={i} style={{height: H, flexDirection: 'row', alignItems: 'center'}}>{ws.map((P, j) => { const txt = P.map(q => q.t).join(''), ww = wide(txt, size), c0 = along(M, Math.min(1, at / tot)), c1 = along(M, Math.min(1, (at + ww) / tot)), key = id + i + '_' + j; at += ww + sp;
+      const t = WEB ? <Txt v="hero" style={[{fontSize: size, lineHeight: box, height: box, letterSpacing: ls, paddingHorizontal: pad}, {backgroundImage: `linear-gradient(100deg,${c0},${c1})`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', whiteSpace: 'pre'} as any]}>{P.map((q, k) => (q.it ? <Text key={k} style={{fontFamily: F.italic}}>{q.t}</Text> : q.t))}</Txt>
+        : <Svg width={ww + pad * 2} height={box}><Defs><LinearGradient id={key} x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor={c0} /><Stop offset="1" stopColor={c1} /></LinearGradient></Defs><SvgText x={pad} y={size * 1.02} fontFamily={F.display} fontSize={size} letterSpacing={ls} fill={`url(#${key})`}>{P.map((q, k) => <TSpan key={k} fontFamily={q.it ? F.italic : F.display}>{q.t}</TSpan>)}</SvgText></Svg>;
+      return <View key={j} style={{height: box, marginVertical: -(box - H) / 2, marginLeft: -pad + (j ? sp : 0), marginRight: -pad}}>{still ? t : <Rise d={d + n++ * 85} y={8}>{t}</Rise>}</View>; })}</View>; })}</View>;
 }
 
 /* ---------- touch ---------- */
-export function Press({children, onPress, onLongPress, style, scale = 0.97, sound = 'tap', haptic = 'tap', disabled, label, role = 'button', selected, hit = 0, wrap}: {wrap?: StyleProp<ViewStyle>; children: React.ReactNode; onPress?: () => void; onLongPress?: () => void; style?: StyleProp<ViewStyle>; scale?: number; sound?: 'tap' | 'tick' | null; haptic?: 'tap' | 'soft' | 'firm' | 'tick' | null; disabled?: boolean; label?: string; role?: any; selected?: boolean; hit?: number}) {
+export function Press({children, onPress, onLongPress, style, scale = 0.98, sound = 'tap', haptic = 'tap', disabled, label, role = 'button', selected, hit = 0, wrap}: {wrap?: StyleProp<ViewStyle>; children: React.ReactNode; onPress?: () => void; onLongPress?: () => void; style?: StyleProp<ViewStyle>; scale?: number; sound?: 'tap' | 'tick' | null; haptic?: 'tap' | 'soft' | 'firm' | 'tick' | null; disabled?: boolean; label?: string; role?: any; selected?: boolean; hit?: number}) {
   const p = useSharedValue(0), st = useAnimatedStyle(() => ({transform: [{scale: 1 - (1 - scale) * p.value}]}));
   return (
     <Pressable accessibilityRole={role} accessibilityLabel={label} accessibilityState={{disabled, selected}} disabled={disabled} hitSlop={hit} style={wrap}
-      onPressIn={() => { p.value = withTiming(1, {duration: 90}); if (haptic && !WEB) hx[haptic](); }} onPressOut={() => { p.value = withSpring(0, SPRING.press); }}
+      onPressIn={() => { p.value = withTiming(1, {duration: 30}); if (haptic && !WEB) hx[haptic](); }} onPressOut={() => { p.value = withSpring(0, SPRING.press); }}
       onPress={onPress ? () => { if (WEB && haptic) hx[haptic](); if (sound) play(sound); onPress(); } : undefined} onLongPress={onLongPress}>
       <Animated.View style={[style, st]}>{children}</Animated.View>
     </Pressable>

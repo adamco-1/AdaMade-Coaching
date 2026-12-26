@@ -26,11 +26,11 @@ export const GRP6: [string, string, string, string[]][] = [
 export type TierId = 'essential' | 'transform' | 'vip';
 export const TIERS = [
   {id: 'essential' as TierId, name: 'Essential', role: 'For self-starters who want a plan that works and someone keeping them on track.', w: 19, mo: 61, weeks: 12, texts: 2, reviews: 0, call: 0,
-    items: ['A 12-week programme written for your goal and equipment', 'Programme updated every month as you progress', 'Check-in texts from me twice a week']},
+    items: ['A 12-week program written for your goal and equipment', 'Program updated every month as you progress', 'Check-in texts from me twice a week']},
   {id: 'transform' as TierId, name: 'The Transformation', role: 'For people who want a coach watching their form and adjusting their plan every week.', w: 39, mo: 125, weeks: 16, texts: 4, reviews: 3, call: 10,
-    items: ['A 16-week programme, fully personalised', 'Check-in texts four times a week', 'A new ASMR coaching message every week', '3 video form checks a month', 'Weekly 10-minute 1:1 video check-in, in ASMR style']},
+    items: ['A 16-week program, fully personalised', 'Check-in texts four times a week', 'A new ASMR coaching message every week', '3 video form checks a month', 'Weekly 10-minute 1:1 video check-in, in ASMR style']},
   {id: 'vip' as TierId, name: 'VIP ASMR Experience', role: 'My full attention, for the fastest progress. Training, nutrition, sleep and mindset, all coached 1:1.', w: 49, mo: 157, weeks: 16, texts: 4, reviews: 8, call: 30,
-    items: ['Programme updated every 2 weeks', 'Personalised calorie and protein targets', 'Sleep, lifestyle and mindset coaching', 'Priority messaging with me', 'Personalised ASMR audio for motivation and sleep', '8 video form checks a month', 'Feedback on every form check within 24 hours', 'Weekly 30-minute 1:1 video call, in ASMR style']},
+    items: ['Program updated every 2 weeks', 'Personalised calorie and protein targets', 'Sleep, lifestyle and mindset coaching', 'Priority messaging with me', 'Personalised ASMR audio for motivation and sleep', '8 video form checks a month', 'Feedback on every form check within 24 hours', 'Weekly 30-minute 1:1 video call, in ASMR style']},
 ];
 export type Drop = {n: string; bg: [string, string]; i: string; t: string; b: string};
 export const DROPS: Drop[] = [

@@ -25,7 +25,10 @@ export const C = {
 export const GRAD = [C.violet, C.aqua, C.peach] as const;
 
 export const F = {
-  wide: 'Wide',
+  display: 'FrauncesDisplay' /* the calm serif from the website, for headlines */,
+  num: 'FrauncesNum' /* the same, with figures of equal width */,
+  text: 'FrauncesText' /* a little stronger, for small titles */,
+  italic: 'FrauncesItalic' /* one soft word in a headline */,
   body: 'Onest',
   med: 'OnestMedium',
   semi: 'OnestSemi',
