@@ -20,49 +20,30 @@ vec3 tx(sampler2D t,vec2 p){return texture(t,vec2(p.x/uRes.x,1.-p.y/uRes.y)).rgb
 const SCENE = HEAD + `uniform float uMix,uCell,uIns;uniform sampler2D uA,uB,uM,uX,uF;uniform vec3 uS1,uS2,uHand,uLampC;
 uniform vec3 uCs;                     /* tile: width, height, corner */
 uniform vec4 uLamp;                   /* x, y, power, radius */
-uniform mat3 uH[3];uniform vec4 uC[3],uD[3],uE[3],uBb[3],uP[3]; /* uP: place, fold, how soft the fold is */
-/* ways to put a tile away. 0 fold, 1 lantern, 2 scroll, 3 silk, 4 ribbon. uP.zw and uE.w hold the shape, see WAYS in scenes.ts */
-uniform float uWay;
-/* q: the place on the sheet. n: how the sheet leans there. j: how much it is seen from the side. bk: you see its back. cv: soft edge of a round shape. sh: shade of a roll that lies on it */
-struct Hit{vec2 q;vec2 n;float j;float bk;float cv;float sh;};
+uniform mat3 uH[3];uniform vec4 uC[3],uD[3],uE[3],uBb[3],uP[3]; /* uP: place, where the roll stands, how thick it is. uE.w: the way it rolls */
+/* q: the place on the sheet. n: how the sheet leans there. j: how much it is seen from the side. bk: you see its back. cv: soft edge of the roll. sh: shade. un: the sheet is rolled away here, so you see what lies under it */
+struct Hit{vec2 q;vec2 n;float j;float bk;float cv;float sh;float un;};
 vec3 eye(int i,vec2 p,out vec3 o){o=uH[i]*vec3(0.,0.,-1100.);return uH[i]*vec3(p-uP[i].xy,1100.);}
 vec2 turn(vec2 v,vec2 e){return vec2(dot(v,e),dot(v,vec2(-e.y,e.x)));}
+/* where the eye meets the paper at p. The paper is flat up to the line F, and there it rolls up towards you on a roll with radius r, so that you see its foil back */
 bool meet(int i,vec2 p,out Hit h){
-  vec3 o,d=eye(i,p,o);float t=-o.z/d.z;h=Hit(o.xy+t*d.xy,vec2(0.),1.,0.,1.,0.);if(t<=0.)return false;
-  float F=uP[i].z,r=uP[i].w;vec2 hs=uCs.xy*.5;
-  if(uWay<.5){ /* a soft fold down the middle */
-    if(abs(F)<.004)return true;float R=r/F,u=h.q.x,k=1.,z=0.,th=0.;
-    for(int n=0;n<6;n++){float v=clamp(u,-r,r);th=F*v/r;float c=cos(th),s=sin(th);z=R*(1.-c)+(u-v)*s;k=c*d.z-s*d.x;if(n<5)u-=clamp(((R*s+(u-v)*c-o.x)*d.z-(z-o.z)*d.x)/k,-70.,70.);}
-    t=(z-o.z)/d.z;h.q=vec2(u,o.y+t*d.y);h.n=vec2(th,0.);h.j=min(abs(d.z/k),4.);return t>0.;}
-  vec2 e=vec2(cos(uE[i].w),sin(uE[i].w));
-  if(uWay<1.5){ /* the sheet wraps round a column of air until its two sides meet behind */
-    if(F<.004)return true;float R=hs.x/F;o.xy=turn(o.xy,e);d.xy=turn(d.xy,e);
-    vec2 a=vec2(o.x,o.z-R),b=d.xz;float A=dot(b,b),B=dot(a,b),C=o.x*o.x+o.z*o.z-2.*o.z*R,D=B*B-A*C,away=abs(a.x*b.y-a.y*b.x)/sqrt(A);
-    h.cv=smoothstep(-.6,.6,(R-away)*uE[i].x);if(h.cv<=0.)return false;t=C/(-B+sqrt(max(D,0.)));
-    vec2 P=o.xz+t*b;float f=atan(P.x,R-P.y);h.q=turn(vec2(R*f,o.y+t*d.y),vec2(e.x,-e.y));h.n=f*e;h.j=clamp(1./max(cos(f),.05),1.,6.);return true;}
-  if(uWay<2.5){ /* it rolls up from one side, towards you, so that you see its foil back. F: where the roll starts, r: its radius */
-    if(F>330.)return true;o.xy=turn(o.xy,e);d.xy=turn(d.xy,e);vec2 k=vec2(e.x,-e.y),a=vec2(o.x-F,o.z+r),b=d.xz;float A=dot(b,b),B=dot(a,b),D=B*B-A*(dot(a,a)-r*r);
-    if(D>0.){float s=sqrt(D);for(int n=0;n<2;n++){float T=(-B+(n==0?-s:s))/A;vec2 P=a+T*b;float f=atan(P.x,P.y);if(f<0.)f+=6.28318;vec2 q=turn(vec2(F+r*f,o.y+T*d.y),k);if(sq(q,hs,uCs.z)<.4){h.q=q;h.n=(n==0?f-3.14159:f)*e;h.bk=n==0?1.:0.;h.j=clamp(r/max(sqrt(D/A),1.),1.,6.);h.cv=1.;h.sh=n==0?0.:.55;return true;}}}
-    float u=o.x+t*d.x;if(u>F)return false;h.sh=.6*exp(-(F-u)/(r*.9));return true;}
-  if(uWay<3.5){ /* cloth: waves that run across it while it moves, deeper at the foot than at the top */
-    if(F<.004)return true;float K=.062,z=0.,S=F,w=0.,x=0.,y=0.;for(int n=0;n<8;n++){t=(z-o.z)/d.z;x=o.x+t*d.x;y=o.y+t*d.y;S=F*(.72+.28*y/hs.y);w=K*x+r+y*.011;z=S/K*sin(w);}
-    float w0=r+y*.011,g=1.+S*S*.25;h.q=vec2(x*g+S*S/(8.*K)*(sin(2.*w)-sin(2.*w0)),y+S*5.*cos(w));float th=atan(S*cos(w));h.n=vec2(th,.12*S*sin(w));h.j=clamp(g/max(cos(th),.2),1.,5.);return t>0.;}
-  /* a ribbon: the top turns one way and the foot the other way, round a line down the middle. F: how far it twists, r: how far all of it turns */
-  if(F<.004&&abs(r)<.004)return true;float a=.86,g0=0.;for(int n=0;n<10;n++){float b=.86+.031*float(n);vec3 P=o+b*d;float th=r+F*clamp(P.y/hs.y,-1.,1.),g1=P.x*sin(th)-P.z*cos(th);
-    if(n>0&&g0*g1<=0.){float lo=a,hi=b,gl=g0;for(int m=0;m<5;m++){t=(lo+hi)*.5;P=o+t*d;th=r+F*clamp(P.y/hs.y,-1.,1.);float g=P.x*sin(th)-P.z*cos(th);if(g*gl<=0.)hi=t;else{lo=t;gl=g;}}
-      vec3 A=o+lo*d,B=o+hi*d;float ta=r+F*clamp(A.y/hs.y,-1.,1.),tb=r+F*clamp(B.y/hs.y,-1.,1.),x=A.x*sin(ta)-A.z*cos(ta),y=B.x*sin(tb)-B.z*cos(tb);t=mix(lo,hi,clamp(x/(abs(x-y)<1e-5?1e-5:x-y),0.,1.));P=o+t*d;th=r+F*clamp(P.y/hs.y,-1.,1.);
-      float u=P.x*cos(th)+P.z*sin(th),k=d.x*sin(th)-d.z*cos(th);if(abs(u)<hs.x+1.){h.q=vec2(u,P.y);h.n=vec2(th,F*u/hs.y);h.j=clamp(abs(d.z/k),1.,5.);if(k>0.){h.bk=1.;h.n.x-=3.14159*sign(th);}return true;}}
-    a=b;g0=g1;}return false;}
+  vec3 o,d=eye(i,p,o);float t=-o.z/d.z;h=Hit(o.xy+t*d.xy,vec2(0.),1.,0.,1.,0.,0.);if(t<=0.)return false;
+  float F=uP[i].z,r=uP[i].w;if(F>900.)return true;vec2 hs=uCs.xy*.5,e=vec2(cos(uE[i].w),sin(uE[i].w)),k=vec2(e.x,-e.y);float u=dot(h.q,e);
+  bool in0=uD[i].w<.5||sq(h.q,hs,uCs.z)<-1.6; /* when a tile shows its other side, the roll stays inside the outline */
+  o.xy=turn(o.xy,e);d.xy=turn(d.xy,e);vec2 a=vec2(o.x-F,o.z+r),b=d.xz;float A=dot(b,b),B=dot(a,b),D=B*B-A*(dot(a,a)-r*r),lim=dot(hs,abs(e));
+  if(D>0.&&in0){float s=sqrt(D);for(int n=0;n<2;n++){float T=(-B+(n==0?-s:s))/A;vec2 P=a+T*b;float f=atan(P.x,P.y);if(f<0.)f+=6.28318;vec2 q=turn(vec2(F+r*f,o.y+T*d.y),k);
+    if(sq(q,hs,uCs.z)<.4){h.q=q;h.n=(n==0?f-3.14159:f)*e;h.bk=n==0?1.:0.;h.j=clamp(r/max(sqrt(D/A),1.),1.,6.);h.sh=n==0?0.:.5;return true;}}}
+  float in1=smoothstep(-lim,-lim+30.,F);if(u>F){h.un=1.;h.sh=.42*in1*exp(-(u-F-r*.6)/(r*1.3));}else h.sh=.42*exp(-(F-u)/(r*.9));return true;}
 /* a foil tile: paper, foil lines that catch the light, an engraved figure, ink and handwriting */
 vec4 tile(int i,vec2 p,float ins){
   vec4 C=uC[i],D=uD[i],E=uE[i];vec4 bb=uBb[i];
   if(C.y<.002||p.x<bb.x||p.y<bb.y||p.x>bb.z||p.y>bb.w)return vec4(0.);
-  Hit h;if(!meet(i,p,h))return vec4(0.);vec2 q=h.q;float th=length(h.n)*(h.n.x<0.?-1.:1.),jx=h.j;bool rev=h.bk>.5;
+  Hit h;if(!meet(i,p,h)||(h.un>.5&&D.w<.5))return vec4(0.);vec2 q=h.q;float th=length(h.n)*(h.n.x<0.?-1.:1.),jx=h.j;bool rev=h.bk>.5;
   vec2 hs=uCs.xy*.5;float bl=C.z,d=sq(q,hs,uCs.z),px=(hs.x-abs(q.x)<hs.y-abs(q.y)?jx:1.)/E.x,w=.5*px+bl*9.,a=1.-smoothstep(-w,w,d);a*=h.cv;if(a<=0.)return vec4(0.);
-  float back=D.w;vec2 t=D.xy+h.n*.8,n=q/uCs.xy,cq=vec2(q.x*(1.-2.*back),q.y);
+  vec2 t=D.xy+h.n*.8,n=q/uCs.xy,cq=q;
   vec3 c=mix(uS1,uS2,clamp(n.y+.5+n.x*.35-t.y*.35,0.,1.));
   vec2 cell=vec2(mod(C.x,4.),floor(C.x/4.)),cu=clamp(vec2(cq.x/uCs.x+.5,(cq.y+hs.y)/uCell),.003,.997),uv=(cell+cu)/vec2(4.,2.);
-  bool in2=back>.5;float lod=bl*4.6+(uWay>.5?log2(jx)*.8:0.);
+  bool in2=h.un>.5;float lod=bl*4.6+log2(jx)*.8;
   /* the light stands still in the room, so its reflection runs over the tile when the tile turns */
   vec2 a1=(n-vec2(.35,-.10)-t*vec2(.75,.6))*vec2(3.0,3.4),a2=(n-vec2(-.40,.0)-t*vec2(.55,.7))*vec2(4.2,4.2),a3=(n-vec2(.02,-.44)-t*vec2(.95,.5))*vec2(4.4,5.6);
   float m=1.15*exp(-dot(a1,a1))+.9*exp(-dot(a2,a2))+.8*exp(-dot(a3,a3)),lit=C.w;
@@ -74,7 +55,7 @@ vec4 tile(int i,vec2 p,float ins){
   ln=mix(ln,.45,smoothstep(0.,.3,bl));vec3 fo=pal(hu+m*.10);
   /* the lines run right up to the outline, and stop under it */
   float k=in2?.22:1.,L=ln*m*lit*k*area*(1.-smoothstep(-1.9,-1.1,d)),S=m*(.35+.65*lit)*k*area;
-  c+=fo*(L*1.25+S*(.20+.5*bl)*lit+S*.04);if(rev)c=mix(uS1,uS2,.3)+fo*(.10+.34*ln)*(.45+.9*m);
+  c+=fo*(L*1.25+S*(.20+.5*bl)*lit+S*.04);if(rev)c=mix(uS1,uS2,.3)+fo*(.08+.24*ln)*(.45+.7*m);
   /* the engraved figure sits a little above the paper, so it moves less than the foil */
   if(E.y>-.5&&!in2&&!rev){vec2 fq=cq+t*vec2(-7.,-5.);vec2 fu=vec2((E.y+clamp(fq.x/uCs.x+.5,.004,.996))/4.,clamp((fq.y+hs.y)/uCell,.004,.996));vec4 f=textureLod(uF,fu,lod);
     float cov=f.a*(1.-smoothstep(208.,292.,fq.y+hs.y))*smoothstep(.0,.03,.5-abs(fq.x/uCs.x)),tn=f.a>.01?f.r/f.a:0.;
@@ -87,28 +68,23 @@ vec4 tile(int i,vec2 p,float ins){
   c=mix(c,uInk,M.r);float rv=smoothstep(0.,9.,D.z*E.z+14.-(cq.x+hs.x)+(cq.y+hs.y-330.)*.35);c=mix(c,in2?uAcc:uHand,M.g*(in2?1.:rv));
   /* the edge catches the same light */
   float sw=n.x*.8+n.y*.45-t.x*1.5+.62;c+=.055*exp(-sw*sw*26.);
-  /* bent paper: the half that looks at the lamp is lighter, the other one lies in its own shade, and the fold is worn a little */
-  float F=uP[i].z,side=clamp((uP[i].x-uLamp.x)/110.,-1.,1.);
-  if(uWay<.5)c+=mix(uInk,fo,.5)*.16*smoothstep(.25,.8,abs(F))*exp(-q.x*q.x/2.2)*(in2?0.:1.);
-  if(uWay>.5&&uWay<1.5){float g=smoothstep(.7,2.9,F),e=max(cos(th),0.);c*=1.-.62*(1.-e)*(1.-.4*g)-.2*sin(th)*side*(1.-g);c=c*(1.+.55*g*e)+uLampC*g*(.05+.17*e*e)*(1.-.35*n.y*n.y*4.);} /* a lantern is lit from inside */
-  else if(rev)c*=.38+.62*pow(max(cos(th-.35),0.),.8);
-  else c*=1.-.42*(1.-cos(th))-.46*sin(th)*side;
+  /* bent paper: the back of the roll catches the lamp on top, and the sheet under it lies in its shade */
+  if(rev)c*=.42+.58*pow(max(cos(th-.35),0.),.8);else c*=1.-.42*(1.-cos(th));
   c*=1.-h.sh;
   /* the outline lies on top of everything that is printed on the tile */
   float rim=1.-smoothstep(.55*px,1.25*px+bl*8.,abs(d+.95)),g1=max(dot(normalize(q/hs+1e-4),normalize(vec2(.75,-.65)+t*1.4)),0.);
   c=mix(c,mix(uS1,uS2,.35)+mix(uInk,fo,.35)*(.30+.62*g1*g1*g1),rim*(1.-.6*min(bl*1.4,1.)));
   return vec4(c*a,a)*C.y;
 }
-/* how wide a tile that is put away still is, for its shadow */
-float wide(int i){float F=uP[i].z;return uWay<.5?cos(F):uWay<1.5?(F<.01?1.:sin(min(F,1.5708))/F):uWay<2.5?clamp(F/uCs.x+.5,.1,1.):uWay<3.5?1./(1.+F*F*.25):max(cos(uP[i].w),.25);}
+/* how much of a tile is still flat, for its shadow */
+float wide(int i){return uD[i].w>.5?1.:clamp(uP[i].z/uCs.x+.5,.1,1.);}
 vec3 page(vec2 p,float ins){vec2 q=clamp(p/uRes,.0005,.9995);vec3 a=texture(uA,q).rgb;if(ins<.5&&uMix<=0.)return a;return mix(a,texture(uB,q).rgb,ins>.5?1.:uMix);}
 vec3 scene(vec2 p,float ins){
   vec3 c=page(p,ins);float l=0.;
   if(uLamp.z>0.){vec2 v=p-uLamp.xy;l=uLamp.z*exp(-dot(v,v)/(uLamp.w*uLamp.w));c=c*(1.+l*.85)+uLampC*l*.20;}
   for(int i=0;i<3;i++){
     if(uC[i].y<.002)continue;vec4 bb=uBb[i];if(p.x<bb.x-60.||p.x>bb.z+60.||p.y>bb.w+80.||p.y<bb.y-60.)continue;
-    vec3 o,h=eye(i,p-vec2(0.,20.),o);float t=-o.z/h.z;if(t>0.){float s=(1.-smoothstep(-34.,46.,sq(o.xy+t*h.xy-vec2(uWay>1.5&&uWay<2.5?-cos(uE[i].w)*(uCs.x*.5-min(uP[i].z,uCs.x*.5))*.5:0.,0.),uCs.xy*.5*vec2(wide(i),1.),uCs.z*min(1.,wide(i)*1.4))))*uC[i].y*(1.-uC[i].z);c*=mix(vec3(1.),uShade,s*.8);}
-    if(uWay>.5&&uWay<1.5){vec2 v=(p-uP[i].xy)*vec2(1.,.62);c+=uLampC*.26*smoothstep(1.2,2.9,uP[i].z)*uC[i].y*exp(-dot(v,v)/7200.);}
+    vec3 o,h=eye(i,p-vec2(0.,20.),o);float t=-o.z/h.z;if(t>0.){float s=(1.-smoothstep(-34.,46.,sq(o.xy+t*h.xy+vec2(cos(uE[i].w)*uCs.x*.5*(1.-wide(i)),0.),uCs.xy*.5*vec2(wide(i),1.),uCs.z*min(1.,wide(i)*1.4))))*uC[i].y*(1.-uC[i].z);c*=mix(vec3(1.),uShade,s*.8);}
     vec4 q=tile(i,p,ins);
     if(uLamp.z>0.)q.rgb*=.80+.62*l;c=c*(1.-q.a)+q.rgb;}
   return c;
@@ -184,5 +160,5 @@ export const place = ({x, y, rx = 0, ry = 0, rz = 0, s = 1}: Pose, w: number, h:
   const m = [c1[0] * s * D, c2[0] * s * D, 0, c1[1] * s * D, c2[1] * s * D, 0, c1[2] * s, c2[2] * s, D]; /* the nearer side is larger */
   const c3 = [c1[1] * c2[2] - c1[2] * c2[1], c1[2] * c2[0] - c1[0] * c2[2], c1[0] * c2[1] - c1[1] * c2[0]];
   let bb = [1e9, 1e9, -1e9, -1e9]; for (const [u, v] of [[-w, -h], [w, -h], [w, h], [-w, h]]) { const X = m[0] * u / 2 + m[1] * v / 2, Y = m[3] * u / 2 + m[4] * v / 2, Z = m[6] * u / 2 + m[7] * v / 2 + m[8], px = x + X / Z, py = y + Y / Z; bb = [Math.min(bb[0], px), Math.min(bb[1], py), Math.max(bb[2], px), Math.max(bb[3], py)]; }
-  return {r: [0, 1, 2].flatMap(n => [c1[n] / s, c2[n] / s, c3[n] / s]), bb, back: cx * cy < 0 ? 1 : 0}; 
+  return {r: [0, 1, 2].flatMap(n => [c1[n] / s, c2[n] / s, c3[n] / s]), bb};
 };

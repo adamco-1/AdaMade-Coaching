@@ -34,6 +34,6 @@ export function weekTiles(s: State): {days: DayTile[]; today: number} {
 }
 export const speak = (d: DayTile) => `${d.day}. ${d.t}. ${d.big} ${d.unit}. ${d.note}`;
 /* where everything stands: the tile, the week under it, and the foot of both */
-export type Geo = {w: number; k: number; cy: number; Y: number; R0: number; step: number; gap: number; end: number};
+export type Geo = {w: number; k: number; cy: number; Y: number; R0: number; step: number; end: number};
 export const TILE = {W: 270, H: 365, CELL: 400, S: 2.2, R: 38};
-export function geo(w: number, h: number, top: number, bottom: number): Geo { const top0 = top + 62, R0 = Math.min(34, w * 0.088), foot = h - Math.max(14, bottom - 6) - 66 - 12 - 56 - 18, k = Math.min((foot - R0 - 62 - top0) / TILE.H, (w * 0.78) / TILE.W, 1.16), Y = Math.min(foot - R0, top0 + TILE.H * k + 66); return {w, k, cy: top0 + (TILE.H * k) / 2, Y, R0, step: w * 0.128, gap: w * 0.5 + TILE.W * k * 0.36 - 28, end: Y + R0 + 4}; }
+export function geo(w: number, h: number, top: number, bottom: number): Geo { const top0 = top + 62, R0 = Math.min(34, w * 0.088), foot = h - Math.max(14, bottom - 6) - 66 - 12 - 56 - 18, k = Math.min((foot - R0 - 62 - top0) / TILE.H, (w * 0.78) / TILE.W, 1.16), Y = Math.min(foot - R0, top0 + TILE.H * k + 66); return {w, k, cy: top0 + (TILE.H * k) / 2, Y, R0, step: w * 0.128, end: Y + R0 + 4}; }
