@@ -55,6 +55,72 @@ Adam wants every rounded box to look as if Apple made it. This applies to each n
 
 Adam wants the space of Apple: 4, 8, 12, 16, 20, 24, 32, 40, 48, then the space between sections. What belongs together is near, and what is a new thought is far. A title is nearer to its text (16) than to what comes before it (32 or more). The side of the page is `--pm`. Rows that scroll sideways go to the edge of the screen.
 
+## Design techniques for apps, welcome screens and motion
+
+Adam sent four videos and the app Wabi, and wants every technique from them in new designs from now on. This is the full list. Use it for each new screen, app, animation and design. Do not ask him again. If two rules disagree, the calm one wins.
+
+**Before you draw**
+- Study two or three of the best real examples first, frame by frame if they move. Take the idea, not the pixels.
+- Give each design one physical idea and build every screen from it: glass, water, paper, cloth, beads, strings, a dial, sand. The idea must do the work. A set is a stitch, a hole in a ticket, a ring in the sand.
+- Decide on one feeling for the whole product. For AdaMade it is soft.
+
+**The welcome screen**
+- One screen, one short headline, one thing to touch. No sign-in, no list of features and no buttons until the first gesture is done.
+- The first gesture is the message. "Stop Starting Over." goes away because the person moves it, and "Start Making *Progress.*" is what they uncover.
+- Start small and grow: a point of light, a piece of glass at the edge, a card in a pocket. It takes about two seconds.
+- Words arrive one by one out of a blur. The supporting line comes next. The button comes last.
+- Everything on the screen leaves together.
+
+**Liquid glass**
+- It is a lens, not a blurred panel. The middle enlarges, letters bend towards the edge and flip at the rim, and colour splits a little.
+- Add a soft bright rim, one soft highlight and a soft shadow. Hide a strong colour inside it, and show it only while the glass moves.
+- Something must be readable only through the glass. If nothing changes behind it, do not use glass.
+- One piece of glass on a screen.
+
+**Movement**
+
+| What | Setting |
+|---|---|
+| A press | Answers in 30 ms when the finger lands, sinks to 98 per cent, springs back |
+| A page | Deeper goes forward, back goes back, 340 ms. A card opens into its own page |
+| Tabs | Crossfade, 200 ms |
+| A sheet or dialog | Comes from where it belongs in about 245 ms, and leaves the same way |
+| A message (toast) | Comes from its edge, stays 4.1 seconds, and is read to screen readers |
+| Leaving | 70 per cent of the time that arriving took |
+| Words of a headline | About 85 ms apart |
+| Dragging | One to one with the finger. It keeps the speed when the finger lets go |
+| A gesture that opens something | A third of the way, or a quick flick. Let go early and it goes back |
+| Hold to confirm | 0.85 to 1.5 seconds. It fills while you hold and runs back if you stop |
+
+- Use springs for things you can touch: tight while they follow the finger, one small overshoot when they land, soft for large panels.
+- One main thing moves at a time. Other parts follow it, a little later.
+- One hero on a screen may live by itself, like the breathing light (4 seconds in, 6 seconds out). Nothing else moves unless the person caused it. A hint plays twice, then rests.
+- Numbers roll, and their digits have equal widths, so the layout does not jump. A change of state always crossfades. It never snaps.
+- Every sound has a matching tap in the hand: light for a touch, stronger for a success. Quiet things stay silent.
+
+**Look**
+- One quiet ground and one strong accent. One family of greys, one scale of corners, one family of icons. An icon is filled when it is selected.
+- Headlines and large numbers use Fraunces, weight about 480, with one word in italic. Everything else is Onest. Do not use heavy, wide or shouting letters: Adam replaced them.
+- Large empty areas. One headline, one number, one button.
+- In a chart, the chosen part lifts and the others go dim.
+- An empty screen is never empty. It shows what will be there and the first step.
+- Write as a person speaks. One name for one action everywhere.
+
+**Do not use: these look like AI made them**
+- Everything that fades in and slides up 20 px, neon glows that pulse, shapes that drift in a loop, and counters that push the layout.
+- Slow starts (ease-in) on something the person tapped.
+- Emoji as icons, small capitals with wide spacing above titles, and 01, 02, 03 labels.
+- Childish characters and bubbles. Adam removed them.
+
+**Check before you finish**
+- Drag, hold, flick and let go early, at 390x844 and on a short screen (360x640). A short screen gets the same layout, drawn smaller, not a crowded one.
+- Test again with reduced motion (one tap must do what the gesture does), with the keyboard, and without WebGL.
+- Look at the frames in the middle of a movement, not only at the start and the end.
+
+## Phone app
+
+The app is in `mobile/` (Expo: iPhone, Android and the phone browser) on the working branch `claude/dazzling-curie-n3sh7d` until Adam asks to add it to `main`. Read `mobile/DESIGN.md` before you change it. The glass welcome is `mobile/src/lib/glass.ts` with `mobile/src/ui/Glass.tsx`. Ten more designs that Adam can play are in `mobile/designs/`. Messages and video reviews happen on WhatsApp, so the app has no coach tab.
+
 ## Inspiration websites
 
 Adam sent these links and wants them studied deeply before new design work. Before a new design, open the ones that fit the task. Take the best ideas and make them fit the calm style of this site. Do not copy a design, a logo or code from them.
