@@ -1405,6 +1405,8 @@ html.filming :is(header,.dock){-webkit-backdrop-filter:none;backdrop-filter:none
 .breathing .aura{transform:scale(var(--as,1));transition-duration:var(--at,4s)}
 .breath>div:first-child{transition:opacity 1.2s}
 .breathing .breath>div:first-child{opacity:.28}
+/* the sections below the breath (the plans first) step back too */
+#calm~.sec{transition:opacity 1.2s}.breathing #calm~.sec{opacity:.22}
 /* the end of the breath: one soft ring leaves the orb, then a quiet light rests behind the button. Only transform and opacity move */
 .oring{position:absolute;inset:0;border-radius:50%;pointer-events:none;border:2px solid rgba(214,200,255,.9);box-shadow:0 0 28px rgba(155,123,234,.55),inset 0 0 28px rgba(63,208,212,.3);opacity:0}
 .breath .row{position:relative;isolation:isolate}
@@ -2273,7 +2275,7 @@ html.sqf .vtip{background:none}html.sqf .vtip::before,html.sqf .vtip::after{back
 
   <section class="sec" id="breathe"><div class="wrap breath">
     <div>
-      <span class="chip"><i></i>Try now</span>
+      <span class="chip"><i></i>Try it now</span>
       <h2 style="margin-top:20px;max-width:14ch">Take one slow breath with me.</h2>
       <p class="soft" style="margin-top:16px;max-width:42ch">Every session in your program starts like this: in for four, hold for two, out for six. It helps you settle, so your first set feels calm and controlled.</p>
       <div class="row" style="margin-top:32px"><a class="btn bhot" href="#join">Build my program</a></div>
@@ -3940,7 +3942,8 @@ function holdBtn(b,fn,ms=900){
       glow('oring',orb,'',[{transform:'scale(.5)',opacity:0},{opacity:.8,offset:.22},{transform:'scale(1.1)',opacity:0}],{duration:2800,easing:'cubic-bezier(.3,.5,.3,1)'});
       if(b)glow('bglow',b.parentNode,`left:${b.offsetLeft}px;top:${b.offsetTop}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px`,[{opacity:0},{opacity:1,offset:.35},{opacity:.85,offset:.6},{opacity:0}],{duration:4200,delay:1000,easing:'ease-in-out'})};
     /* a session needs the orb in view: bring it to the middle at the start, and stop if the visitor scrolls on */
-    if(window.IntersectionObserver)new IntersectionObserver(e=>{if(!e[0].isIntersecting&&orb.classList.contains('go'))end()}).observe(orb);
+    if(window.IntersectionObserver)new IntersectionObserver(e=>{if(e[e.length-1].intersectionRatio<.5&&orb.classList.contains('go'))end()},{threshold:[0,.5]}).observe(orb);/* less than half of the orb in view: the visitor has left, so the page gets its light back */
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&orb.classList.contains('go'))end()});
     orb.addEventListener('click',()=>{if(orb.classList.contains('go'))return end();orb.classList.add('go');de.classList.add('breathing');let t=0;
       const r=orb.getBoundingClientRect(),oy=(r.top+r.height/2)/innerHeight;if(oy>.6||oy<.3)orb.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});
       for(let n=1;n<=3;n++){
