@@ -8,6 +8,7 @@ import {go} from '../nav';
 import {Cloud} from '../ui/Cloud';
 import {Icon} from '../ui/Icon';
 import {LitScroll} from '../ui/LitScroll';
+import {Hand} from '../ui/bits';
 import {openSheet} from '../ui/fx';
 import {Metal, Morph, Press, Rise, Row, Sq, Txt, useFrame} from '../ui/kit';
 import {Behind, Day, Days, Legend} from '../ui/past';
@@ -29,7 +30,7 @@ export function Journey() {
           {done ? <Sq r={30} style={{height: 64, paddingLeft: 18, paddingRight: 16, flexDirection: 'row', alignItems: 'center', gap: 12}}><Txt v="med" c={C.soft} style={{flex: 1}}>{p.name}</Txt><Txt v="small" c={C.faint}>{DAYN[s.wd[d]].slice(0, 3)}</Txt><View style={{width: 28, height: 28, borderRadius: 28, backgroundColor: C.mint, alignItems: 'center', justifyContent: 'center'}}><Icon n="check" s={17} c={C.night} w={2.8} /></View></Sq>
             : <Sq r={36} fill={today ? 'todo' : C.panel} style={{padding: 18, paddingRight: 64}}><Txt v="cap" c={today ? C.ink : C.faint}>{today ? 'Today' : late(d) ? 'Any time' : DAYN[s.wd[d]]}</Txt><Txt v="h2" size={today ? 25 : 20} style={{marginTop: today ? 26 : 7}}>{p.name}</Txt><Txt v="small" c={C.soft} style={{marginTop: 4}}>{p.focus}, {p.ex.length} exercises</Txt></Sq>}</Press>
           {!done && <Press onPress={() => openSheet(<DayMenu d={d} />)} label={`${p.name} options`} scale={0.9} wrap={{position: 'absolute', right: 10, top: 10}} style={{width: 48, height: 48, alignItems: 'center', justifyContent: 'center'}}><Icon n="more" s={22} c={C.soft} /></Press>}</Rise>; })}</View>
-        <View style={{paddingHorizontal: PAD, marginTop: 10}}><Rise d={300 + order.length * 65}><Press label={`Today's note. ${noteOf().t}`} onPress={() => openSheet(<NoteSheet />)} scale={0.98}><Sq r={36} style={{padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14}}><View style={{flex: 1}}><Txt v="cap" c={C.faint}>Today’s note</Txt><Txt v="h3" style={{marginTop: 5}}>{noteOf().t}</Txt></View><Icon n="next" s={18} c={C.faint} /></Sq></Press></Rise></View>
+        <View style={{paddingHorizontal: PAD, marginTop: 10}}><Rise d={300 + order.length * 65}><Press label={`Today's note. ${noteOf().t}`} onPress={() => openSheet(<NoteSheet />)} scale={0.98}><Sq r={36} style={{padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14}}><View style={{flex: 1}}><Txt v="cap" c={C.faint}>Today’s note</Txt><Hand t={noteOf().t} style={{marginTop: 6}} /></View><Icon n="next" s={18} c={C.faint} /></Sq></Press></Rise></View>
         <Weeks wk={wk} tot={tot} />
         <View style={{paddingHorizontal: PAD, marginTop: 44}}><Behind /></View>
       </LitScroll>

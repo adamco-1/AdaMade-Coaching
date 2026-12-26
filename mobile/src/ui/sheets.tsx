@@ -7,7 +7,7 @@ import {play} from '../lib/sound';
 import {Session, SetLog, clock, dow, kfmt, nfmt, recOf, stats, ymd} from '../lib/stats';
 import {energyOf, glowCount, kgOf, nextMile, proteinOf, todayOf, useApp} from '../lib/store';
 import {go} from '../nav';
-import {HoldBtn, LineChart, Segs} from './bits';
+import {Hand, HoldBtn, LineChart, Segs} from './bits';
 import {Ring} from './Dial';
 import {Figure} from './Figure';
 import {Icon} from './Icon';
@@ -50,7 +50,7 @@ export function WalkSheet() {
 
 /* ---------- today's note ---------- */
 export const noteOf = () => DROPS[dow() % DROPS.length];
-export function NoteSheet() { const d = noteOf(); return <View style={{paddingHorizontal: PAD}}><Txt v="cap" c={C.faint} style={{marginTop: -30}}>{d.n}</Txt><View style={{marginTop: 26}}><Metal max={32}>{d.t.length > 18 ? d.t.replace(/^(.{8,}?\S*) (.*)$/, '$1\n$2') : d.t}</Metal></View><Rise d={160}><Txt size={18} c={C.soft} style={{marginTop: 16, lineHeight: 27}}>{d.b}</Txt></Rise><Btn title="Got it" onPress={closeSheet} style={{marginTop: 26}} /></View>; }
+export function NoteSheet() { const d = noteOf(); return <View style={{paddingHorizontal: PAD}}><Txt v="cap" c={C.faint} style={{marginTop: -30}}>{d.n}</Txt><Hand t={d.t} size={34} d={200} pace={0.7} style={{marginTop: 24}} /><Hand t={d.b} size={23} d={1100} pace={0.3} style={{marginTop: 14}} /><Btn title="Got it" onPress={closeSheet} style={{marginTop: 26}} /></View>; }
 
 /* ---------- streak ---------- */
 export function StreakSheet() {

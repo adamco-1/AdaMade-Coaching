@@ -1,7 +1,7 @@
 import React, {memo, useEffect, useMemo, useRef, useState} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
-import Animated, {SharedValue, cancelAnimation, runOnJS, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming} from 'react-native-reanimated';
+import Animated, {Easing, SharedValue, cancelAnimation, runOnJS, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming} from 'react-native-reanimated';
 import Svg, {Circle, Defs, Line, LinearGradient, Path, RadialGradient, Rect, Stop} from 'react-native-svg';
 import {C, EASE, EASE_IO, Ramp, SPRING} from '../theme';
 import {hx} from '../lib/haptics';
@@ -9,6 +9,7 @@ import {play} from '../lib/sound';
 import {Ticks} from './Dial';
 import {Icon} from './Icon';
 import {Count, Press, Rise, Row, Txt, WEB, useCalm, useUid} from './kit';
+import {useSeen} from './seen';
 
 /* ---------- a light you can hold: glass on the outside, the ramp inside ---------- */
 export const Orb = memo(function Orb({size = 96, ramp, off, children}: {size?: number; ramp: Ramp; off?: boolean; children?: React.ReactNode}) {
@@ -97,3 +98,14 @@ export const LinkTxt = ({t, onPress}: {t: string; onPress: () => void}) => <Pres
 export const Round = ({n, onPress, label, s = 44, c = C.ink, bg = 'rgba(255,232,224,.1)'}: {n: string; onPress: () => void; label: string; s?: number; c?: string; bg?: string}) => <Press onPress={onPress} label={label} hit={4} scale={0.9} style={{width: s, height: s, borderRadius: s, backgroundColor: bg, borderWidth: 1, borderColor: 'rgba(255,232,224,.07)', alignItems: 'center', justifyContent: 'center'}}><Icon n={n} s={s * 0.47} c={c} /></Press>;
 /* one big figure at the top of a page */
 export const Big = ({cap, n, unit, sub, sign}: {cap: string; n: number; unit: string; sub: string; sign?: boolean}) => <Rise style={{zIndex: 1}}><Txt v="cap" size={13} center>{cap}</Txt><Row style={{justifyContent: 'center', alignItems: 'baseline', gap: 6, marginTop: 6}}><Count to={n} size={68} f={v => (sign && v > 0 ? '+' : '') + (n % 1 ? v.toFixed(1) : String(Math.round(v)))} /><Txt v="h2" size={24} c={C.soft}>{unit}</Txt></Row><Txt center c={C.soft} style={{marginTop: 4}}>{sub}</Txt></Rise>;
+/* the coach's hand, the same as on the tiles. The words are written one after the other when you see them */
+function Word({t, size, d, go, pace}: {t: string; size: number; d: number; go: boolean; pace: number}) {
+  const calm = useCalm(), u = useSharedValue(calm ? 1 : 0), ms = (70 + t.length * 38) * pace; useEffect(() => { if (go) u.value = calm ? 1 : withDelay(d, withTiming(1, {duration: ms, easing: Easing.linear})); }, [go]);
+  /* a window that opens from left to right, while the word behind it stands still */
+  const a = useAnimatedStyle(() => ({transform: [{translateX: `${(u.value - 1) * 100}%`}]})), b = useAnimatedStyle(() => ({transform: [{translateX: `${(1 - u.value) * 100}%`}]}));
+  return <View style={{overflow: 'hidden', marginRight: size * 0.13}}><Animated.View style={[{overflow: 'hidden'}, a]}><Animated.View style={b}><Txt c={C.hand} style={{fontFamily: 'Hand', fontSize: size, lineHeight: Math.round(size * 1.3), paddingHorizontal: size * 0.08}}>{t}</Txt></Animated.View></Animated.View></View>;
+}
+export function Hand({t, size = 24, d = 0, pace = 1, style}: {t: string; size?: number; d?: number; pace?: number /* less is faster */; style?: any}) {
+  const box = useRef<any>(null), seen = useSeen(box, 0.6); let at = d;
+  return <View ref={box} accessible accessibilityLabel={t} style={[{flexDirection: 'row', flexWrap: 'wrap', marginLeft: -size * 0.08}, style]}>{t.split(' ').map((q, i) => { const w = at; at += (90 + q.length * 38) * pace; return <Word key={t + i} t={q} size={size} d={w} go={seen} pace={pace} />; })}</View>;
+}

@@ -10,12 +10,28 @@ import {DayTile, Geo, TILE, speak} from './week';
 type Opt = {calm: boolean; light: LightId; lost: () => void};
 const PI = Math.PI, arrows: Record<string, [number, number]> = {ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1]};
 
+/* ---------- ways to put a tile away. f: how far the day is from the middle, away: 0 in the middle, 1 at the side, flex: how much the sheet bows because it moves ---------- */
+type Put = {x: number; y: number; s: number; ry: number; rz: number; fold: number; soft: number; axis?: number};
+type Way = (f: number, af: number, away: number, flex: number, g: Geo) => Put;
+const put = (g: Geo, f: number, away: number, end: number, small: number) => ({x: g.w / 2 + f * g.gap - Math.sign(f) * away * (g.gap - end), y: g.cy + away * 6 * g.k, s: g.k * (1 - small * away)});
+export const WAYS: (Way | null)[] = [null,
+  /* lantern: it wraps round itself, turns a little as it goes, and glows when it is closed */
+  (f, af, away, flex, g) => ({...put(g, f, away, g.w / 2 - 12, 0.26), ry: -Math.sign(f) * away * 0.45, rz: Math.sign(f) * away * 0.05, fold: 3.02 * ss(0, 0.96, af) + Math.max(0, flex), soft: 0, axis: Math.sign(f) * 0.42 * Math.sin(PI * clamp(af))}),
+  /* scroll: the lower corner nearest the middle lifts, and the sheet rolls up behind it */
+  (f, af, away, flex, g) => { const S = Math.sign(f) || 1, b = 0.62 * (1 - ss(0.1, 0.95, af)), top = 135 * Math.cos(b) + 182 * Math.sin(b); return {...put(g, f, away, g.w / 2 - 34 - 58 * g.k * 0.8, 0.2), ry: -f * 0.16, rz: S * away * 0.05, fold: af < 0.002 ? 999 : mix(top - 14, -58, ss(0, 1, af ** 0.85)), soft: mix(34, 19, away), axis: Math.atan2(Math.sin(b), -S * Math.cos(b))}; },
+  /* silk: waves run through it, it gathers and hangs at the side */
+  (f, af, away, flex, g) => ({...put(g, f, away, g.gap - 34 * g.k, 0.23), ry: -f * 0.22, rz: Math.sign(f) * away * 0.075, fold: 1.25 * ss(0, 0.9, af) + Math.abs(flex) * 0.7, soft: f * 4.4}),
+  /* ribbon: the foot turns first and the top follows, until it hangs with a twist */
+  (f, af, away, flex, g) => ({...put(g, f, away, g.w / 2 - 22, 0.2), ry: 0, rz: Math.sign(f) * away * 0.05, fold: 1.2 * ss(0, 0.75, af) + Math.abs(flex) * 0.5, soft: 0.85 * ss(0.15, 1, af)}),
+];
+
 /* ---------- the week: one foil tile for each day, and the days below it. They move as one. Tap a tile to look inside ---------- */
-export function week(root: HTMLElement, g: Geo, o: Opt & {day: number; onDay: (i: number) => void}) {
+export function week(root: HTMLElement, g: Geo, o: Opt & {day: number; onDay: (i: number) => void; way?: number}) {
   const {w, k, cy, Y, R0, step, gap} = g, H = Math.round(g.end + 170), A = stage(root, w, H, {...o, fadeB: 120}); if (!A) return null;
   const X = (i: number) => w * 0.5 + (i - 3) * step, TH = TILE.H * k, TW = TILE.W * k, L = A.S.ball; let D: DayTile[] = [], today = 0, wide: number[] = [], at = -1, mode = '', s0 = 0, hush = true, hov = false; const wr = Array(7).fill(0); let bend = 0; const going: Record<number, boolean> = {}, inn = {v: A.calm ? 1 : 0};
-  A.figures(); L.jelly = true; const n = A.lean(() => pose()), q = n.q, s = A.spring(o.day, () => pose()), fl = A.spring(0, () => pose(), {k: 90, d: 15});
+  A.figures(); L.jelly = true; A.S.way = o.way || 0; const n = A.lean(() => pose()), q = n.q, s = A.spring(o.day, () => pose()), fl = A.spring(0, () => pose(), {k: 90, d: 15});
   const pose = () => { if (!D.length) return; const v = s.x, m = Math.round(v); A.S.tiles = [m - 1, m + 1, m].map(i => { if (i < 0 || i > 6) return null; const f = i - v, af = Math.abs(f), me = i === m, near = 1 - ss(0, 0.62, af), away = ss(0, 1, af);
+      const Z = WAYS[A.S.way]?.(f, af, away, bend * near, g), base = {i, tx: q.tx * near - f, ty: q.ty * near, a: (1 - ss(1.15, 1.7, af)) * inn.v, blur: 0, lit: D[i].lit, write: wr[i], fig: D[i].fig, wide: wide[i] || 200, rx: -q.ty * 0.27 * near}; if (Z) return {...base, ...Z, y: Z.y + (1 - inn.v) * 26, s: Z.s * (1 + 0.045 * q.lift * near), ry: Z.ry + q.tx * 0.31 * near + (me ? fl.x * PI : 0)};
       /* the tile that you leave curls first, then folds down its middle and stays small at the side. The next one unfolds the same way */
       return {i, x: w / 2 + f * gap - Math.sign(f) * away * 25 * k, y: cy + (1 - inn.v) * 26 + away * 6 * k, s: k * (1 - 0.23 * away) * (1 + 0.045 * q.lift * near), ry: q.tx * 0.31 * near + (me ? fl.x * PI : 0) - f * 0.3, rx: -q.ty * 0.27 * near, rz: Math.sign(f) * away * 0.035, fold: 1.04 * ss(0, 0.88, af) + bend * near, soft: mix(TILE.W / 2, 13, ss(0.05, 0.62, af)), tx: q.tx * near - f, ty: q.ty * near, a: (1 - ss(1.15, 1.7, af)) * inn.v, blur: 0.22 * ss(0.4, 1, af), lit: D[i].lit, write: wr[i], fig: D[i].fig, wide: wide[i] || 200}; });
     Object.assign(L, {on: true, x: X(v), y: Y, r: R0, mag: 0.94, glow: 0.25}); A.S.lamp = [mix(X(v), w / 2, 0.35), mix(Y, cy, 0.42), 0.8]; };
@@ -36,7 +52,7 @@ export function week(root: HTMLElement, g: Geo, o: Opt & {day: number; onDay: (i
   /* with a mouse, the tile leans towards the pointer */
   A.on(root, 'pointermove', (e: PointerEvent) => { if (e.pointerType !== 'mouse' || mode || e.buttons) return; const [x, y] = A.at(e); if (Math.abs(x - w / 2) < TW / 2 && Math.abs(y - cy) < TH / 2) { hov = true; lean(x, y, 0.7, 0.3); } else if (hov) { hov = false; n.rest(); } });
   let first = true;
-  return {end: () => { say.remove(); A.end(); }, jump,
+  return {end: () => { say.remove(); A.end(); }, jump, way: (n: number) => { A.S.way = n; pose(); },
     data(d: DayTile[], t: number) { D = d; today = t; const f = front(D); wide = f.wide; A.R.tex(2, f.cv, true); A.R.tex(3, inside(D), true);
       A.paint((a, b) => D.forEach((e, i) => { a.small(e.l, X(i), Y - 41); a.type(e.n, X(i), Y + 8, 25, {c: i === today ? T.ink : T.faint, ff: 'FrauncesNum'}); b.type(e.n, X(i), Y + 11, 34, {c: T.acc, it: true}); if (e.dot) for (const [p, r, c] of [[a, 2.4, T.acc], [b, 2.8, T.hand]] as [typeof a, number, string][]) { p.g.fillStyle = c; p.g.beginPath(); p.g.arc(X(i), Y + 21, r, 0, 7); p.g.fill(); } }));
       if (first) { first = false; set(Math.round(s.x)); settle(at); hush = false; pose(); if (!A.calm) { n.from(-0.9, 0.5); n.rest(); A.run(620, u => { inn.v = u; pose(); }); } } else pose(); }};

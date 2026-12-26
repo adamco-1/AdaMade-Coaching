@@ -55,6 +55,10 @@ Inspired by the opening of Wabi. "Stop Starting Over." waits on a black screen, 
 - The words are drawn at every pixel that the screen has. Only the light behind them may get fewer pixels (`lib/pace.ts`). A phone in low power mode, or a page inside another page, runs at 30 frames a second. That is not a slow phone, so do not take pixels away for it.
 - No WebGL: a plain version with the same words. Reduced motion: one crossfade. Keyboard and screen readers: one button.
 
+## Today's note
+
+The card in Journey and its page are in the coach's hand, the same as on the tiles (`Hand` in `ui/bits.tsx`). The words are written from left to right when you see them. With reduced motion they are simply there.
+
 ## The survey
 
 - `ui/Choice.tsx` is one answer. It sinks at once, light runs out from the place that was touched, the icon wakes, the tick draws itself and the other answers step back. The next question comes after 640 ms.
@@ -126,7 +130,7 @@ Adam chose Lens, the Lantern theme and glass at level 10 without: looking throug
 | --- | --- |
 | The week | The tile stands above the seven days. The glass slides over the days one to one with the finger and the tiles move with it. A swipe on the tile does the same. A tap turns the tile over to its exercises. The button below follows the chosen day |
 | The bubble over the days | Soft glass (`jelly` in `stage.ts`). It gets longer and flatter while it travels, opens a little past its size when it lands, then settles. The glass in Journey does the same. Adam asked for squishy and alive, so keep the small overshoot |
-| Paper | The tile that you leave curls, folds down its middle and stays at the side at 77 per cent. The next one unfolds. It is a true bend in the shader (`meet()` in `gl.ts`), so words, foil and shade bend with it. The outline is drawn last and the foil lines stop 5 px before it |
+| Paper | The tile that you leave curls, folds down its middle and stays at the side at 77 per cent. The next one unfolds. It is a true bend in the shader (`meet()` in `gl.ts`), so words, foil and shade bend with it. The foil lines run right up to the outline and stop under it, and the outline is drawn last. Adam asked for both. Four other ways to put a tile away (Scroll, Lantern, Silk, Ribbon) are in `WAYS` in `scenes.ts` and can be played in `designs/folds/`. The app uses way 0 until Adam chooses. No way may squeeze his face |
 | The tile | Foil lines light up where the lamp falls. One large number, a handwritten line, and Adam as an engraving made from pictures that are already in `film/d/` (`public/figures.webp`). A finished day has the kilograms, a coming day the minutes, a rest day a foil moon |
 | Logging a set | Weight on the left edge, reps on the right, both upright (`ui/Ruler`). Push up for more, as in Pour. Marks swell near the needle. A ring marks last time, gold marks a best. Tap a mark to go there, tap the number to type it (62.5 works). The name of the exercise slides sideways to change it |
 | Rest | One minute (`restSecs`). Pull the light in the glass up or down, 5 seconds to 3 minutes. "Use 1:40 for every rest" keeps it. The number changes colour at the waterline |
