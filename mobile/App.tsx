@@ -49,7 +49,7 @@ function Shell() {
   const ins = useSafeAreaInsets(), [z, setZ] = useState({w: 0, h: 0}), on = useApp(s => s.onboarded), top = WEB ? Math.max(14, ins.top) : ins.top, bottom = ins.bottom;
   useEffect(() => { useApp.getState().rollover(); const a = AppState.addEventListener('change', s => { if (s === 'active') useApp.getState().rollover(); }); return () => a.remove(); }, []);
   return (
-    <View {...(WEB ? {dataSet: {shell: 1}} : null) as any} style={{flex: 1, backgroundColor: C.bg, overflow: 'hidden'}} onLayout={e => { const {width: w, height: h} = e.nativeEvent.layout; /* keep the layout still while a keyboard is open */ setZ(p => (WEB && p.w === w && h < p.h && h > p.h - 420 && document.activeElement?.tagName === 'INPUT' ? p : {w, h})); }}>
+    <View {...(WEB ? {dataSet: {shell: 1}} : null) as any} style={{flex: 1, backgroundColor: C.bg, overflow: 'hidden'}} onLayout={e => { const {width: w, height: h} = e.nativeEvent.layout; /* keep the layout still while a keyboard is open */ setZ(p => (WEB && p.w === w && h < p.h && h > p.h - 420 && /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '') ? p : {w, h})); }}>
       {z.w > 0 && <Frame.Provider value={{w: z.w, h: z.h, top, bottom}}>
         <NavigationContainer ref={navRef} theme={nav} documentTitle={{enabled: false}}>
           <Stack.Navigator initialRouteName={on ? 'Tabs' : 'Welcome'} screenOptions={OPT.base} screenLayout={layer}>

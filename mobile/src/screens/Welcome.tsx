@@ -18,7 +18,8 @@ import {From, Light} from '../ui/Light';
 import {toast} from '../ui/fx';
 import {Bar, Btn, Metal, Morph, Pop, Press, Rise, Row, Sq, THRU, Txt, WEB, useCalm, useFrame} from '../ui/kit';
 import {DAYN} from '../ui/sheets';
-import {HoldOrb, useBreath} from './Breathe';
+import {DUST, Dust} from '../play/Dust';
+import {HoldOrb, stay, useBreath} from './Breathe';
 
 type Step = 'splash' | 'hello' | 'name' | 'goal' | 'level' | 'kit' | 'len' | 'sleep' | 'days' | 'build' | 'plan' | 'breath' | 'in';
 const FLOW: Step[] = ['name', 'goal', 'level', 'kit', 'len', 'sleep', 'days', 'build', 'plan', 'breath'];
@@ -46,7 +47,7 @@ export function Welcome() {
           <Row style={{gap: 16, height: 44, paddingHorizontal: PAD}}><Round n="back" label="Back" onPress={prev} bg="rgba(12,8,19,.36)" /><View style={{flex: 1}}><Bar v={(i + 1) / FLOW.length} from={i / FLOW.length} h={4} c={C.btn} bg="rgba(255,232,224,.2)" /></View>{again ? <Round n="close" label="Close and keep my program" onPress={leave} bg="rgba(12,8,19,.36)" /> : <View style={{width: 44}} />}</Row>
           <View key={st} style={{flex: 1}}>
             {st === 'name' && <Name v={name} set={setName} next={next} />}
-            {ASK[st] && <Ask q={ASK[st]} v={picked[st] || again ? (a as any)[ASK[st].k] : ''} pick={v => { if (busy.current) return; busy.current = true; clearTimeout(wait.current); setA(q => ({...q, [ASK[st].k]: v})); setPicked(q => ({...q, [st]: true})); wait.current = setTimeout(next, calm ? 320 : CHOICE); }} />}
+            {ASK[st] && <Ask q={ASK[st]} v={picked[st] || again ? (a as any)[ASK[st].k] : ''} pick={v => { if (busy.current) return; busy.current = true; clearTimeout(wait.current); setA(q => ({...q, [ASK[st].k]: v})); setPicked(q => ({...q, [st]: true})); wait.current = setTimeout(next, calm ? 320 : DUST ? 1050 : CHOICE); }} />}
             {st === 'days' && <Days v={a.days} set={d => setA(q => ({...q, days: d}))} done={() => setTimeout(next, 420)} />}
             {st === 'plan' && <Plan a={a} go={next} again={again} />}
             {st === 'breath' && <Breath end={end} />}
@@ -99,13 +100,12 @@ function Name({v, set, next}: {v: string; set: (s: string) => void; next: () => 
     <Rise d={200} style={{marginTop: 20}}><TextInput value={v} onChangeText={t => set(t.slice(0, 14))} placeholder="Your name" placeholderTextColor="rgba(239,230,228,.34)" accessibilityLabel="Your first name" autoCapitalize="words" autoCorrect={false} returnKeyType="done" onFocus={stay} onSubmitEditing={() => v.trim() && next()} style={[{fontFamily: F.display, fontSize: 34, letterSpacing: -1.2, color: C.ink, width: '100%', height: 60}, WEB && ({outlineStyle: 'none', caretColor: C.btn} as any)]} /><View style={{height: 1.5, backgroundColor: 'rgba(255,232,224,.22)'}} /></Rise>
     <Rise d={300} style={{marginTop: 24}}><Btn title="Continue" disabled={!v.trim()} onPress={next} /></Rise></ScrollView>;
 }
-/* an iPhone pushes the page up when its keyboard opens. Nothing here is under the keyboard, so the page goes straight back */
-const stay = () => { if (WEB) [0, 60, 160, 320, 520].forEach(t => setTimeout(() => { window.scrollTo(0, 0); document.scrollingElement?.scrollTo(0, 0); }, t)); };
-/* The answers: large boxes under the question, one icon each. They take the height that the screen has. ui/Choice is one box. */
+/* The answers: large boxes under the question, one icon each. ui/Choice is one box. In the browser, dust under the boxes makes a picture of the answer (play/Dust). */
 function Ask({q, v, pick}: {q: Q; v: string; pick: (v: string) => void}) {
-  const {w, h, top, bottom} = useFrame(), [hit, setHit] = useState(''), sm = h < 740, gap = sm ? 10 : 12, free = h - top - 52 - (sm ? 20 : 28) - 118 - (sm ? 18 : 24) - Math.max(18, bottom), z = Math.round(Math.max(h < 620 ? 74 : 84, Math.min(112, (free - gap * 3) / 4))), r = Math.min(36, z / 3.2), pad = sm ? 14 : 18, tile = Math.min(60, z - pad * 2);
-  return <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingHorizontal: PAD, paddingBottom: 4}}><View style={{marginTop: sm ? 20 : 28}}><Metal max={36}>{q.t}</Metal><Rise d={140}><Txt c={C.soft} size={h < 620 ? 15 : 16} style={{marginTop: 10}}>{q.b}</Txt></Rise></View>
-    <View style={{gap, marginTop: sm ? 18 : 24}}>{q.o.map(([k, t, b, ic], i) => <Rise key={k} i={i} d={200}><Choice t={t} b={b} ic={ic} n={i} on={v === k} dim={!!hit && hit !== k} w={w - PAD * 2} z={z} r={r} pad={pad} tile={tile} sm={sm} onPick={() => { if (hit) return; setHit(k); pick(k); }} /></Rise>)}</View></ScrollView>;
+  const {w, h, top, bottom} = useFrame(), [hit, setHit] = useState(''), sm = h < 740, n = q.o.length, gap = sm ? 10 : 12, free = h - top - 52 - (sm ? 20 : 28) - 118 - (sm ? 18 : 24) - Math.max(18, bottom), z = Math.round(Math.max(h < 600 && n > 3 ? 66 : h < 700 ? 74 : 84, Math.min(112, (free - gap * (n - 1) - DUST) / (DUST ? n : 4)))), r = Math.min(36, z / 3.2), pad = sm ? 14 : 18, tile = Math.min(60, z - pad * 2), room = Math.min(210, free - z * n - gap * (n - 1) - 4), now = hit || v;
+  return <View style={{flex: 1}}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingHorizontal: PAD, paddingBottom: 4}}><View style={{marginTop: sm ? 20 : 28}}><Metal max={36}>{q.t}</Metal><Rise d={140}><Txt c={C.soft} size={h < 620 ? 15 : 16} style={{marginTop: 10}}>{q.b}</Txt></Rise></View>
+    <View style={{gap, marginTop: sm ? 18 : 24}}>{q.o.map(([k, t, b, ic], i) => <Rise key={k} i={i} d={200}><Choice t={t} b={b} ic={ic} n={i} on={v === k} dim={!!hit && hit !== k} w={w - PAD * 2} z={z} r={r} pad={pad} tile={tile} sm={sm} onPick={() => { if (hit) return; setHit(k); pick(k); }} /></Rise>)}</View></ScrollView>
+    {DUST > 0 && room >= 56 && <View style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: room, pointerEvents: 'none'}}><Dust w={w} h={room} pic={now || 'wave'} n={Math.max(0, q.o.findIndex(o => o[0] === now))} /></View>}</View>;
 }
 
 /* one enormous number. The room gets warmer as it climbs. */

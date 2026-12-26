@@ -35,7 +35,8 @@ export function PlainRest({geo: {w, cy, RR}, clock, set}: RestP) {
   const pan = useMemo(() => PanResponder.create({onStartShouldSetPanResponder: () => true, onMoveShouldSetPanResponder: () => true, onPanResponderGrant: () => { H.current = clock(); }, onPanResponderMove: (e, g) => { if (Math.abs(g.dy) > 4) go(H.current - (g.dy * 200) / z); }}), [z]);
   return <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Rest time" accessibilityValue={{text: `${left} seconds`}} accessibilityActions={[{name: 'increment'}, {name: 'decrement'}]} onAccessibilityAction={e => go(left + (e.nativeEvent.actionName === 'increment' ? 15 : -15))} style={{position: 'absolute', left: w / 2 - RR, top: cy - RR, width: z, height: z, borderRadius: z, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: C.panel2, borderWidth: 1, borderColor: C.line2}}><View style={{position: 'absolute', left: 0, right: 0, top: y * z, bottom: 0, backgroundColor: '#A2526A'}} /><Ticker t={mmss(left)} size={RR * 0.5} /></View>;
 }
-export const PlainDone = ({cy, k, tile}: DoneP) => <View style={{position: 'absolute', left: 0, right: 0, top: cy - (TILE.H * k) / 2, alignItems: 'center'}}><Card d={tile} k={k} /></View>;
+/* the plan crossfades into what you did */
+export function PlainDone({cy, k, before, tile, go, done}: DoneP) { useEffect(() => { if (!go) return; const t = setTimeout(done, 420); return () => clearTimeout(t); }, [go]); return <View style={{position: 'absolute', left: 0, right: 0, top: cy - (TILE.H * k) / 2, alignItems: 'center'}}><Card d={go ? tile : {...before, day: 'Before'}} k={k} /></View>; }
 const DOT: Record<string, string> = {t: '#FFC08E', b: '#D97E9E', s: '#9C84E6'};
 export function PlainWeeks({geo: g, n, now, held, marks, rows, onWeek}: WeeksP) {
   const [on, set] = useState(now - 1), z = (g.w - PAD * 2) / g.cols;

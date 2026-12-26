@@ -140,7 +140,7 @@ Adam chose Lens, the Lantern theme and glass at level 10 without: looking throug
 | Rest | One minute (`restSecs`). Pull the light in the glass up or down, 5 seconds to 3 minutes. "Use 1:40 for every rest" keeps it. The number changes colour at the waterline |
 | The bubble | Homepage, Journey and Progress open from the point you touched. The edge is a sound wave: three soft waves, one behind the other (`nav/bubble`). Reduced motion: a crossfade of 160 ms |
 | The calendar in Journey | The only calendar. A grid of weeks, seven small lights under each (trained, breathed, cover day). The glass chooses a week and its seven days open below. Tap a trained day for the session (`ui/past.tsx`). Weeks run Monday to Sunday, as on the Homepage (`weekOne`) |
-| Finish | The tile of the day turns to foil. Tap it to see the sets |
+| Finish | First the planned tile, a little dark. "Finish session" sends one wave of light over it, and behind the wave stands what the client did (`S.sweep` in `stage.ts`). Then the note writes itself and the button says "Next". Tap the tile to see the sets |
 
 - `src/lens/gl.ts` draws (three passes, and only when something changed), `stage.ts` holds springs and touch, `scenes.ts` the screens, `week.ts` the words, `plates.ts` the pictures of the tiles.
 - Without WebGL, and in the iPhone and Android builds for now, `Plain.tsx` shows the same places with the same words and taps, without glass. To bring the glass there, the shaders in `gl.ts` must move to Skia, as `ui/Glass.tsx` does for the welcome.
@@ -167,3 +167,23 @@ Adam chose **Climb** and **Body** from six playable ideas. The page with all six
 - At rest all six colours show. The chosen group lifts and the others go dim. A second touch shows them all again.
 - The shares always add up to 100 (`p` in `muscles()`). A muscle with no work has no light.
 - Give `GestureDetector` the prop `touchAction="pan-y"`. A style is not enough: without the prop the page does not scroll from there.
+
+## Eight small moments (`src/play/`)
+
+Adam chose one of three playable ways for each of eight ideas (all 24 are in `designs/eight/`). His choices, and where they are:
+
+| Moment | Where | How it works |
+| --- | --- | --- |
+| Rub it out: **Breath** | Breathe (`Blow`, `screens/Breathe.tsx`) | Write a worry, hold to breathe in, let go: the letters fly away one by one. It counts as the first of three breaths. The words are never saved. "Nothing today, just breathe" goes past it |
+| Medals: **Enamel pin** | Journey (`Pin`, `lib/miles.ts`) | One large pin that turns with the finger, with the date on its back. Seven dots choose the pin. A milestone that is not reached is dark and says how much is left |
+| Wave of light: **Sweep** | Finish (`lens/`) | See Finish above |
+| Tiles to dots: **Deck** | Homepage (`Deck`) | While the page scrolls, the seven tiles gather into a deck, turn to their foil and are dealt out as seven day buttons, which stay at the top. It follows the scroll exactly. Let go early (less than 24 per cent) and it goes back. A tap on a day brings its tile |
+| Page turn: **Curl** | Journey (`Months`, `lib/months.ts`) | Months on a ring-bound calendar. Pull left for the next month, right for the month before. A tap on a trained day opens the session. The sessions below are those of the month |
+| Split button: **Split** | Protein (`Split`) | The pill parts into "Added" and "Undo", then closes by itself |
+| Crumpled line: **Crumple** | Wind down (`Thread`) | Pause crumples the line, play pulls it straight. Drag it to move in time |
+| Living drawing: **Dust** | Survey (`Dust`, `pics.ts`) | Dust under the answers flies into a picture of the answer |
+
+- `play/kit.ts` is the small engine for all of them in the browser: springs, drag, canvas and one shader. When a phone is slow it moves with fewer pixels, and it is drawn sharp again when it stands still.
+- `X.web.tsx` is the browser, `X.tsx` the plain version for iPhone and Android. There the Deck does not exist yet, and the pin and the months change with a flat turn or a crossfade.
+- React Native puts its own `scrollTo` on a scroll view. To move the page by hand, call `Element.prototype.scrollTo` (`glide` in `Deck.web.tsx`).
+- The history keeps its place in Journey: the pin and the months took the place of the medal cards and of the list "Latest sessions". The grid of program weeks above them stays.

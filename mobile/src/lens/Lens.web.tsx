@@ -15,16 +15,16 @@ function useScene<S extends Scene>(make: (el: HTMLElement, o: {calm: boolean; li
 }
 const fill: React.CSSProperties = {position: 'absolute', inset: 0, overflow: 'hidden', userSelect: 'none'}, block: React.CSSProperties = {position: 'relative', width: '100%', zIndex: 0, userSelect: 'none'};
 export function LensWeek(p: WeekP) {
-  const P = useRef(p); P.current = p; const g = p.geo, key = JSON.stringify([p.days, p.today]), S = useScene((el, o) => week(el, P.current.geo, {...o, day: P.current.day, onDay: i => P.current.onDay(i)}), [g.w, g.k, g.Y], s => s.data(P.current.days, P.current.today)), first = useRef(true);
+  const P = useRef(p); P.current = p; const g = p.geo, key = JSON.stringify([p.days, p.today]), S = useScene((el, o) => { const s = week(el, P.current.geo, {...o, day: P.current.day, onDay: i => P.current.onDay(i)}), d = P.current.deck; if (s && d) { d.current = s; const end = s.end; s.end = () => { d.current = null; end(); }; } return s; }, [g.w, g.k, g.Y], s => s.data(P.current.days, P.current.today)), first = useRef(true);
   useEffect(() => { if (first.current) { first.current = false; return; } S.cur.current?.data(P.current.days, P.current.today); }, [key]);
-  return S.bad ? <PlainWeek {...p} /> : <div ref={S.box} data-lens="week" style={{...block, height: g.end}} />;
+  return S.bad ? <div data-lens="week"><PlainWeek {...p} /></div> : <div ref={S.box} data-lens="week" style={{...block, height: g.end}} />;
 }
 export function LensRest(p: RestP) {
   const P = useRef(p); P.current = p; const S = useScene((el, o) => rest(el, P.current.geo, {...o, clock: () => P.current.clock(), breath: () => P.current.breath(), hold: () => P.current.hold(), set: s => P.current.set(s), fmt: mmss}), [p.geo.w, p.geo.h, p.geo.cy]);
   return S.bad ? <PlainRest {...p} /> : <div ref={S.box} data-lens="rest" style={fill} />;
 }
 export function LensDone(p: DoneP) {
-  const S = useScene((el, o) => reward(el, p.w, p.h, p.cy, p.k, p.tile, o), [p.w, p.h]);
+  const P = useRef(p); P.current = p; const S = useScene((el, o) => reward(el, p.w, p.h, p.cy, p.k, p.before, p.tile, {...o, done: () => P.current.done()}), [p.w, p.h], s => P.current.go && s.go()); useEffect(() => { if (p.go) S.cur.current?.go(); }, [p.go]);
   return S.bad ? <PlainDone {...p} /> : <div ref={S.box} data-lens="done" style={fill} />;
 }
 export function LensWeeks(p: WeeksP) {

@@ -3,6 +3,7 @@ import {play} from '../lib/sound';
 import {LightId} from '../theme';
 import {FLY, Fly, SILK} from './fly';
 import {front, inside} from './plates';
+import {squircle} from '../lib/squircle';
 import {Stage, T, clamp, mix, ss, stage} from './stage';
 import type {RestGeo, WeeksGeo} from './types';
 import {DayTile, Geo, TILE, speak} from './week';
@@ -35,14 +36,14 @@ export type Way = keyof typeof ROLLS | Fly | keyof typeof GLASS;
 /* ---------- the week: one foil tile for each day, and the days below it. They move as one. Tap a tile to look inside ---------- */
 export function week(root: HTMLElement, g: Geo, o: Opt & {day: number; onDay: (i: number) => void; roll?: Way}) {
   const {w, k, cy, Y, R0, step} = g, H = Math.round(g.end + 170), A = stage(root, w, H, {...o, fadeB: 120}); if (!A) return null;
-  const X = (i: number) => w * 0.5 + (i - 3) * step, TH = TILE.H * k, TW = TILE.W * k, L = A.S.ball; let D: DayTile[] = [], today = 0, wide: number[] = [], at = -1, mode = '', s0 = 0, hush = true, hov = false; const wr = Array(7).fill(0); const going: Record<number, boolean> = {}, inn = {v: A.calm ? 1 : 0};
+  const X = (i: number) => w * 0.5 + (i - 3) * step, TH = TILE.H * k, TW = TILE.W * k, L = A.S.ball; let gone = false, D: DayTile[] = [], today = 0, wide: number[] = [], at = -1, mode = '', s0 = 0, hush = true, hov = false; const wr = Array(7).fill(0); const going: Record<number, boolean> = {}, inn = {v: A.calm ? 1 : 0};
   A.figures(); L.jelly = true; let way: Way = o.roll || 'glass', V = ROLLS.corner, pull = TILE.W * g.k + 14, gl: (typeof GLASS)['glass'] | null = null, fly: (typeof FLY)[Fly] | null = null; const pick = (w: Way) => { way = w; fly = w in FLY && !A.calm ? FLY[w as Fly] : null; V = ROLLS[w in ROLLS ? (w as keyof typeof ROLLS) : 'corner']; gl = w in GLASS && !A.calm ? GLASS[w as keyof typeof GLASS] : null; pull = gl ? pitch(g) : TILE.W * g.k + 14; s.k = fly ? fly.k : gl ? 250 : 150; s.d = fly ? fly.d : gl ? 23.7 : 24; A.R.margin(gl ? Math.ceil(g.w * (gl.wave ? 0.36 : 0.225)) : 0); A.S.rim = gl ? [g.w * 0.2, g.w * 0.17, Y - 74, cy + TH * 0.15] : [0, 0, 0, 0]; A.S.wave = [0, 1, 0, 1]; A.S.swell = [0, 0]; };
   /* what is in the air: how much it moves, its clock, and the day it left from. free: an open tile closes first and only then takes off. land: a flight is on its way */
   const sky = {free: 1, dir: 1, land: false, air: 0, wind: 0, tail: 0, home: o.day, was: o.day}; const n = A.lean(() => pose()), q = n.q, s = A.spring(o.day, () => pose()), fl = A.spring(0, () => pose(), {k: 46, d: 13.5}), z = A.spring(o.day, () => pose()); /* z: the glass on the days. It answers at once, and a flight takes its time */ pick(way);
   const at0 = () => (fly ? z.x : s.x);
   const inAir = (i: number, f: number) => { const af = Math.min(1, Math.max(0, Math.abs(f) - 0.012) / 0.976), P = (1 - (1 - af) ** fly!.pow) * (i === sky.home ? sky.free : 1); return {x: w / 2, y: cy, s: g.k, a: 1 - 0.36 * ss(0.8, 1, af), rz: 0, roll: undefined, ...(P > 0.0004 ? {fly: {net: fly!.net, P, S: Math.sign(f) || 1, air: {half: w / 2 / g.k, role: i === sky.home ? 0 : 1, air: sky.air, wind: sky.wind}, tail: sky.tail, far: af}} : {})}; };
   const pose = () => { if (!D.length) return; const v = s.x, m = Math.round(v); if (Math.floor(v) !== Math.floor(sky.was) || Math.abs(v - m) < 0.004) sky.home = Math.abs(v - m) < 0.004 ? m : v > sky.was ? Math.floor(v) : Math.ceil(v); sky.was = v; A.S.tiles = [m - 1, m + 1, m].map(i => { if (i < 0 || i > 6) return null; const f = i - v, af = Math.abs(f), me = i === m, near = 1 - ss(0, 0.62, af), P = fly ? inAir(i, f) : gl ? {...wheel(f, g), ...(gl.soft && (af > 0.002 || sky.air > 0) && !(me && fl.x > 0.001) ? {fly: {net: SILK, P: Math.min(1, af) * (me ? sky.free : 1), S: Math.sign(f) || 1, air: {half: 0, role: sky.dir, air: sky.air * (me ? sky.free : 1), wind: sky.wind}, tail: sky.tail * (me ? sky.free : 1), far: af}} : {})} : aside(f, g, V);
-      return {...P, ...(me && fl.x > 0.001 ? across(fl.x) : {}), i, y: P.y + (1 - inn.v) * 26, s: P.s * (1 + 0.045 * q.lift * near), ry: gl ? q.tx * 0.31 - 0.34 * f : q.tx * 0.31 * near, rx: -q.ty * 0.27 * (gl ? 1 : near), tx: q.tx * (gl ? 1 : near) - f, ty: q.ty * (gl ? 1 : near), a: P.a * (1 - (fly ? ss(1.06, 1.42, af) : gl ? ss(1.1, 1.48, af) : ss(1.15, 1.7, af))) * inn.v, blur: 0, lit: D[i].lit, write: wr[i], fig: D[i].fig, wide: wide[i] || 200}; });
+      return {...P, ...(me && fl.x > 0.001 ? across(fl.x) : {}), i, y: P.y + (1 - inn.v) * 26, s: P.s * (1 + 0.045 * q.lift * near), ry: gl ? q.tx * 0.31 - 0.34 * f : q.tx * 0.31 * near, rx: -q.ty * 0.27 * (gl ? 1 : near), tx: q.tx * (gl ? 1 : near) - f, ty: q.ty * (gl ? 1 : near), a: (gone ? 0 : 1) * P.a * (1 - (fly ? ss(1.06, 1.42, af) : gl ? ss(1.1, 1.48, af) : ss(1.15, 1.7, af))) * inn.v, blur: 0, lit: D[i].lit, write: wr[i], fig: D[i].fig, wide: wide[i] || 200}; });
     /* at rest the sides bend less, so the waiting tiles can be read */ if (gl) A.S.rim[1] = w * 0.17 * mix(0.45, 1, ss(0, 0.3, Math.abs(v - m))); Object.assign(L, {on: true, x: X(at0()), y: Y, r: R0, mag: 0.94, glow: 0.25}); if (gl?.wave) { const e = v - sky.home, k = Math.sin(PI * clamp(Math.abs(e))); A.S.wave = wv; A.S.swell = e > 0 ? [0, k] : [k, 0]; } A.S.lamp = [mix(X(at0()), w / 2, 0.35), mix(Y, cy, 0.42), 0.8]; };
   const write = (i: number) => { if (going[i] || wr[i] >= 1) return; going[i] = true; A.run(1250, u => { wr[i] = u; pose(); }, undefined, u => u); };
   const say = document.createElement('p'); say.className = 'lens-say'; say.setAttribute('aria-live', 'polite'); root.append(say);
@@ -66,9 +67,16 @@ export function week(root: HTMLElement, g: Geo, o: Opt & {day: number; onDay: (i
   if (!A.calm) A.tick(dt => { if (!fly && !gl) return; sky.dir = s.v > 0.02 ? 1 : s.v < -0.02 ? -1 : sky.dir; const v = Math.abs(s.v), a = clamp(v / (gl ? 3.6 : 2.2)), q = {...sky}; sky.free = fl.x > 0.001 ? 0 : Math.min(1, sky.free + dt * 4.5); if (sky.land && !mode && Math.abs(s.x - s.t) < 0.05) { sky.land = false; play('tap', {vol: 0.22, rate: 0.8}); hx.tap(); } sky.air += (a - sky.air) * Math.min(1, dt * (a > sky.air ? 9 : 2.2)); sky.tail += (clamp(v / 1.6) - sky.tail) * Math.min(1, dt * (v / 1.6 > sky.tail ? 12 : 4)); if (sky.air < 0.004 && !a) sky.air = 0; if (sky.tail < 0.01) sky.tail = 0; sky.wind += dt * sky.air; if (q.air !== sky.air || q.tail !== sky.tail || q.free !== sky.free) pose(); });
   /* the glass that is alive: the side that the new tile comes from swells, and a wave runs out of it when you let go */
   let wv: number[] = [0, 1, 0, 1]; const surge = (d: number) => { if (!gl?.wave) return; const far = w * 0.8, W = w * 0.085; A.run(760, u => { if (!gl?.wave) return; wv = [w / 2 + d * mix(w * 0.6, -far, u), W * (0.8 + 0.5 * u), 0.42 * ss(0, 0.16, u) * (1 - ss(0.62, 1, u)), d]; if (u >= 1) wv = [0, 1, 0, 1]; pose(); }, undefined, u => u * (1.6 - 0.6 * u)); };
+  /* pictures of the seven tiles, for the deck that they become when the page scrolls. They are taken one by one while nothing moves */
+  const shots: (HTMLCanvasElement | null)[] = Array(7).fill(null), sheet = new Path2D(squircle(TILE.W, TILE.H, TILE.R)); let still = 0;
+  A.tick(dt => { if (mode || gone || inn.v < 1 || !A.S.drawn || fl.x > 0.001 || s.x !== s.t || !shots.includes(null)) { still = 0; return; } if ((still += dt) < 0.25) return; const i = [at, at - 1, at + 1, 0, 1, 2, 3, 4, 5, 6].find(q => q >= 0 && q < 7 && !shots[q])!; shots[i] = A.snap({i, x: w / 2, y: cy, s: g.k, rx: 0, ry: 0, tx: 0.34, ty: -0.1, a: 1, blur: 0, lit: D[i].lit, write: 1, fig: D[i].fig, wide: wide[i] || 200}, Math.min(2, window.devicePixelRatio || 1), sheet); still = 0.2; });
   let first = true;
-  return {end: () => { say.remove(); A.end(); }, jump, roll: (n: Way) => { pick(n); pose(); },
-    data(d: DayTile[], t: number) { D = d; today = t; const f = front(D); wide = f.wide; A.R.tex(2, f.cv, true); A.R.tex(3, inside(D), true);
+  return {end: () => { say.remove(); A.end(); }, jump, roll: (n: Way) => { pick(n); pose(); }, shot: (i: number) => shots[i],
+    /* where a tile stands now, and how it leans */
+    pose: (i: number) => { const f = i - s.x, P = wheel(f, g); return {...P, x: Math.abs(f) > 1.2 ? w / 2 + f * pitch(g) : P.x, rx: -q.ty * 0.27, ry: q.tx * 0.31 - 0.34 * clamp(f, -1.4, 1.4)}; },
+    /* the deck takes over: the tiles on this canvas go, and nothing else changes */
+    hide: (v: boolean) => { if (v !== gone) { gone = v; pose(); } },
+    data(d: DayTile[], t: number) { D = d; today = t; shots.fill(null); const f = front(D); wide = f.wide; A.R.tex(2, f.cv, true); A.R.tex(3, inside(D), true);
       A.paint((a, b) => D.forEach((e, i) => { a.small(e.l, X(i), Y - 41); a.type(e.n, X(i), Y + 8, 25, {c: i === today ? T.ink : T.faint, ff: 'FrauncesNum'}); b.type(e.n, X(i), Y + 11, 34, {c: T.acc, it: true}); if (e.dot) for (const [p, r, c] of [[a, 2.4, T.acc], [b, 2.8, T.hand]] as [typeof a, number, string][]) { p.g.fillStyle = c; p.g.beginPath(); p.g.arc(X(i), Y + 21, r, 0, 7); p.g.fill(); } }));
       if (first) { first = false; set(Math.round(s.x)); settle(at); hush = false; pose(); if (!A.calm) { n.from(-0.9, 0.5); n.rest(); A.run(620, u => { inn.v = u; pose(); }); } } else pose(); }};
 }
@@ -92,14 +100,17 @@ export function rest(root: HTMLElement, g: RestGeo, o: Opt & {clock: () => numbe
 }
 
 /* ---------- the finish: today's tile turns to foil ---------- */
-export function reward(root: HTMLElement, w: number, h: number, cy: number, k: number, tile: DayTile, o: Opt) {
-  const A = stage(root, w, h, o); if (!A) return null; const f = front([tile]), v = {i: A.calm ? 1 : 0, lit: 0.1, w: 0}; A.figures(); A.R.tex(2, f.cv, true); A.R.tex(3, inside([tile]), true); A.S.lamp = [w / 2, cy, 0.7];
+export function reward(root: HTMLElement, w: number, h: number, cy: number, k: number, before: DayTile, tile: DayTile, o: Opt & {done: () => void}) {
+  const A = stage(root, w, h, o); if (!A) return null; const f = front([before, tile]), v = {i: A.calm ? 1 : 0, w: 0, on: 0}; A.figures(); A.R.tex(2, f.cv, true); A.R.tex(3, inside([before, tile]), true); A.S.lamp = [w / 2, cy, 0.7];
   A.paint((a, b) => { for (const {g} of [a, b]) { const l = g.createLinearGradient(0, 0, w * 0.25, h); T.win.forEach(([p, c]) => l.addColorStop(p, c)); g.fillStyle = l; g.fillRect(0, 0, w, h); } });
-  const n = A.lean(() => pose()), q = n.q, fl = A.spring(0, () => pose(), {k: 46, d: 13.5}), pose = () => { if (!fl) return; A.S.tiles = [{i: 0, x: w / 2, y: cy + (1 - v.i) * 40, s: k * (0.9 + 0.1 * v.i) * (1 + 0.045 * q.lift), rx: -q.ty * 0.27, ry: q.tx * 0.31, tx: q.tx, ty: q.ty, a: ss(0, 0.6, v.i), blur: 0, lit: v.lit, write: v.w, fig: tile.fig, wide: f.wide[0], ...across(fl.x)}]; }; pose();
-  A.after(A.calm ? 0 : 420, () => { n.from(-1.1, 0.7); n.rest(); A.run(800, u => { v.i = u; pose(); }); A.after(420, () => { play('glow', {vol: 0.7}); hx.win(); A.run(1500, u => { v.lit = 0.1 + 0.9 * u; pose(); }); A.after(500, () => A.run(1100, u => { v.w = u; pose(); }, undefined, u => u)); }); });
+  const n = A.lean(() => pose()), q = n.q, fl = A.spring(0, () => pose(), {k: 46, d: 13.5}), pose = () => { if (!fl) return; A.S.tiles = [{i: v.on, x: w / 2, y: cy + (1 - v.i) * 40, s: k * (0.9 + 0.1 * v.i) * (1 + 0.045 * q.lift), rx: -q.ty * 0.27, ry: q.tx * 0.31, tx: q.tx, ty: q.ty, a: ss(0, 0.6, v.i), blur: 0, lit: v.on ? 1 : before.lit, write: v.on ? v.w : 1, fig: tile.fig, wide: f.wide[v.on], ...across(fl.x)}]; }; pose();
+  A.after(A.calm ? 0 : 200, () => { n.from(-1.1, 0.7); n.rest(); A.run(800, u => { v.i = u; pose(); }); });
+  /* one tap: a curved wave of light rises from the button and passes over the tile. Behind it lies what you really did */
+  let gone = false; const H = TILE.H * k, c = [w / 2, cy + H / 2 + 300], end = () => { v.on = 1; A.S.sweep = [0, 0, 0, 0]; pose(); play('win'); hx.win(); o.done(); A.after(260, () => A.run(1100, u => { v.w = u; pose(); }, undefined, u => u)); };
+  const go = () => { if (gone) return; gone = true; if (fl.t) fl.to(0); if (A.calm) { end(); return; } play('whoosh', {vol: 0.5, rate: 0.7}); hx.soft(); let L = 0; A.S.sweepT = [w / 2, cy, (TILE.W * k) / 2, H / 2]; A.run(1350, u => { L = Math.min(1, L + 0.1); A.S.sweep = [c[0], c[1], mix(215, 300 + H + 150, u), Math.max(0.002, L * (1 - ss(0.86, 1, u)))]; }, end, u => (u * u * (3 - 2 * u)) * 0.75 + u * 0.25); };
   const p = A.pad('button', (w - TILE.W * k) / 2, cy - (TILE.H * k) / 2, TILE.W * k, TILE.H * k, 'Look inside the tile', 52, 'none'), turn = () => { fl.to(fl.t ? 0 : 1); play('whoosh', {vol: 0.35}); hx.tap(); }; A.on(p, 'click', (e: MouseEvent) => { if (e.detail === 0) turn(); });
   A.drag(p, {move: (dx, dy, x, y) => { if (Math.hypot(dx, dy) > 6) n.to((-(x - w / 2) / ((TILE.W * k) / 2)) * 0.95, (-(y - cy) / ((TILE.H * k) / 2)) * 0.95, 1); }, end: (dx, dy, vx, vy, far) => { n.rest(); if (far < 8) turn(); }});
-  return {end: A.end};
+  return {end: A.end, go};
 }
 
 /* ---------- the weeks of the program. The second page holds what each week held ---------- */

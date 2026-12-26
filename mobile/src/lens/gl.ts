@@ -24,10 +24,12 @@ uniform vec3 uCs;                     /* tile: width, height, corner */
 uniform vec4 uLamp;                   /* x, y, power, radius */
 uniform mat3 uH[3];uniform vec4 uC[3],uD[3],uE[3],uBb[3],uP[3]; /* uP: place, where the roll stands, how thick it is. uE.w: the way it rolls */
 /* q: the place on the sheet. n: how the sheet leans there. j: how much it is seen from the side. bk: you see its back. cv: soft edge of the roll. sh: shade. un: the sheet is rolled away here, so you see what lies under it */
+/* the wave of light on the finish screen: centre, how far it has come, how bright. Behind it lies the finished tile, in the next place of the list */
+uniform vec4 uSw;float gS=0.;float front(vec2 p){return length((p-uSw.xy)*vec2(.86,1.))-uSw.z;}
 struct Hit{vec2 q;vec2 n;float j;float bk;float cv;float sh;float un;};
 /* a foil tile: paper, foil lines that catch the light, an engraved figure, ink and handwriting */
 vec4 shade(int i,Hit h){
-  vec4 C=uC[i],D=uD[i],E=uE[i];vec2 q=h.q;float th=length(h.n)*(h.n.x<0.?-1.:1.),jx=h.j;bool rev=h.bk>.5;
+  vec4 C=uC[i],D=uD[i],E=uE[i];C.x+=gS;C.w=mix(C.w,1.,gS);vec2 q=h.q;float th=length(h.n)*(h.n.x<0.?-1.:1.),jx=h.j;bool rev=h.bk>.5;
   vec2 hs=uCs.xy*.5;float bl=C.z,d=sq(q,hs,uCs.z),px=(D.w>1.5||hs.x-abs(q.x)<hs.y-abs(q.y)?jx:1.)/E.x,w=.5*px+bl*9.,a=1.-smoothstep(-w,w,d);a*=h.cv;if(a<=0.)return vec4(0.);
   vec2 t=D.xy+h.n*.8,n=q/uCs.xy,cq=q;
   vec3 c=mix(uS1,uS2,clamp(n.y+.5+n.x*.35-t.y*.35,0.,1.));
@@ -54,7 +56,7 @@ vec4 shade(int i,Hit h){
   vec3 M=textureLod(uM,uv,lod).rgb;if(in2)M=textureLod(uX,uv,lod).rgb;if(rev)M=vec3(0.);
   /* foil pictures, ink, then the hand */
   vec3 ic=fo*(.42+1.0*m*lit)+.10*lit;c=mix(c,mix(mix(uInk,c,.62),ic,.25+.75*lit),M.b);
-  c=mix(c,uInk,M.r);float rv=smoothstep(0.,9.,D.z*E.z+14.-(cq.x+hs.x)+(cq.y+hs.y-330.)*.35);c=mix(c,in2?uAcc:uHand,M.g*(in2?1.:rv));
+  c=mix(c,uInk,M.r);float rv=smoothstep(0.,9.,D.z*E.z+14.-(cq.x+hs.x)+(cq.y+hs.y-330.)*.35);if(uSw.w>.001)rv=1.-gS;c=mix(c,in2?uAcc:uHand,M.g*(in2?1.:rv));
   /* the edge catches the same light */
   float sw=n.x*.8+n.y*.45-t.x*1.5+.62;c+=.055*exp(-sw*sw*26.);
   /* bent paper: the back of the roll catches the lamp on top, and the sheet under it lies in its shade */
@@ -79,7 +81,7 @@ bool meet(int i,vec2 p,out Hit h){
   float in1=smoothstep(-lim,-lim+30.,F);if(u>F){h.un=1.;h.sh=.42*in1*exp(-(u-F-r*.6)/(r*1.3));}else h.sh=.42*exp(-(F-u)/(r*.9));return true;}
 vec4 tile(int i,vec2 p,float ins){
   vec4 bb=uBb[i];if(uC[i].y<.002||uD[i].w>1.5||p.x<bb.x||p.y<bb.y||p.x>bb.z||p.y>bb.w)return vec4(0.);
-  Hit h;if(!meet(i,p,h)||(h.un>.5&&uD[i].w<.5))return vec4(0.);return shade(i,h);
+  Hit h;if(!meet(i,p,h)||(h.un>.5&&uD[i].w<.5))return vec4(0.);gS=uSw.w>.001?step(front(p),0.):0.;return shade(i,h);
 }
 /* how much of a tile is still flat, for its shadow */
 float wide(int i){return uD[i].w>.5?1.:clamp(uP[i].z/uCs.x+.5,.1,1.);}
@@ -125,8 +127,17 @@ vec3 see(vec2 p,float ins){p=clamp(p,vec2(.5-uMar,.5),uRes+vec2(uMar,0.)-.5);ret
    Close to the side the light bends more, red the least and blue the most, so the picture is squeezed, soft and coloured there, and it shows what lies past the side.
    uWave: a curved front of the same glass that runs over the picture. Place, width, strength, direction. uSwell: how much more the left and the right side bend */
 uniform vec4 uRim,uWave;uniform vec2 uSwell;
+/* the wave of light bends what it passes, and leaves a soft trail of colour. uSwT: the middle of the tile and its half size */
+uniform vec4 uSw,uSwT;
+vec3 sweep(vec2 p){
+  vec2 k=vec2(.86,1.),q=(p-uSw.xy)*k;float l=max(length(q),1.),d=l-uSw.z;vec2 g=normalize(q/l*k);float near=exp(-d*d/1500.)*uSw.w,s=d<0.?-1.:1.;vec3 c=vec3(0.);
+  for(int i=0;i<5;i++){vec2 o=g*near*s*(20.+(float(i)-2.)*5.5);c+=vec3(see(p+o*1.18,0.).r,see(p+o,0.).g,see(p+o*.82,0.).b)*.2;}
+  float A=1.-smoothstep(-5.,3.,sq(p-uSwT.xy,uSwT.zw,uSwT.w*.21));
+  vec3 li=vec3(1.,.97,.92)*exp(-abs(d)/2.)*.85+vec3(1.,.80,.62)*exp(-pow((d+9.)/11.,2.))*.40+vec3(1.,.48,.62)*exp(-pow((d+27.)/17.,2.))*.30+vec3(.56,.40,.96)*exp(-pow((d+54.)/26.,2.))*.26+vec3(.36,.72,.95)*exp(-pow((d-10.)/9.,2.))*.22;
+  li*=uSw.w*(A+.10*exp(-abs(d)/40.));return c+li*(1.-c*.62);
+}
 vec3 rim(vec2 p){
-  if(uRim.x<1.)return see(p,0.);
+  if(uSw.w>.001)return sweep(p);if(uRim.x<1.)return see(p,0.);
   bool L=p.x<uRes.x*.5;float sd=L?-1.:1.,sw=L?uSwell.x:uSwell.y,d=min(p.x,uRes.x-p.x),my=1.-smoothstep(uRim.z-10.,uRim.z+12.,p.y),g=clamp(1.-d/(uRim.x*(1.+.55*sw)),0.,1.);g*=g*my;
   float A=uRim.y*(1.+.5*sw)*g*sd,B=0.,W=0.,r=0.;if(uWave.z>.001){float y=p.y-uRim.w;r=(p.x-uWave.x+uWave.w*(y*y*.0011-5.*sin(y*.045)))/uWave.y;W=uWave.z*my*exp(-r*r)*smoothstep(-1.02,-.86,y/(uRim.z-uRim.w));B=-W*r*uWave.y*1.15;}
   if(abs(A)+W*4.<.05)return see(p,0.);

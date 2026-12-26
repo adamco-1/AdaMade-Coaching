@@ -12,6 +12,7 @@ import {Ring} from './Dial';
 import {Figure} from './Figure';
 import {Icon} from './Icon';
 import {Btn, Count, Metal, Morph, Pill, Press, Rise, Row, Sq, Tile, Txt, WEB, useFrame} from './kit';
+import {Split} from '../play/Split';
 import {Wheel} from './Wheel';
 import {SheetScroll, closeSheet, openSheet, toast} from './fx';
 
@@ -31,14 +32,14 @@ export function AddSheet() {
 }
 
 /* ---------- protein: one number, four taps ---------- */
-const FOOD: [string, number, string][] = [['Palm of meat', 28, 'bowl'], ['Protein shake', 25, 'glass'], ['Pot of yoghurt', 10, 'drop'], ['One egg', 6, 'orb']];
+const FOOD: [string, number][] = [['Palm of meat', 28], ['Protein shake', 25], ['Pot of yoghurt', 10], ['One egg', 6]];
 export function FuelSheet() {
-  const s = useApp(), g = s.fuel[ymd(Date.now())] || 0, T = proteinOf(s), {w} = useFrame(), z = (w - 12 - PAD * 2 - 10) / 2, [last, setLast] = useState(0), left = T - g;
-  const add = (n: number) => { const was = g; s.addFuel(n); setLast(n); if (was < T && was + n >= T) { hx.win(); play('win'); } else { hx.firm(); play('log'); } };
+  const s = useApp(), g = s.fuel[ymd(Date.now())] || 0, T = proteinOf(s), {w} = useFrame(), left = T - g;
+  const add = (n: number) => { const was = g; s.addFuel(n); if (was < T && was + n >= T) { hx.win(); play('win'); } else { hx.firm(); play('log'); } };
   return <SheetScroll pad={PAD}><Ttl t="Protein" />
     <View style={{alignItems: 'center', marginTop: 10}}><Ring size={176} v={g / T} sw={10} colors={g >= T ? ['#FFB48A', '#FFF0DC'] : ['#FF8FB4', '#FFD0C0']}><Count to={g} from={g} ms={500} size={50} /><Txt v="small" c={C.faint}>of {T} g</Txt></Ring><Morph k={left > 0 ? 'a' + left : 'done'} style={{marginTop: 12, height: 22}}><Txt v="small" center c={C.soft}>{left > 0 ? `${left} g to go. About ${Math.max(1, Math.round(left / 28))} ${Math.round(left / 28) > 1 ? 'palms' : 'palm'} of meat or fish.` : 'Target met. Your muscles have what they need.'}</Txt></Morph></View>
-    <Row style={{flexWrap: 'wrap', gap: 10, marginTop: 16}}>{FOOD.map(([t, n, i]) => <Press key={t} onPress={() => add(n)} sound={null} haptic={null} label={`Add ${n} grams, ${t}`}><Sq r={30} fill={C.panel2} style={{width: z, padding: 15, height: 92, justifyContent: 'space-between'}}><Txt v="med" size={15} numberOfLines={1}>{t}</Txt><Row style={{justifyContent: 'space-between'}}><Txt v="num" size={20}>+{n}</Txt><Icon n="plus" s={20} c={C.faint} /></Row></Sq></Press>)}</Row>
-    <Row style={{justifyContent: 'space-between', marginTop: 14, minHeight: 44}}><Txt v="small" c={C.faint} style={{flex: 1}}>Energy guide: about {nfmt(energyOf(s))} kcal a day</Txt>{last > 0 && <Press onPress={() => { s.addFuel(-last); setLast(0); }} label="Undo the last one" hit={8} style={{height: 44, justifyContent: 'center', paddingLeft: 14}}><Txt v="label" size={14} c={C.soft}>Undo</Txt></Press>}</Row>
+    <View style={{gap: 10, marginTop: 20}}>{FOOD.map(([t, n]) => <Split key={t} t={t} n={n} w={w - 12 - PAD * 2} add={add} undo={q => s.addFuel(-q)} />)}</View>
+    <Txt v="small" c={C.faint} style={{marginTop: 16, marginBottom: 6}}>Energy guide: about {nfmt(energyOf(s))} kcal a day</Txt>
   </SheetScroll>;
 }
 

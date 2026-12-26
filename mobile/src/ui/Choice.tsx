@@ -29,9 +29,9 @@ export function Choice({t, b, ic, on, dim, n, w, z, r, pad, tile, sm, onPick}: P
       <Sq r={r} fill="rgba(26,18,32,.78)" stroke="rgba(255,232,224,.09)" style={S}>{null}</Sq>
       <View style={[S, {overflow: 'hidden', borderRadius: r, pointerEvents: 'none'}, WEB && ({clipPath: `path("${clip}")`, borderRadius: 0} as any)]}><Animated.View style={[{position: 'absolute', left: 0, top: 0, width: R * 2, height: R * 2, borderRadius: R, backgroundColor: 'rgba(255,224,205,.17)'}, pool]} /></View>
       <Animated.View style={[S, {pointerEvents: 'none'}, ring]}><Sq r={r} fill="transparent" stroke={C.btn} sw={2} style={S}>{null}</Sq></Animated.View>
-      <View style={[S, {paddingLeft: pad, paddingRight: 20, flexDirection: 'row', alignItems: 'center', gap: 16, pointerEvents: 'none'}]}>
+      <View style={[S, {paddingLeft: pad, paddingRight: w < 300 ? 12 : 20, flexDirection: 'row', alignItems: 'center', gap: w < 300 ? 12 : 16, pointerEvents: 'none'}]}>
         <Animated.View style={[{width: tile, height: tile}, icon]}><Animated.View style={[S, mid, off]}><Sq r={tile * 0.24} fill="rgba(255,211,180,.1)" style={[S, mid]}><Icon n={ic} s={Math.round(tile * 0.6)} c="#FFD3B4" tint={0.16} w={1.7} /></Sq></Animated.View><Animated.View style={[S, ring]}><Sq r={tile * 0.24} fill={C.btn} style={[S, mid]}><Icon n={ic} s={Math.round(tile * 0.6)} c={C.night} tint={0.3} w={1.7} /></Sq></Animated.View></Animated.View>
-        <View style={{flex: 1}}><Txt v="h3" size={sm ? 19 : 21}>{t}</Txt><Txt v="small" size={sm ? 14 : 15} c={C.soft} style={{marginTop: 2}}>{b}</Txt></View>
+        <View style={{flex: 1}}><Txt v="h3" size={w < 300 ? 17 : sm ? 19 : 21}>{t}</Txt><Txt v="small" size={w < 300 ? 13 : sm ? 14 : 15} c={C.soft} style={{marginTop: 2}}>{b}</Txt></View>
         <Animated.View style={[{width: 28, height: 28, borderRadius: 28, backgroundColor: C.btn}, mid, disc]}><Svg width={17} height={17} viewBox="0 0 24 24"><AP d="M5 12.700l4.600 4.500L19.200 7.400" stroke={C.night} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" fill="none" strokeDasharray="24 24" animatedProps={line} /></Svg></Animated.View>
       </View></Animated.View></Pressable>;
 }
