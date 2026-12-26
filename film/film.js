@@ -318,4 +318,5 @@ function boot(){let ok=false;try{vw=pin.clientWidth||innerWidth;vh=pin.clientHei
  const off=e=>{if(held){held=false;pin.classList.remove('grab');dv=clamp(dv,-9,9)}if(e.pointerType!=='mouse')px=py=-1e4};addEventListener('pointerup',off);addEventListener('pointercancel',off);
  new IntersectionObserver(E=>{on=E[0].isIntersecting;root.classList.toggle('filming',on);if(on&&!raf){size();lastT=performance.now();raf=requestAnimationFrame(tick)}},{rootMargin:'60px'}).observe(scene);
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();on=false});cv.addEventListener('webglcontextrestored',()=>{initGL();X={};copy();on=true;if(!raf)raf=requestAnimationFrame(tick)});raf=requestAnimationFrame(tick)}
-boot()})();
+/* a direct link to the quiz or the plans page opens with the home page hidden, so there is nothing to measure yet: the film starts when the home page first shows */
+if(pin.clientWidth||!window.ResizeObserver)boot();else{const ro=new ResizeObserver(()=>{if(pin.clientWidth){ro.disconnect();boot()}});ro.observe(pin)}})();
