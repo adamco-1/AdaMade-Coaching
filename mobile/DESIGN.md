@@ -20,7 +20,7 @@ You earn new colours for it. That is the collecting game, and it is the only thi
 | Tab | Answers | Never shows |
 | --- | --- | --- |
 | Homepage | What do I do today? Session, three dials, streak, wind down, today's note | The week, charts, history |
-| Journey | What is ahead? Sessions left this week, the week, the programme phases | Today's dials, results |
+| Journey | What is ahead? Sessions left this week, the week, the program phases | Today's dials, results |
 | Progress | What have I built? Strength, Body, History | Today, the plan, the streak |
 
 Messages and video reviews happen on WhatsApp, so there is no coach tab.
@@ -30,7 +30,7 @@ Messages and video reviews happen on WhatsApp, so there is no coach tab.
 | From | Idea | Where it lives here |
 | --- | --- | --- |
 | Ahead | Black screen, one coloured light with halftone dots | Everywhere |
-| Ahead | Wide metallic capitals for the one thing that matters | Every headline |
+| Ahead | One big metallic headline for the one thing that matters. Ours is in Fraunces, the calm serif from the website | Every headline |
 | Ahead | White pill first, dark pill second | Every screen |
 | Ahead | One question a screen, moves on by itself, giant number for days, drag to commit | Onboarding |
 | Ahead | Light climbing from the floor while the plan is made | Onboarding, reward |
@@ -47,6 +47,26 @@ Messages and video reviews happen on WhatsApp, so there is no coach tab.
 
 What makes it AdaMade and not a copy: the breath (the light, the rest timer and the breathing sphere share one rhythm), the brand colours from the website, the soft sounds, and a tone that never nags.
 
+## The welcome
+
+Inspired by the opening of Wabi. "Stop Starting Over." waits on a black screen, and a large piece of glass rests at the bottom edge. You pull it up. It follows the finger exactly, gets smaller as it rises, and lights up only while it leaves the edge. "Start Making *Progress.*" can be read only through the glass, where the letters bend, flip at the rim and split into colour. Let go early and it falls back. Pull it a third of the way, flick it, or tap, and it settles above the words as a small round button that you can drag as a magnifier.
+
+- `src/lib/glass.ts` holds one shader for both worlds: WebGL in the browser (`Glass.web.tsx`), Skia in the installed app (`Glass.tsx`).
+- No WebGL: a plain version with the same words. Reduced motion: one crossfade. Keyboard and screen readers: one button.
+
+## Movement in numbers
+
+| What | Setting |
+| --- | --- |
+| Press | Answers in 30 ms, sinks to 0.98, springs back |
+| Words of a headline | One by one out of a blur, 85 ms apart |
+| Tabs | Crossfade, 200 ms |
+| Message at the edge | Stays 4.1 seconds and is read aloud |
+| Drag | One to one, and it keeps the speed of the finger |
+| Hint that moves | Twice, then it rests |
+
+One thing on a screen may move by itself, and that is the light. Everything else moves because you caused it.
+
 ## Reasons to come back
 
 1. Three dials a day: train, breathe, protein. Close all three and a light is waiting.
@@ -60,7 +80,7 @@ What we left out on purpose: guilt messages, countdown pressure, leagues, paid s
 ## Rules
 
 - One main action per screen, in white.
-- Headlines and numbers use AdaMade Wide. Everything else is Onest. Reading text is 13 or larger, small tags go down to 11.
+- Headlines and numbers use Fraunces, the same as the website, and one word can be italic. Everything else is Onest. Reading text is 13 or larger, small tags go down to 11.
 - Words on a dark light are white. Words on a flood of bright light are near black.
 - Corners are continuous, 60% smoothing. Tiles use 24% of their width. Cards use twice their padding. Buttons are full pills.
 - New things arrive out of a soft blur. Movement uses four springs: press, soft, settle, joy.
@@ -79,6 +99,10 @@ Sam is the sample client from the website demo. The history is an example. The w
 - `npm run build:web` builds the phone browser version into `web-build`
 - `node --experimental-strip-types --no-warnings scripts/sounds.mjs` makes the sound files again
 
+## Ten other directions
+
+`designs/` holds ten playable designs, each built round one physical idea: Lens, Edge, Eclipse, Tide, Ticket, Pocket, Beads, Strings, Dial and Sand. Open `designs/index.html` through any small web server. They share one engine, `kit.js`. The app itself does not use these files.
+
 ## Fonts
 
-AdaMade Wide is a small cut of Mona Sans Expanded (GitHub, SIL Open Font License 1.1), renamed because the licence reserves the original name, with a plain zero and a wider word space. Onest is also under the SIL Open Font License 1.1. The licence is in `assets/fonts/OFL.txt`.
+Fraunces and Onest, both under the SIL Open Font License 1.1. The app carries four fixed cuts of Fraunces (display, numbers with equal widths, text and italic) because React Native cannot use a variable font on every phone. The licence is in `assets/fonts/OFL.txt`.

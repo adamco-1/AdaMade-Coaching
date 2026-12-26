@@ -1,0 +1,66 @@
+@font-face{font-family:Fraunces;src:url(fonts/fraunces.woff2) format('woff2');font-weight:400 900;font-display:block}
+@font-face{font-family:Fraunces;font-style:italic;src:url(fonts/fraunces-italic.woff2) format('woff2');font-weight:400 900;font-display:block}
+@font-face{font-family:Onest;src:url(fonts/onest.woff2) format('woff2');font-weight:100 900;font-display:block}
+:root{color-scheme:dark;--out:cubic-bezier(.22,1,.36,1);--bar:60px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0E0A17;color:#F6F2FF}
+body{font:400 16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid #B79CFF;outline-offset:3px}
+.f{font-family:Fraunces,Georgia,serif;font-weight:480;letter-spacing:-.028em;line-height:1.03;margin:0;font-variant-numeric:lining-nums}
+.f i{font-style:italic}
+
+/* the list of ten */
+#list{max-width:1180px;margin:0 auto;padding:calc(var(--st) + 44px) 20px calc(var(--sb) + 60px)}
+#list h1{font-size:clamp(40px,10.5vw,76px);max-width:14ch;text-wrap:balance}
+#list>p{max-width:46ch;color:rgba(246,242,255,.72);font-size:17px;margin:18px 0 32px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px;align-items:start}
+@media(min-width:700px){#grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 22px}}
+@media(min-width:1000px){#grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.card{display:block;text-align:left;width:100%;transition:transform .35s var(--out)}
+.card:active{transform:scale(.98);transition-duration:.03s}
+.card .pic{position:relative;aspect-ratio:9/16;overflow:hidden;background:#18112A}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.card b{display:flex;align-items:baseline;gap:8px;font:480 24px/1.1 Fraunces,serif;letter-spacing:-.02em;margin-top:14px}
+.card b span{font:500 13px/1 Onest;letter-spacing:0;color:rgba(246,242,255,.55)}
+.card small{display:block;font-size:14px;line-height:1.4;color:rgba(246,242,255,.68);margin-top:5px}
+.card b .pick{font:600 12.5px/1 Onest;color:#0E0A17;background:#FFD9C4;border-radius:99px;padding:6px 10px;margin-left:auto;align-self:center;white-space:nowrap}
+#list footer{margin-top:44px;font-size:14px;color:rgba(246,242,255,.55)}
+
+/* one design, full screen */
+#view{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:5}
+#view.on{display:flex}
+#stage{position:relative;flex:1;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;isolation:isolate}
+#stage *{-webkit-touch-callout:none}
+#stage canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bar{height:calc(var(--bar) + var(--sb));padding:0 6px var(--sb);display:flex;align-items:center;gap:0;background:#0E0A17;color:#F6F2FF;flex:none}
+#bar button{height:44px;min-width:44px;display:grid;place-items:center;border-radius:99px;transition:transform .3s var(--out),background .2s}
+#bar button:active{transform:scale(.94);transition-duration:.03s}
+#bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#segs{flex:1;margin:0 2px;display:flex;height:44px;border-radius:99px;background:rgba(255,255,255,.08);padding:4px;position:relative}
+#segs button{flex:1;height:36px;min-width:0;font:500 13px/1 Onest;letter-spacing:-.01em;padding:0;color:rgba(246,242,255,.72);position:relative}
+#segs button[aria-selected=true]{color:#0E0A17}
+#segs i{position:absolute;left:4px;top:4px;height:36px;width:calc((100% - 8px)/3);border-radius:99px;background:#F6F2FF;transition:transform .42s var(--out)}
+@media(min-width:760px){#view{align-items:center;justify-content:center;background:#0E0A17;gap:16px}#stage{flex:none;width:390px;height:min(780px,calc(100vh - 110px));border-radius:56px}#bar{width:420px;background:none}@supports(corner-shape:squircle){#stage{border-radius:84px;corner-shape:superellipse(1.81)}}}
+
+/* shared pieces inside a design: colours come from --ink, --on and --btn */
+.scene{position:absolute;inset:0;color:var(--ink)}
+.lay{position:absolute;left:24px;right:24px}
+.ctr{text-align:center}
+.sub{font-size:16px;line-height:1.45;margin:0;opacity:.74}
+.cap{font-size:14px;font-weight:500;line-height:1.3;opacity:.62;margin:0}
+.btn{display:block;width:100%;height:56px;border-radius:99px;background:var(--btn);color:var(--on);font:600 17px/56px Onest;text-align:center;letter-spacing:-.01em;transition:transform .35s var(--out),opacity .3s}
+.btn:active{transform:scale(.98);transition-duration:.03s}
+.top{position:absolute;left:24px;right:24px;top:calc(var(--st) + 18px);display:flex;justify-content:space-between;align-items:center;font-size:14.5px;font-weight:500;height:44px;pointer-events:none}
+.top svg{display:block}
+.nav{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:4px;font-size:14px;font-weight:500}
+.nav button{height:44px;padding:0 16px;opacity:.55}
+.nav button[aria-current]{opacity:1;font-weight:600}
+.w{display:inline-block;white-space:pre;will-change:transform,filter,opacity}
+.roll{display:inline-flex;overflow:hidden;height:1.06em;line-height:1.06em;vertical-align:bottom;-webkit-mask:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.roll span{display:block;width:.62em;text-align:center;transition:transform .7s var(--out)}
+.roll span>*{display:block;height:1.06em}
+.toast{position:absolute;left:50%;bottom:74px;transform:translate(-50%,0);background:rgba(20,16,30,.92);color:#fff;font-size:14px;line-height:1.35;padding:12px 18px;border-radius:99px;white-space:nowrap;z-index:9;animation:tin .333s var(--out)}
+.toast.x{opacity:0;transform:translate(-50%,16px);transition:.23s ease-out}
+@keyframes tin{from{opacity:0;transform:translate(-50%,30px)}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>AdaMade: ten app designs</title>
+<meta name="claude:search" content="Ten playable phone app designs for a calm strength coaching brand. Each one has a welcome, a homepage and a workout session built around a single physical idea: a glass lens, light on the edge of the phone, an eclipse, a rising tide, a paper ticket, a stitched pocket, beads, strings, a machined dial and raked sand. Open one, swipe, hold and drag. Also: UI concepts, prototypes, mock-ups.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="list">
+  <h1 class="f">Ten ways AdaMade could feel</h1>
+  <p>Each one works: a welcome, a homepage and a session you can finish. Tap one, then swipe, hold and drag. Turn your sound on.</p>
+  <div id="grid"></div>
+  <footer>The numbers are samples. The headline is yours, from the website.</footer>
+</main>
+<section id="view" aria-label="Design">
+  <div id="stage"></div>
+  <div id="bar">
+    <button id="b-all" aria-label="All ten designs"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.500" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
+    <button id="b-prev" aria-label="Previous design"><svg viewBox="0 0 24 24"><path d="M14.500 6l-6 6 6 6"/></svg></button>
+    <div id="segs" role="tablist" aria-label="Screen"><i></i><button role="tab" id="s-welcome">Welcome</button><button role="tab" id="s-home">Home</button><button role="tab" id="s-session">Session</button></div>
+    <button id="b-next" aria-label="Next design"><svg viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></svg></button>
+    <button id="b-snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 9.500v5h3l4.500 3.500V6L8 9.500z"/><path class="wv" d="M16 9.200a4 4 0 010 5.600M18.500 6.700a7.500 7.500 0 010 10.600"/></svg></button>
+  </div>
+</section>
+<script src="kit.js"></script>
+<script src="d01-lens.js"></script>
+<script src="d02-edge.js"></script>
+<script src="d03-eclipse.js"></script>
+<script src="d04-tide.js"></script>
+<script src="d05-ticket.js"></script>
+<script src="d06-pocket.js"></script>
+<script src="d07-beads.js"></script>
+<script src="d08-strings.js"></script>
+<script src="d09-dial.js"></script>
+<script src="d10-sand.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
