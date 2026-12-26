@@ -34,10 +34,10 @@ export const TIERS = [
 ];
 export type Drop = {n: string; bg: [string, string]; i: string; t: string; b: string};
 export const DROPS: Drop[] = [
-  {n: 'Monday drop', bg: ['#8B6BFF', '#3D2BB8'], i: 'kettlebell', t: 'This week: own the lowering', b: 'Take three seconds to lower every squat. Slow and controlled is where the strength is built.'},
-  {n: 'Form tip', bg: ['#9D8CF5', '#5B4FD6'], i: 'camera', t: 'Film from the side', b: 'Prop your phone at hip height, side on. One clean set is all I need to send you coaching notes.'},
+  {n: 'Technique', bg: ['#8B6BFF', '#3D2BB8'], i: 'kettlebell', t: 'This week: own the lowering', b: 'Take three seconds to lower every squat. Slow and controlled is where the strength is built.'},
+  {n: 'Form tip', bg: ['#9D8CF5', '#5B4FD6'], i: 'camera', t: 'Film from the side', b: 'Prop your phone at hip height, side on. Then send me one clean set on WhatsApp and I will check it.'},
   {n: 'Wind-down', bg: ['#2A8FB8', '#13355E'], i: 'moon', t: 'Seven minutes before sleep', b: 'Lights low and phone face down after this one. Better sleep tonight means a better session tomorrow.'},
-  {n: 'Check in', bg: ['#3FD0D4', '#1E8DA8'], i: 'chat', t: 'Send me your numbers', b: 'Your weight, the sessions you did and one win from the week. I adjust your plan from there.'},
+  {n: 'Check-in', bg: ['#3FD0D4', '#1E8DA8'], i: 'chat', t: 'Send me your numbers', b: 'Your weight, the sessions you did and one win from the week. Message me on WhatsApp and I adjust your plan from there.'},
   {n: 'Fuel', bg: ['#8FD3C7', '#3F93A8'], i: 'bowl', t: 'Protein at every meal', b: 'Aim for a palm-sized portion three or four times a day. Simple, and it works.'},
   {n: 'Mindset', bg: ['#5C67FF', '#2B2F9E'], i: 'headphones', t: 'Miss a day, not a week', b: 'One missed session is noise. Two in a row is a pattern. Come back tomorrow.'},
 ];

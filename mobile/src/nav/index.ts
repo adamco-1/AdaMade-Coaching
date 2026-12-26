@@ -1,5 +1,5 @@
 import {CommonActions, StackActions, createNavigationContainerRef} from '@react-navigation/native';
-export type Routes = {Tabs: undefined; Welcome: undefined; Workout: undefined; Finish: undefined; Breathe: {from?: string} | undefined; Story: {i: number}; Bubble: undefined; Me: undefined};
+export type Routes = {Tabs: undefined; Welcome: undefined; Plan: {d: number}; Workout: undefined; Finish: undefined; Breathe: {from?: string} | undefined; Reward: undefined; Me: undefined};
 export const navRef = createNavigationContainerRef<Routes>();
 export const go = <K extends keyof Routes>(k: K, p?: Routes[K]) => { if (navRef.isReady()) navRef.dispatch(StackActions.push(k as string, p as object)); };
 export const swap = <K extends keyof Routes>(k: K, p?: Routes[K]) => { if (navRef.isReady()) navRef.dispatch(StackActions.replace(k as string, p as object)); };

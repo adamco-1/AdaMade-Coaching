@@ -1,9 +1,27 @@
 /* Shapes made of points. Every shape has the same number of points, so one can flow into another. */
-export type Shape = 'dumbbell' | 'orb' | 'heart' | 'ring' | 'drop';
+import {DIGIT} from './wide';
+export type Shape = 'dumbbell' | 'orb' | 'heart' | 'ring' | 'drop' | `n:${number}`;
 export type P3 = [number, number, number];
 const seeded = (s: number) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+/* the lit cells of a digit, from the headline font */
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', cells: Record<string, [number, number][]> = {};
+function cellsOf(d: string) {
+  if (cells[d]) return cells[d]; const out: [number, number][] = []; let k = 0;
+  for (const ch of DIGIT[d][1].replace(/=/g, '')) { const v = B64.indexOf(ch); for (let b = 5; b >= 0; b--, k++) if ((v >> b) & 1) out.push([k % 40, Math.floor(k / 40)]); }
+  return (cells[d] = out);
+}
+/* a number with thickness: most points sit on its two faces, so its edges read clearly as it turns */
+function number(t: string, n: number, r: () => number): P3[] {
+  const ds = [...t], W = ds.map(d => DIGIT[d][0] / 800), tot = W.reduce((a, b) => a + b, 0), sc = Math.min(1.7, 2 / tot), out: P3[] = [], cum = ds.map((_, i) => W.slice(0, i).reduce((a, b) => a + b, 0)), sz = ds.map(d => cellsOf(d).length), all = sz.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < n; i++) {
+    let q = (i / n) * all, k = 0; while (q >= sz[k] && k < ds.length - 1) q -= sz[k++];
+    const c = cellsOf(ds[k])[Math.floor(r() * sz[k])], x = (c[0] + r()) / 40 - 0.5, y = (c[1] + r()) / 40 - 0.5, f = r();
+    out.push([(cum[k] + W[k] / 2 - tot / 2 + x) * sc, y * sc, (f < 0.4 ? -0.15 : f < 0.8 ? 0.15 : (r() - 0.5) * 0.3) * Math.min(1.2, sc)]);
+  }
+  return out;
+}
 export function points(shape: Shape, n: number): P3[] {
-  const r = seeded(shape.length * 977 + 13), out: P3[] = [], T = Math.PI * 2;
+  const r = seeded(shape.length * 977 + 13), num = shape.startsWith('n:') ? shape.slice(2) : ''; if (num) return number(num, n, r); const out: P3[] = [], T = Math.PI * 2;
   const disc = (x: number, R: number, w: number): P3 => { const a = r() * T; if (r() < 0.45) return [x - w / 2 + r() * w, Math.cos(a) * R, Math.sin(a) * R]; const q = Math.sqrt(r()) * R; return [x + (r() < 0.5 ? -w / 2 : w / 2), Math.cos(a) * q, Math.sin(a) * q]; };
   for (let i = 0; i < n; i++) {
     const u = i / n;

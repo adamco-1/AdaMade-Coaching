@@ -1,76 +1,46 @@
-import React, {useEffect, useRef, useState} from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
-import Animated, {useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming} from 'react-native-reanimated';
-import {C, PAD, SPRING} from '../theme';
+import React, {useEffect, useState} from 'react';
+import {ScrollView, View} from 'react-native';
+import {C, PAD, Tone} from '../theme';
 import {EXI, heavy} from '../lib/data';
 import {hx} from '../lib/haptics';
 import {play} from '../lib/sound';
-import {addDays, clock, dow, lvl, monday, nfmt, stats, ymd} from '../lib/stats';
-import {glowCount, nextBubble, useApp} from '../lib/store';
+import {Session, clock, lvl, nfmt, stats} from '../lib/stats';
+import {glowCount, nextMile, useApp} from '../lib/store';
 import {home, swap} from '../nav';
-import {Aurora, Hue} from '../ui/Aurora';
-import {StepSlider} from '../ui/bits';
-import {Buddy, Mood} from '../ui/Buddy';
-import {Cloud} from '../ui/Cloud';
-import {Ring, Ticks} from '../ui/Dial';
+import {ArcDial} from '../ui/bits';
+import {Ticks} from '../ui/Dial';
 import {Icon} from '../ui/Icon';
-import {spark} from '../ui/fx';
-import {Bar, Btn, Count, GradTxt, Pop, Rise, Roll, Row, Sq, Tile, Txt, useCalm, useFrame} from '../ui/kit';
+import {Light} from '../ui/Light';
+import {Bar, Btn, Metal, Morph, Rise, Row, Sq, Ticker, Txt, useCalm, useFrame} from '../ui/kit';
+import {fmtSet} from '../ui/sheets';
 
-const FEEL = ['Light as air', 'Comfortable', 'Just right', 'Hard work', 'Everything I had'];
-/* the reward sequence. Order borrowed from the best: moment, meaning, feeling, streak, surprise. */
+const FEEL = ['Barely there', 'Very light', 'Light', 'Comfortable', 'Steady', 'Working', 'Hard', 'Very hard', 'Near my limit', 'Everything I had'];
+const HEAT: Tone[] = ['tide', 'tide', 'tide', 'moss', 'moss', 'solar', 'solar', 'ember', 'ember', 'blossom'];
+/* count every set, let the light fill the room, ask how it felt, then show what it added up to */
 export function Finish() {
-  const s = useApp(), h = s.last, {w, h: H, top, bottom} = useFrame(), calm = useCalm(), [st, setSt] = useState(0), [ph, setPh] = useState<0 | 1 | 2>(0), [eff, setEff] = useState(2);
-  useEffect(() => { if (!h) { home(); return; }
-    const t = [setTimeout(() => { setPh(1); play('whoosh'); }, 80), setTimeout(() => { setPh(2); hx.thud(); play('burst'); spark(w / 2, H * 0.4, 34, 240); }, calm ? 300 : 1900), setTimeout(() => { setSt(1); hx.win(); play('win'); }, calm ? 500 : 2350)]; return () => t.forEach(clearTimeout); }, []);
-  if (!h) return <View style={{flex: 1, backgroundColor: C.bg}} />;
-  const S = stats(h), before = s.xp - h.xp, n = glowCount(s.glow), hue: Hue = st < 2 ? 'violet' : st === 2 ? (['aqua', 'aqua', 'violet', 'peach', 'gold'] as Hue[])[eff] : st === 3 ? 'aqua' : 'gold';
-  const next = () => { if (st === 2) { s.setEffort(eff + 1); play('log'); } if (st < 4) setSt(st + 1); else if (useApp.getState().bubbles > 0) swap('Bubble'); else home(); };
+  const s = useApp(), h = s.last, {w, h: H, top, bottom} = useFrame(), calm = useCalm(), [st, setSt] = useState<'count' | 'word' | 'feel' | 'sum'>('count'), [n, setN] = useState(0), [eff, setEff] = useState(6), S = h ? stats(h) : null;
+  useEffect(() => { if (!h || !S) { home(); return; }
+    const gap = Math.min(150, 1500 / Math.max(1, S.sets)), t: any[] = []; for (let i = 1; i <= S.sets; i++) t.push(setTimeout(() => { setN(i); hx.tick(); play('tick', {rate: 0.7 + (i / S.sets) * 0.8, vol: 0.8}); }, calm ? 0 : 350 + i * gap));
+    const e = calm ? 300 : 700 + S.sets * gap; t.push(setTimeout(() => { setSt('word'); hx.win(); play('win'); }, e), setTimeout(() => setSt('feel'), e + (calm ? 1200 : 2300))); return () => t.forEach(clearTimeout); }, []);
+  if (!h || !S) return <View style={{flex: 1, backgroundColor: C.bg}} />;
+  const plan = h.day != null, z = Math.min(270, w - 90), tone: Tone = st === 'feel' ? HEAT[eff - 1] : 'done', sm = H < 740;
   return (
-    <View style={{flex: 1, backgroundColor: C.bg}}>
-      <Aurora hue={hue} h={H * 0.6} />
-      <View style={[StyleSheet.absoluteFill, {alignItems: 'center', top: H * 0.4 - w * 0.45}]}>{st < 2 && <Cloud shape="dumbbell" size={w * 0.9} phase={ph} />}</View>
-      <View style={{flex: 1, paddingTop: top + 30, paddingBottom: Math.max(22, bottom), paddingHorizontal: PAD}}>
-        {st === 1 && <One key="1" h={h} S={S} />}
-        {st === 2 && <Two key="2" eff={eff} setEff={setEff} w={w} />}
-        {st === 3 && <Three key="3" from={before} to={s.xp} S={S} gain={h.xp} />}
-        {st === 4 && <Four key="4" n={n} />}
-        {st > 0 && <Rise key={'b' + st} d={st === 4 ? 2100 : st === 1 ? 900 : 500}><Btn title={st === 2 ? 'Save how it felt' : st === 4 ? (s.bubbles > 0 ? 'Open your bubble' : 'Done for today') : 'Continue'} onPress={next} /></Rise>}
-      </View>
+    <View style={{flex: 1, backgroundColor: C.bg}}><Light tone={tone} h={H} from={st === 'count' ? 'bottom' : st === 'sum' ? 'top' : 'full'} power={st === 'count' ? 0.2 + (n / S.sets) * 0.8 : st === 'word' ? 1.05 : st === 'feel' ? 0.42 + eff * 0.028 : 0.72} quick={st === 'word' || st === 'feel'} />
+      {st === 'count' && <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}><Rise><View style={{width: z, height: z, alignItems: 'center', justifyContent: 'center'}}><View style={{position: 'absolute'}}><Ticks size={z} n={60} len={15} w={2.4} v={n / S.sets} dimmed={0.18} /></View><Ticker t={String(n)} size={92} /><Txt v="med" c={C.soft}>{n === 1 ? 'set' : 'sets'}</Txt></View></Rise><Rise d={120} style={{marginTop: 26}}><Txt v="h2" center>Every set, counted.</Txt></Rise></View>}
+      {st === 'word' && <View style={{flex: 1, justifyContent: 'center', paddingHorizontal: PAD}}><Metal center max={78} kind="dark">{plan && S.sets >= 8 ? 'Work\ndone' : 'Still\ncounts'}</Metal><Rise d={300}><Txt v="med" size={17} center c={C.night} style={{marginTop: 18}}>{S.prs.length ? `${S.prs.length} new ${S.prs.length > 1 ? 'bests' : 'best'} today.` : 'You turned up. That is the hard part.'}</Txt></Rise></View>}
+      {st === 'feel' && <View style={{flex: 1, paddingTop: top + (sm ? 26 : 70), paddingBottom: Math.max(18, bottom), paddingHorizontal: PAD}}><Metal center max={36} kind="white">{'How did\nit feel?'}</Metal><View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}><Rise d={140}><ArcDial label="Effort, 1 to 10" value={eff} onChange={setEff} size={Math.min(w - 60, H * 0.44)}><Ticker t={String(eff)} size={86} /><Morph k={eff} style={{height: 24, marginTop: 2}}><Txt v="med" size={17} center>{FEEL[eff - 1]}</Txt></Morph></ArcDial></Rise></View><Rise d={260}><Txt v="small" center c={C.soft} style={{marginBottom: 14}}>Turn the dial. It is saved with your session.</Txt><Btn title="Save" onPress={() => { s.setEffort(eff); play('log'); setSt('sum'); }} /></Rise></View>}
+      {st === 'sum' && <Summary h={h} S={S} />}
     </View>
   );
 }
-function One({h, S}: {h: any; S: ReturnType<typeof stats>}) {
-  useEffect(() => { const t = [0, 1, 2, 3].map(i => setTimeout(() => { hx.soft(); play('tick', {rate: 0.9 + i * 0.12}); }, 420 + i * 120)); return () => t.forEach(clearTimeout); }, []);
-  const T: [string, string, string, string][] = [['clock', clock(h.dur), 'Time with yourself', C.aqua], ['kettlebell', nfmt(S.vol) + ' kg', S.vol ? heavy(S.vol) : 'Your own bodyweight', C.lilac], ['check', S.sets + ' sets', S.reps ? `${S.reps} controlled reps` : 'Held and breathed', C.mint], ['trophy', S.prs.length ? `${S.prs.length} ${S.prs.length > 1 ? 'records' : 'record'}` : 'Steady', S.prs.length ? [...new Set(S.prs.map(p => EXI[p[0]].n))].slice(0, 2).join(', ') : 'No records today, and that is fine', C.gold]];
-  return <View style={{flex: 1, justifyContent: 'center'}}><Rise><Txt v="hero" size={46}>Session</Txt><GradTxt size={46}>complete.</GradTxt></Rise>
-    <View style={{marginTop: 34, gap: 22}}>{T.map(([i, a, b, c], k) => <Rise key={i} d={380 + k * 120}><Row style={{gap: 18}}><Tile size={58} fill={c + '26'}><Icon n={i} s={30} c={c} /></Tile><View style={{flex: 1}}><Txt v="num" size={30}>{a}</Txt><Txt v="small" size={15} c={C.soft} numberOfLines={1}>{b}</Txt></View></Row></Rise>)}</View></View>;
-}
-function Two({eff, setEff, w}: {eff: number; setEff: (n: number) => void; w: number}) {
-  const mood: Mood = (['happy', 'happy', 'proud', 'calm', 'wow'] as Mood[])[eff];
-  return <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}><Rise><Txt v="h1" center>How did that feel?</Txt></Rise><Rise i={1} style={{marginVertical: 30}}><Buddy size={210} mood={mood} /></Rise><Rise i={2}><Txt v="h2" center size={28} style={{marginBottom: 26}}>{FEEL[eff]}</Txt><StepSlider label="Effort" n={5} value={eff} onChange={setEff} width={w - PAD * 2} /><Txt v="small" size={15} center c={C.faint} style={{marginTop: 18}}>Adam uses this to set your next session.</Txt></Rise></View>;
-}
-function Three({from, to, gain, S}: {from: number; to: number; gain: number; S: ReturnType<typeof stats>}) {
-  const sm = useFrame().h < 740, a = lvl(from), b = lvl(to), up = b > a, [L, setL] = useState(a), [v, setV] = useState((from % 500) / 500), [boom, setBoom] = useState(false);
-  useEffect(() => { play('xp'); const t: any[] = []; if (up) { t.push(setTimeout(() => setV(1), 300), setTimeout(() => { setL(b); setBoom(true); hx.win(); play('win'); }, 1500), setTimeout(() => setV((to % 500) / 500), 1700)); } else t.push(setTimeout(() => setV((to % 500) / 500), 300)); return () => t.forEach(clearTimeout); }, []);
-  const R: [string, number][] = [[`${S.sets} sets`, S.sets * 10], ...(S.prs.length ? [[`${S.prs.length} ${S.prs.length > 1 ? 'records' : 'record'}`, S.prs.length * 50] as [string, number]] : []), ['Session complete', 100]];
-  return <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}>
-    <Ring key={L} size={sm ? 176 : 236} v={v} from={L === a ? (from % 500) / 500 : 0} sw={sm ? 13 : 16}><Buddy size={sm ? 116 : 156} mood={boom ? 'proud' : 'happy'} /></Ring>
-    <Row style={{marginTop: 20, alignItems: 'baseline', gap: 10}}>{boom ? <Pop key="l"><Txt v="hero" center>Level {L}</Txt></Pop> : <Txt v="hero" center>Level {L}</Txt>}</Row>
-    <Txt c={C.soft} style={{marginTop: 4}}>{500 - (to % 500)} XP to level {b + 1}</Txt>
-    <View style={{alignSelf: 'stretch', marginTop: sm ? 16 : 32}}>{R.map(([l, x], i) => <Rise key={l} d={300 + i * 140}><Row style={{justifyContent: 'space-between', paddingVertical: sm ? 5 : 9}}><Txt size={17} c={C.soft}>{l}</Txt><Txt v="h3" c={C.gold}>+{x}</Txt></Row></Rise>)}<Rise d={800}><Row style={{justifyContent: 'space-between', paddingTop: 14, marginTop: 6, borderTopWidth: 1, borderColor: C.line2}}><Txt v="h3">Total</Txt><Count to={gain} d={800} size={28} f={n => '+' + Math.round(n) + ' XP'} c={C.gold} /></Row></Rise></View>
-  </View>;
-}
-/* grey number, ignite, roll, ring, week, words */
-function Four({n}: {n: number}) {
-  const s = useApp(), {w, h: H} = useFrame(), sm = H < 740, [on, setOn] = useState(false), box = useRef<any>(null), mon = monday(), t = dow(), flame = useSharedValue(0);
-  useEffect(() => { const a = [setTimeout(() => { setOn(true); hx.thud(); play('glow'); spark(w / 2, 300, 30, 190, [C.gold, C.coral, '#fff']); flame.value = withSequence(withTiming(1.35, {duration: 160}), withSpring(1, SPRING.joy)); }, 620)]; for (let i = 0; i < 5; i++) a.push(setTimeout(() => hx.tick(), 700 + i * 90)); return () => a.forEach(clearTimeout); }, []);
-  const fs = useAnimatedStyle(() => ({transform: [{scale: 0.8 + flame.value * 0.2}], opacity: 0.35 + Math.min(1, flame.value) * 0.65})), nx = nextBubble(n);
-  return <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}} ref={box}>
-    <Animated.View style={fs}><Icon n="glow" s={96} c={on ? C.gold : '#8D82A8'} tint={on ? 0.5 : 0.1} w={1.5} /></Animated.View>
-    <Roll from={Math.max(0, n - 1)} to={n} go={on} size={sm ? 116 : 150} c={on ? '#fff' : '#8D82A8'} />
-    <Txt v="h2" size={28} style={{marginTop: -2}}>{n === 1 ? 'day glowing' : 'days glowing'}</Txt>
-    <Row style={{marginTop: sm ? 22 : 36, gap: 11}}>{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => { const g = s.glow[ymd(addDays(mon, i))]; return <View key={i} style={{alignItems: 'center', gap: 9}}><Txt v="tiny" size={13} c={i === t ? C.ink : C.faint}>{l}</Txt>{g && (i !== t || on) ? <Pop d={i === t ? 650 : 160 + i * 60}><View style={{width: 38, height: 38, borderRadius: 38, alignItems: 'center', justifyContent: 'center', backgroundColor: g === 'train' ? C.gold : g === 'soft' ? 'rgba(156,199,255,.26)' : 'rgba(255,227,163,.26)'}}><Icon n={g === 'soft' ? 'moon' : g === 'breath' ? 'glow' : 'check'} s={20} c={g === 'train' ? '#4A2E00' : g === 'soft' ? '#9CC7FF' : C.gold} w={g === 'train' ? 2.8 : 1.9} /></View></Pop> : <View style={{width: 38, height: 38, borderRadius: 38, backgroundColor: 'rgba(255,255,255,.08)'}} />}</View>; })}</Row>
-    <Rise d={1500}><Txt center c={C.soft} size={17} style={{marginTop: sm ? 18 : 30, lineHeight: 25, maxWidth: 310}}>{n === 1 ? 'Every long run starts exactly here.' : `${nx - n} more ${nx - n === 1 ? 'day' : 'days'} to your ${nx} day bubble. Tomorrow, three breaths are enough.`}</Txt></Rise>
-  </View>;
+function Summary({h, S}: {h: Session; S: ReturnType<typeof stats>}) {
+  const s = useApp(), {top, bottom, h: H, w} = useFrame(), n = glowCount(s.glow), nx = nextMile(n), to = s.xp, from = to - h.xp, up = lvl(to) > lvl(from), z = (w - PAD * 2 - 10) / 2, best = S.prs.reduce((a, [id, q]) => ({...a, [id]: q}), {} as Record<string, any>);
+  const T: [string, string, string][] = [['Time', clock(h.dur), 'Well spent'], ['Lifted', `${nfmt(S.vol)} kg`, S.vol ? heavy(S.vol).replace('About the weight of', 'About').replace(/^A strong start\.$/, 'A strong start') : 'Your own bodyweight'], ['Sets', String(S.sets), S.reps ? `${S.reps} controlled reps` : 'Held and breathed'], ['Effort', `${s.last?.effort || 6}/10`, FEEL[(s.last?.effort || 6) - 1]]];
+  return <View style={{flex: 1}}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop: top + (H < 740 ? 24 : 64), paddingHorizontal: PAD, paddingBottom: 120}}>
+    <Rise><Txt v="cap">{new Date(h.t0).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})}</Txt></Rise><View style={{marginTop: 10}}><Metal max={50} kind="mint">{h.name.replace(/^(\S+) (.+)$/, '$1\n$2')}</Metal></View>
+    <Row style={{flexWrap: 'wrap', gap: 10, marginTop: 24}}>{T.map(([k, v, b], i) => <Rise key={k} d={180 + i * 80}><Sq r={34} style={{width: z, padding: 17, minHeight: 118, justifyContent: 'space-between'}}><Txt v="small" c={C.faint}>{k}</Txt><View><Txt v="num" size={24} numberOfLines={1} adjustsFontSizeToFit>{v}</Txt><Txt v="small" size={13} c={C.soft} numberOfLines={1} style={{marginTop: 3}}>{b}</Txt></View></Sq></Rise>)}</Row>
+    {S.prs.length > 0 && <Rise d={520} style={{marginTop: 10}}><Sq r={36} fill="gold" style={{padding: 18, paddingBottom: 8}}><Txt v="h2" size={18} style={{marginBottom: 6}}>New bests</Txt>{Object.keys(best).map((id, i) => <Row key={id} style={{gap: 12, minHeight: 46, borderTopWidth: i ? 1 : 0, borderColor: C.line, justifyContent: 'space-between'}}><Txt v="med" style={{flex: 1}} numberOfLines={1}>{EXI[id].n}</Txt><Txt v="num" size={17} c={C.gold}>{fmtSet(id, best[id])}</Txt></Row>)}</Sq></Rise>}
+    <Rise d={600} style={{marginTop: 10}}><Sq r={36} style={{padding: 18, gap: 16}}><View><Row style={{justifyContent: 'space-between', marginBottom: 9}}><Row style={{gap: 8}}><Icon n="flame" s={20} c={C.gold} tint={0.4} /><Txt v="med">{n} {n === 1 ? 'day' : 'days'} in a row</Txt></Row><Txt v="small" c={C.faint}>New light at {nx}</Txt></Row><Bar v={n / nx} from={Math.max(0, n - 1) / nx} c={C.gold} h={6} d={900} /></View>
+      <View><Row style={{justifyContent: 'space-between', marginBottom: 9}}><Txt v="med">Level {lvl(to)}</Txt><Txt v="small" c={C.faint}>+{h.xp} XP</Txt></Row><Bar v={(to % 500) / 500} from={up ? 0 : (from % 500) / 500} c={C.lilac} h={6} d={1100} /></View></Sq></Rise>
+  </ScrollView><View style={{position: 'absolute', left: PAD, right: PAD, bottom: Math.max(18, bottom)}}><Rise d={760}><Btn title={s.waiting > 0 ? 'Open your new light' : 'Done'} onPress={() => (s.waiting > 0 ? swap('Reward') : home())} /></Rise></View></View>;
 }

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>AdaMade app</title>
-<meta name="claude:search" content="A working phone app prototype for AdaMade Coaching, a calm ASMR strength programme. A client answers a short onboarding, holds a round character called Buddy to breathe, logs a workout with weight wheels and rest breathing, and keeps a daily streak called Glow. Dark screens with violet, aqua and peach light, large serif numbers and soft sounds. Similar in kind to a habit tracker, a workout logger and a coaching app.">
+<meta name="claude:search" content="A working phone app prototype for AdaMade Coaching, a calm ASMR strength programme. A client answers a short onboarding, trains with weight wheels, a rest timer that breathes and full screen personal bests, then closes three daily dials (train, breathe, protein) to earn new colours of light for the app. Three tabs: Homepage for today, Journey for the plan ahead, Progress for what is behind. True black screens, one breathing pool of violet light, wide metallic headlines and soft sounds. Similar in kind to a workout logger, a habit tracker and a coaching app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0E0A17">
-<meta name="description" content="Your programme, your coach and one small breath, every day.">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Your programme, your progress and one small breath, every day.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,9 +14,11 @@
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <style>
-html,body{height:100%;margin:0;background:#0E0A17;color-scheme:dark;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:100%;margin:0;background:#000000;color-scheme:dark;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 body{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}
 #root{display:flex;height:100%;flex:1}
+/* on a computer the app sits in a phone sized frame */
+@media (min-width:600px){html,body{background:#0B0A0F}#root{box-sizing:border-box;padding:20px 0}[data-shell]{border-radius:44px;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 0 0 9px #000,0 0 0 10px rgba(255,255,255,.12),0 40px 120px rgba(91,59,240,.22)}}
 </style>
 </head>
 <body>

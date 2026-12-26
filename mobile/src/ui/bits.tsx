@@ -1,69 +1,70 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {memo, useEffect, useMemo, useRef, useState} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
 import Animated, {SharedValue, cancelAnimation, runOnJS, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming} from 'react-native-reanimated';
-import Svg, {Circle, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop} from 'react-native-svg';
-import {C, EASE, EASE_IO, F, GRAD, SPRING} from '../theme';
+import Svg, {Circle, Defs, Line, LinearGradient, Path, RadialGradient, Rect, Stop} from 'react-native-svg';
+import {C, EASE, EASE_IO, Ramp, SPRING} from '../theme';
 import {hx} from '../lib/haptics';
 import {play} from '../lib/sound';
+import {Ticks} from './Dial';
 import {Icon} from './Icon';
 import {Press, Row, Txt, WEB, useCalm, useUid} from './kit';
 
-/* ---------- the reward: a soap bubble ---------- */
-export function BubbleArt({size = 120, k = 0, wob, still}: {size?: number; k?: number; wob?: SharedValue<number>; still?: boolean}) {
-  const id = useUid(), calm = useCalm(), f = useSharedValue(0);
-  useEffect(() => { if (!calm && !still) f.value = withRepeat(withSequence(withTiming(1, {duration: 2300, easing: EASE_IO}), withTiming(0, {duration: 2300, easing: EASE_IO})), -1); return () => cancelAnimation(f); }, [calm, still]);
-  const st = useAnimatedStyle(() => { const w = wob ? wob.value : 0; return {transform: [{translateY: -f.value * size * 0.035}, {rotate: `${(f.value - 0.5) * 7}deg`}, {scaleX: 1 + f.value * 0.022 + w * 0.13}, {scaleY: 1.022 - f.value * 0.022 - w * 0.1}]}; });
-  const rim = [['#B79CFF', '#3FD0D4', '#F2B5D4'], ['#3FD0D4', '#8FE3CF', '#B79CFF'], ['#F2B5D4', '#FFC2A8', '#B79CFF'], ['#FFE3A3', '#F2B5D4', '#3FD0D4']][Math.min(3, k)];
-  return (
-    <Animated.View style={[{width: size, height: size}, st]}>
-      <Svg width={size} height={size} viewBox="0 0 100 100" style={{overflow: 'visible'}}>
-        <Defs>
-          <RadialGradient id={id + 'a'} cx=".5" cy=".5" r=".5"><Stop offset=".55" stopColor={rim[0]} stopOpacity=".05" /><Stop offset=".82" stopColor={rim[1]} stopOpacity=".3" /><Stop offset=".97" stopColor={rim[2]} stopOpacity=".85" /><Stop offset="1" stopColor="#fff" stopOpacity=".9" /></RadialGradient>
-          <RadialGradient id={id + 'b'} cx=".7" cy=".78" r=".45"><Stop offset="0" stopColor={rim[2]} stopOpacity=".55" /><Stop offset="1" stopColor={rim[2]} stopOpacity="0" /></RadialGradient>
-          <RadialGradient id={id + 'c'} cx=".25" cy=".28" r=".5"><Stop offset="0" stopColor={rim[1]} stopOpacity=".6" /><Stop offset="1" stopColor={rim[1]} stopOpacity="0" /></RadialGradient>
-          <RadialGradient id={id + 'h'} cx=".5" cy=".5" r=".5"><Stop offset="0" stopColor={rim[0]} stopOpacity=".5" /><Stop offset="1" stopColor={rim[0]} stopOpacity="0" /></RadialGradient>
-        </Defs>
-        <Circle cx="50" cy="50" r="74" fill={`url(#${id}h)`} /><Circle cx="50" cy="50" r="44" fill={`url(#${id}b)`} /><Circle cx="50" cy="50" r="44" fill={`url(#${id}c)`} /><Circle cx="50" cy="50" r="44" fill={`url(#${id}a)`} />
-        <Path d="M20 42A32 32 0 0 1 40 20" stroke="#fff" strokeWidth="4.500" strokeLinecap="round" fill="none" opacity=".9" /><Circle cx="47" cy="17.500" r="2.400" fill="#fff" opacity=".9" /><Path d="M78 66a32 32 0 0 1-12 12" stroke="#fff" strokeWidth="2.600" strokeLinecap="round" fill="none" opacity=".45" />
-      </Svg>
-    </Animated.View>
-  );
+/* ---------- a light you can hold: glass on the outside, the ramp inside ---------- */
+export const Orb = memo(function Orb({size = 96, ramp, off, children}: {size?: number; ramp: Ramp; off?: boolean; children?: React.ReactNode}) {
+  const id = useUid();
+  return <View style={{width: size, height: size, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.34 : 1}}>
+    <Svg width={size} height={size} viewBox="0 0 100 100" style={StyleSheet.absoluteFill}>
+      <Defs>
+        <RadialGradient id={id + 'a'} cx=".5" cy="1.02" r="1"><Stop offset="0" stopColor={ramp[4]} /><Stop offset=".22" stopColor={ramp[3]} /><Stop offset=".5" stopColor={ramp[2]} /><Stop offset=".8" stopColor={ramp[1]} /><Stop offset="1" stopColor="#09080D" /></RadialGradient>
+        <RadialGradient id={id + 'b'} cx=".5" cy=".5" r=".5"><Stop offset=".84" stopColor="#fff" stopOpacity="0" /><Stop offset="1" stopColor="#fff" stopOpacity=".3" /></RadialGradient>
+        <LinearGradient id={id + 'c'} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#fff" stopOpacity=".5" /><Stop offset=".5" stopColor="#fff" stopOpacity=".06" /><Stop offset="1" stopColor="#fff" stopOpacity=".34" /></LinearGradient>
+      </Defs>
+      <Circle cx="50" cy="50" r="48" fill={`url(#${id}a)`} /><Circle cx="50" cy="50" r="48" fill={`url(#${id}b)`} /><Circle cx="50" cy="50" r="47.300" fill="none" stroke={`url(#${id}c)`} strokeWidth="1.100" />
+    </Svg>{children}
+  </View>;
+});
+
+/* ---------- an arc of ticks you can turn, 1 to n ---------- */
+export function ArcDial({n = 10, value, onChange, size, label, children}: {n?: number; value: number; onChange: (v: number) => void; size: number; label: string; children?: React.ReactNode}) {
+  const cur = useRef(value), sv = useSharedValue((value - 1) / (n - 1)), grab = useSharedValue(0), SW = 260;
+  const step = (v: number) => { if (v !== cur.current) { cur.current = v; hx.tick(); play('tick', {rate: 0.76 + (v / n) * 0.6}); onChange(v); } };
+  useEffect(() => { sv.value = withSpring((value - 1) / (n - 1), SPRING.settle); }, [value]);
+  const at = (x: number, y: number) => { 'worklet'; const a = (Math.atan2(y - size / 2, x - size / 2) * 180) / Math.PI, r = (a - 90 - (360 - SW) / 2 + 720) % 360, u = r > SW ? (r > SW + (360 - SW) / 2 ? 0 : 1) : r / SW; runOnJS(step)(Math.round(u * (n - 1)) + 1); };
+  const g = Gesture.Pan().minDistance(0).onBegin(e => { grab.value = withSpring(1, SPRING.press); at(e.x, e.y); }).onUpdate(e => at(e.x, e.y)).onFinalize(() => { grab.value = withSpring(0, SPRING.press); });
+  const kn = useAnimatedStyle(() => ({transform: [{rotate: `${-SW / 2 + sv.value * SW}deg`}, {translateY: -(size / 2 - 17)}, {scale: 1 + grab.value * 0.14}]}));
+  return <GestureDetector gesture={g}><View accessible accessibilityRole="adjustable" accessibilityLabel={label} accessibilityValue={{min: 1, max: n, now: value}} accessibilityActions={[{name: 'increment'}, {name: 'decrement'}]} onAccessibilityAction={e => step(Math.max(1, Math.min(n, cur.current + (e.nativeEvent.actionName === 'increment' ? 1 : -1))))} style={[{width: size, height: size, alignItems: 'center', justifyContent: 'center'}, WEB && ({touchAction: 'none', cursor: 'grab', userSelect: 'none'} as any)]}>
+    <View style={{position: 'absolute'}}><Ticks size={size} n={64} len={34} w={3} sweep={SW} sv={sv} dimmed={0.26} /></View>
+    <Animated.View style={[{position: 'absolute', width: 12, height: 50, borderRadius: 12, backgroundColor: '#fff'}, WEB && ({boxShadow: '0 4px 18px rgba(0,0,0,.45)'} as any), kn]} />{children}
+  </View></GestureDetector>;
 }
 
-/* ---------- slider ---------- */
-/* steps from 0 to n-1, with a tick at every step */
-export function StepSlider({n, value, onChange, width, colors = GRAD as readonly string[], label, height = 76}: {n: number; value: number; onChange: (v: number) => void; width: number; colors?: readonly string[]; label: string; height?: number}) {
-  const id = useUid(), kn = height - 12, span = width - kn - 12, x = useSharedValue((value / (n - 1)) * span), cur = useRef(value), st0 = useSharedValue(0), grab = useSharedValue(0);
-  const step = (v: number) => { if (v !== cur.current) { cur.current = v; hx.tick(); play('tick', {rate: 0.8 + (v / (n - 1)) * 0.5}); onChange(v); } };
-  useEffect(() => { if (value !== cur.current) { cur.current = value; } x.value = withSpring((value / (n - 1)) * span, SPRING.settle); }, [value, span]);
-  const g = Gesture.Pan().minDistance(0).onBegin(e => { st0.value = Math.max(0, Math.min(span, e.x - kn / 2 - 6)); grab.value = withSpring(1, SPRING.press); x.value = withSpring(st0.value, SPRING.press); runOnJS(step)(Math.round((st0.value / span) * (n - 1))); })
-    .onUpdate(e => { x.value = Math.max(0, Math.min(span, st0.value + e.translationX)); runOnJS(step)(Math.round((x.value / span) * (n - 1))); })
-    .onFinalize(() => { grab.value = withSpring(0, SPRING.press); x.value = withSpring((Math.round((x.value / span) * (n - 1)) / (n - 1)) * span, SPRING.settle); });
-  const knob = useAnimatedStyle(() => ({transform: [{translateX: x.value}, {scale: 1 + grab.value * 0.06}]})), fillS = useAnimatedStyle(() => ({width: x.value + kn + 12}));
-  return (
-    <GestureDetector gesture={g}>
-      <View accessible accessibilityRole="adjustable" accessibilityLabel={label} accessibilityValue={{min: 0, max: n - 1, now: value}} accessibilityActions={[{name: 'increment'}, {name: 'decrement'}]} onAccessibilityAction={e => step(Math.max(0, Math.min(n - 1, cur.current + (e.nativeEvent.actionName === 'increment' ? 1 : -1))))}
-        style={[{width, height, borderRadius: 999, backgroundColor: 'rgba(255,255,255,.09)', overflow: 'hidden'}, WEB && ({touchAction: 'none', cursor: 'grab', userSelect: 'none'} as any)]}>
-        <Animated.View style={[{position: 'absolute', left: 0, top: 0, bottom: 0, overflow: 'hidden', borderRadius: 999}, fillS]}><Svg width={width} height={height}><Defs><LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">{colors.map((c, i) => <Stop key={i} offset={i / (colors.length - 1)} stopColor={c} />)}</LinearGradient></Defs><Rect width={width} height={height} fill={`url(#${id})`} /></Svg></Animated.View>
-        <Row style={{position: 'absolute', left: 6 + kn / 2, right: 6 + kn / 2, top: 0, bottom: 0, justifyContent: 'space-between'}}>{Array.from({length: n}, (_, i) => <View key={i} style={{width: 6, height: 6, borderRadius: 6, marginHorizontal: -3, backgroundColor: 'rgba(255,255,255,.5)'}} />)}</Row>
-        <Animated.View style={[{position: 'absolute', left: 6, top: 6, width: kn, height: kn, borderRadius: kn, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center'}, knob]}><Row style={{gap: 4}}>{[0, 1, 2].map(i => <View key={i} style={{width: 3, height: 18, borderRadius: 3, backgroundColor: '#C9BEEA'}} />)}</Row></Animated.View>
-      </View>
-    </GestureDetector>
-  );
+/* ---------- drag to commit ---------- */
+export function Commit({title, onDone, width}: {title: string; onDone: () => void; width: number}) {
+  const H = 64, K = 52, span = width - K - 12, x = useSharedValue(0), s0 = useSharedValue(0), hint = useSharedValue(0), last = useRef(0), fin = useRef(false), calm = useCalm();
+  useEffect(() => { if (!calm) hint.value = withRepeat(withSequence(withTiming(1, {duration: 900, easing: EASE_IO}), withTiming(0, {duration: 900, easing: EASE_IO}), withDelay(1200, withTiming(0, {duration: 1}))), -1); return () => cancelAnimation(hint); }, []);
+  const buzz = (u: number) => { const k = Math.floor(u * 8); if (k !== last.current) { last.current = k; hx.swell(u); play('tick', {rate: 0.7 + u * 0.7, vol: 0.7}); } };
+  const done = () => { if (fin.current) return; fin.current = true; hx.win(); play('log'); onDone(); };
+  const g = Gesture.Pan().minDistance(0).onBegin(() => { s0.value = x.value; }).onUpdate(e => { x.value = Math.max(0, Math.min(span, s0.value + e.translationX)); runOnJS(buzz)(x.value / span); }).onEnd(() => { if (x.value > span * 0.82) { x.value = withSpring(span, SPRING.settle); runOnJS(done)(); } else x.value = withSpring(0, SPRING.settle); });
+  const kn = useAnimatedStyle(() => ({transform: [{translateX: x.value + (x.value < 2 ? hint.value * 7 : 0)}]})), fl = useAnimatedStyle(() => ({width: x.value + K + 12, opacity: Math.min(1, x.value / 30)})), tx = useAnimatedStyle(() => ({opacity: 1 - Math.min(1, x.value / (span * 0.6)), transform: [{translateX: x.value * 0.25}]}));
+  return <GestureDetector gesture={g}><View accessible accessibilityRole="button" accessibilityLabel={title} accessibilityActions={[{name: 'activate'}]} onAccessibilityAction={done} onAccessibilityTap={done} style={[{width, height: H, borderRadius: 99, backgroundColor: 'rgba(255,255,255,.16)', overflow: 'hidden', justifyContent: 'center'}, WEB && ({touchAction: 'none', cursor: 'grab', userSelect: 'none', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)'} as any)]}>
+    <Animated.View style={[{position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 99, backgroundColor: 'rgba(255,255,255,.34)'}, fl]} />
+    <Animated.View style={[{paddingLeft: K, alignItems: 'center'}, tx]}><Txt v="btn">{title}</Txt></Animated.View>
+    <Animated.View style={[{position: 'absolute', left: 6, width: K, height: K, borderRadius: K, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center'}, kn]}><Icon n="next" s={24} c={C.night} w={2.4} /></Animated.View>
+  </View></GestureDetector>;
 }
 
 /* ---------- toggle ---------- */
 export function Toggle({on, set, label}: {on: boolean; set: (v: boolean) => void; label: string}) {
   const p = useSharedValue(on ? 1 : 0); useEffect(() => { p.value = withSpring(on ? 1 : 0, SPRING.settle); }, [on]);
   const k = useAnimatedStyle(() => ({transform: [{translateX: p.value * 24}]})), a = useAnimatedStyle(() => ({opacity: Math.min(1, Math.max(0, p.value))}));
-  return <Pressable accessibilityRole="switch" accessibilityState={{checked: on}} accessibilityLabel={label} hitSlop={8} style={{paddingVertical: 6, marginVertical: -6, paddingLeft: 12, marginLeft: -12}} onPress={() => { set(!on); setTimeout(() => { hx.tap(); play('tick'); }, 0); }}><View style={{width: 58, height: 34, borderRadius: 34, backgroundColor: 'rgba(255,255,255,.14)', padding: 3}}><Animated.View style={[StyleSheet.absoluteFill, {borderRadius: 34, backgroundColor: C.aqua}, a]} /><Animated.View style={[{width: 28, height: 28, borderRadius: 28, backgroundColor: '#fff'}, k]} /></View></Pressable>;
+  return <Pressable accessibilityRole="switch" accessibilityState={{checked: on}} accessibilityLabel={label} hitSlop={8} style={{paddingVertical: 6, marginVertical: -6, paddingLeft: 12, marginLeft: -12}} onPress={() => { set(!on); setTimeout(() => { hx.tap(); play('tick'); }, 0); }}><View style={{width: 58, height: 34, borderRadius: 34, backgroundColor: 'rgba(255,255,255,.14)', padding: 3}}><Animated.View style={[StyleSheet.absoluteFill, {borderRadius: 34, backgroundColor: C.mint}, a]} /><Animated.View style={[{width: 28, height: 28, borderRadius: 28, backgroundColor: '#fff'}, k]} /></View></Pressable>;
 }
 /* ---------- segmented choice ---------- */
 export function Segs<T extends string>({value, set, items, style}: {value: T; set: (v: T) => void; items: [T, string][]; style?: any}) {
   const [w, setW] = useState(0), i = items.findIndex(q => q[0] === value), x = useSharedValue(0), one = (w - 8) / items.length;
   useEffect(() => { x.value = withSpring(i * one, SPRING.settle); }, [i, one]); const st = useAnimatedStyle(() => ({transform: [{translateX: x.value}]}));
-  return <View onLayout={e => setW(e.nativeEvent.layout.width)} style={[{height: 48, borderRadius: 999, backgroundColor: 'rgba(255,255,255,.08)', padding: 4}, style]}>{w > 0 && <Animated.View style={[{position: 'absolute', left: 4, top: 4, height: 40, width: one, borderRadius: 999, backgroundColor: 'rgba(255,255,255,.16)'}, st]} />}<Row style={{flex: 1}}>{items.map(([k, l]) => <Pressable key={k} accessibilityRole="tab" accessibilityState={{selected: k === value}} style={{flex: 1, height: 40, alignItems: 'center', justifyContent: 'center'}} onPress={() => { hx.tick(); play('tick'); set(k); }}><Txt v="label" size={15} c={k === value ? C.ink : C.faint}>{l}</Txt></Pressable>)}</Row></View>;
+  return <View onLayout={e => setW(e.nativeEvent.layout.width)} style={[{height: 44, borderRadius: 999, backgroundColor: 'rgba(16,14,22,.58)', borderWidth: 1, borderColor: 'rgba(255,255,255,.08)', padding: 3}, style]}>{w > 0 && <Animated.View style={[{position: 'absolute', left: 4, top: 4, height: 36, width: one, borderRadius: 999, backgroundColor: '#fff'}, st]} />}<Row style={{flex: 1}}>{items.map(([k, l]) => <Pressable key={k} accessibilityRole="tab" accessibilityState={{selected: k === value}} style={{flex: 1, height: 44, marginVertical: -4, alignItems: 'center', justifyContent: 'center'}} onPress={() => { hx.tick(); play('tick'); set(k); }}><Txt v="label" size={14} c={k === value ? C.night : C.soft}>{l}</Txt></Pressable>)}</Row></View>;
 }
 
 /* ---------- waveform ---------- */
@@ -88,16 +89,16 @@ export function BarChart({data, w, h = 170, color = C.aqua, onPick, fmt}: {data:
     </GestureDetector>
   );
 }
-function GrowBar({h, w, d, c}: {h: number; w: number; d: number; c: string}) { const p = useSharedValue(4); useEffect(() => { p.value = withDelay(d, withTiming(h, {duration: 760, easing: EASE})); }, [h]); const st = useAnimatedStyle(() => ({height: p.value})); return <Animated.View style={[{width: w, borderRadius: w / 2.2, backgroundColor: c}, st]} />; }
+function GrowBar({h, w, d, c}: {h: number; w: number; d: number; c: string}) { const p = useSharedValue(4); useEffect(() => { p.value = withDelay(d, withTiming(h, {duration: 760, easing: EASE})); }, [h]); const st = useAnimatedStyle(() => ({height: p.value})); return <Animated.View style={[{width: w, borderRadius: Math.min(w / 2, 8), backgroundColor: c}, st]} />; }
 
 /* ---------- a calm line ---------- */
 const AP = Animated.createAnimatedComponent(Path);
-export function LineChart({vals, w, h = 120, colors = [C.aqua, C.peach], min, max, dot = true}: {vals: number[]; w: number; h?: number; colors?: string[]; min?: number; max?: number; dot?: boolean}) {
-  const id = useUid(), lo = min ?? Math.min(...vals), hi = max ?? Math.max(...vals), pd = 12, X = (i: number) => pd + (i / Math.max(1, vals.length - 1)) * (w - pd * 2), Y = (v: number) => pd + (1 - (v - lo) / (hi - lo || 1)) * (h - pd * 2);
+export function LineChart({vals, w, h = 120, colors = [C.aqua, C.peach], min, max, dot = true, goal}: {vals: number[]; w: number; h?: number; colors?: string[]; min?: number; max?: number; dot?: boolean; goal?: number}) {
+  const id = useUid(), lo = min ?? Math.min(...vals, goal ?? Infinity), hi = max ?? Math.max(...vals, goal ?? -Infinity), pd = 12, X = (i: number) => pd + (i / Math.max(1, vals.length - 1)) * (w - pd * 2), Y = (v: number) => pd + (1 - (v - lo) / (hi - lo || 1)) * (h - pd * 2);
   const d = useMemo(() => vals.map((v, i) => { if (!i) return `M${X(0).toFixed(1)} ${Y(v).toFixed(1)}`; const x0 = X(i - 1), x1 = X(i), m = (x0 + x1) / 2; return `C${m.toFixed(1)} ${Y(vals[i - 1]).toFixed(1)} ${m.toFixed(1)} ${Y(v).toFixed(1)} ${x1.toFixed(1)} ${Y(v).toFixed(1)}`; }).join(''), [vals, w, h, lo, hi]);
   const p = useSharedValue(0), L = w * 1.8; useEffect(() => { p.value = 0; p.value = withTiming(1, {duration: 1200, easing: EASE}); }, [vals.length]); const ap = useAnimatedProps(() => ({strokeDashoffset: L * (1 - p.value)})), ds = useAnimatedStyle(() => ({opacity: p.value > 0.8 ? 1 : 0, transform: [{scale: p.value}]}));
   const ex = X(vals.length - 1), ey = Y(vals[vals.length - 1]);
-  return <View style={{width: w, height: h}}><Svg width={w} height={h}><Defs><LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">{colors.map((c, i) => <Stop key={i} offset={i / Math.max(1, colors.length - 1)} stopColor={c} />)}</LinearGradient><LinearGradient id={id + 'f'} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={colors[0]} stopOpacity=".24" /><Stop offset="1" stopColor={colors[0]} stopOpacity="0" /></LinearGradient></Defs><Path d={`${d}L${ex} ${h}L${X(0)} ${h}Z`} fill={`url(#${id}f)`} /><AP d={d} fill="none" stroke={`url(#${id})`} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${L} ${L}`} animatedProps={ap} /></Svg>{dot && <Animated.View style={[{position: 'absolute', left: ex - 9, top: ey - 9, width: 18, height: 18, borderRadius: 18, backgroundColor: '#fff', borderWidth: 5, borderColor: colors[colors.length - 1]}, ds]} />}</View>;
+  return <View style={{width: w, height: h}}><Svg width={w} height={h}><Defs><LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">{colors.map((c, i) => <Stop key={i} offset={i / Math.max(1, colors.length - 1)} stopColor={c} />)}</LinearGradient><LinearGradient id={id + 'f'} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={colors[0]} stopOpacity=".24" /><Stop offset="1" stopColor={colors[0]} stopOpacity="0" /></LinearGradient></Defs><Path d={`${d}L${ex} ${h}L${X(0)} ${h}Z`} fill={`url(#${id}f)`} />{goal !== undefined && <Line x1={0} x2={w} y1={Y(goal)} y2={Y(goal)} stroke="rgba(255,255,255,.4)" strokeWidth="1.5" strokeDasharray="2 6" strokeLinecap="round" />}<AP d={d} fill="none" stroke={`url(#${id})`} strokeWidth="3" strokeLinecap="round" strokeDasharray={`${L} ${L}`} animatedProps={ap} /></Svg>{dot && <Animated.View style={[{position: 'absolute', left: ex - 7, top: ey - 7, width: 14, height: 14, borderRadius: 14, backgroundColor: '#fff', borderWidth: 3, borderColor: colors[colors.length - 1]}, ds]} />}</View>;
 }
 
 /* ---------- hold to confirm ---------- */
@@ -106,9 +107,9 @@ export function HoldBtn({title, onDone, ms = 900}: {title: string; onDone: () =>
   const stop = () => { t.current.forEach(clearTimeout); t.current = []; if (!done.current) p.value = withTiming(0, {duration: 260}); };
   const start = () => { done.current = false; p.value = withTiming(1, {duration: ms}); for (let i = 1; i < 6; i++) t.current.push(setTimeout(() => hx.swell(i / 6), (ms / 6) * i)); t.current.push(setTimeout(() => { done.current = true; hx.win(); play('log'); onDone(); }, ms)); };
   const st = useAnimatedStyle(() => ({width: Math.max(0, p.value) * w})), sc = useAnimatedStyle(() => ({transform: [{scale: 1 - p.value * 0.03}]}));
-  return <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityHint="Press and hold" onPressIn={start} onPressOut={stop} onLayout={e => setW(e.nativeEvent.layout.width)} style={WEB ? ({userSelect: 'none', touchAction: 'none'} as any) : undefined}><Animated.View style={[{height: 60, borderRadius: 999, backgroundColor: '#fff', overflow: 'hidden', alignItems: 'center', justifyContent: 'center'}, sc]}><Animated.View style={[{position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: C.lilac}, st]} /><Txt v="btn" c={C.night}>{title}</Txt></Animated.View></Pressable>;
+  return <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityHint="Press and hold" onPressIn={start} onPressOut={stop} onLayout={e => setW(e.nativeEvent.layout.width)} style={WEB ? ({userSelect: 'none', touchAction: 'none'} as any) : undefined}><Animated.View style={[{height: 56, borderRadius: 999, backgroundColor: '#fff', overflow: 'hidden', alignItems: 'center', justifyContent: 'center'}, sc]}><Animated.View style={[{position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: C.lilac}, st]} /><Txt v="btn" c={C.night}>{title}</Txt></Animated.View></Pressable>;
 }
 /* section heading */
-export const Head = ({t, right, style}: {t: string; right?: React.ReactNode; style?: any}) => <Row style={[{justifyContent: 'space-between', marginBottom: 16, minHeight: 32}, style]}><Txt v="h2" size={24} accessibilityRole="header">{t}</Txt>{right}</Row>;
-export const LinkTxt = ({t, onPress}: {t: string; onPress: () => void}) => <Press onPress={onPress} label={t} hit={4}><Row style={{gap: 2, height: 44, marginVertical: -14, paddingLeft: 14, marginLeft: -14}}><Txt v="label" size={14} c={C.lilac}>{t}</Txt><Icon n="next" s={16} c={C.lilac} /></Row></Press>;
-export const Round = ({n, onPress, label, s = 46, c = C.ink, bg = 'rgba(255,255,255,.1)'}: {n: string; onPress: () => void; label: string; s?: number; c?: string; bg?: string}) => <Press onPress={onPress} label={label} hit={4} scale={0.9} style={{width: s, height: s, borderRadius: s, backgroundColor: bg, alignItems: 'center', justifyContent: 'center'}}><Icon n={n} s={s * 0.48} c={c} /></Press>;
+export const Head = ({t, right, style}: {t: string; right?: React.ReactNode; style?: any}) => <Row style={[{justifyContent: 'space-between', marginBottom: 12, minHeight: 30}, style]}><Txt v="h2" size={18} accessibilityRole="header">{t}</Txt>{right}</Row>;
+export const LinkTxt = ({t, onPress}: {t: string; onPress: () => void}) => <Press onPress={onPress} label={t} hit={4}><Row style={{gap: 2, height: 44, marginVertical: -14, paddingLeft: 14, marginLeft: -14}}><Txt v="label" size={14} c={C.soft}>{t}</Txt><Icon n="next" s={15} c={C.faint} /></Row></Press>;
+export const Round = ({n, onPress, label, s = 44, c = C.ink, bg = 'rgba(255,255,255,.1)'}: {n: string; onPress: () => void; label: string; s?: number; c?: string; bg?: string}) => <Press onPress={onPress} label={label} hit={4} scale={0.9} style={{width: s, height: s, borderRadius: s, backgroundColor: bg, borderWidth: 1, borderColor: 'rgba(255,255,255,.07)', alignItems: 'center', justifyContent: 'center'}}><Icon n={n} s={s * 0.47} c={c} /></Press>;

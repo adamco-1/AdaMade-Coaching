@@ -1,81 +1,84 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
-import {Pressable, ScrollView, View} from 'react-native';
-import Animated, {useAnimatedStyle, useSharedValue, withSpring} from 'react-native-reanimated';
-import {C, PAD, SPRING} from '../theme';
+import React, {useCallback, useMemo, useState} from 'react';
+import {ScrollView, View} from 'react-native';
+import {C, LIGHTS, LightId, PAD} from '../theme';
 import {EXI, KEYLIFTS, exByName, libName} from '../lib/data';
-import {hx} from '../lib/haptics';
-import {play} from '../lib/sound';
-import {addDays, kfmt, monday, muscles, nfmt, parseYmd, recOf, score, stats, weeks8, win} from '../lib/stats';
-import {glowCount, useApp} from '../lib/store';
-import {Aurora} from '../ui/Aurora';
-import {BarChart, BarD, Head, LineChart, LinkTxt, Segs} from '../ui/bits';
-import {Buddy} from '../ui/Buddy';
-import {Ring, Ticks} from '../ui/Dial';
+import {Session, addDays, dow, kfmt, muscles, nfmt, parseYmd, recOf, stats, strength, weeks8, ymd} from '../lib/stats';
+import {kgOf, useApp} from '../lib/store';
+import {BarChart, BarD, Head, LineChart, LinkTxt, Orb, Round, Segs} from '../ui/bits';
 import {Figure} from '../ui/Figure';
 import {Icon} from '../ui/Icon';
+import {LitScroll} from '../ui/LitScroll';
 import {openSheet} from '../ui/fx';
-import {Bar, Btn, Count, Press, Row, Sq, Tile, Txt, useFrame} from '../ui/kit';
-import {TopBar} from '../ui/sections';
-import {ExSheet, LibrarySheet, SessionSheet, WeightSheet, fmtSet} from '../ui/sheets';
+import {Bar, Btn, Count, Metal, Press, Rise, Row, Sq, Tile, Txt, useFrame} from '../ui/kit';
+import {ExSheet, GoalSheet, LibrarySheet, SessionSheet, WeightSheet, fmtSet} from '../ui/sheets';
 
+type T = 'str' | 'body' | 'hist';
+/* Progress: what is behind you. Nothing about today, nothing about the plan ahead. */
 export function Progress() {
-  const s = useApp(), {w, top} = useFrame(), S = score(s.hist, s.ans), P = score(s.hist, s.ans, 1), d = S.s - P.s, cw = w - PAD * 2, vp = S.p.vol ? Math.round(((S.w.vol - S.p.vol) / S.p.vol) * 100) : 0, size = Math.min(250, w - 130);
-  return (
-    <View style={{flex: 1, backgroundColor: C.bg}}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom: 170}}>
-      <Aurora hue="aqua" h={500} />
-      <View style={{paddingTop: top + 8}}><TopBar title="Progress" /></View>
-      <View style={{alignItems: 'center', marginTop: 26}}>
-        <Ring size={size} v={S.s / 100} sw={18} sweep={270} colors={['#fff', '#FFE1F0', C.peach]} track="rgba(255,255,255,.18)"><Count to={S.s} size={88} style={{marginTop: 6}} /><Txt v="label" size={15} c={C.soft} style={{marginTop: -4}}>out of 100</Txt></Ring>
-        <Txt v="h2" center style={{marginTop: 0, maxWidth: 300}}>{!s.hist.length ? 'Your score starts with one session.' : d > 0 ? `Up ${d} on the week before.` : S.s >= 70 ? 'A strong, steady rhythm.' : 'Every session lifts this.'}</Txt>
-        <Txt center c={C.soft} style={{marginTop: 8, maxWidth: 310}}>{!s.hist.length ? 'Sessions, volume and records from the last 7 days.' : S.w.prs ? `${S.w.prs} ${S.w.prs > 1 ? 'records' : 'record'} in the last 7 days. Your strength is climbing.` : 'Rest is part of the plan. A good sleep makes the next one easier.'}</Txt>
-      </View>
-      <Row style={{gap: 12, marginTop: 28, paddingHorizontal: PAD}}>{([['Sessions', `${S.w.n}/${S.target}`, S.sessions, C.lilac, 'of your plan'], ['Volume', (vp > 0 ? '+' : '') + vp + '%', S.volume, C.aqua, 'on last week'], ['Records', String(S.w.prs), S.records, C.gold, 'this week']] as const).map(([k, v, u, c, n], i) => <Sq key={k} r={36} fill={C.panel} style={{flex: 1, alignItems: 'center', paddingVertical: 18}}><Ring size={76} v={u} sw={8} colors={[c]} d={250 + i * 120}><Txt v="num" size={v.length > 3 ? 19 : 22}>{v}</Txt></Ring><Txt v="label" size={14} style={{marginTop: 11}}>{k}</Txt><Txt v="small" size={13} c={C.faint}>{n}</Txt></Sq>)}</Row>
-      <View style={{paddingHorizontal: PAD, gap: 56, marginTop: 56}}>
-        <Volume cw={cw} />
-        <Muscles cw={cw} />
-        <Weight cw={cw} />
-        <Lifts cw={cw} />
-        <Medals cw={cw} />
-        <History />
-      </View>
-    </ScrollView></View>
-  );
+  const {w, h, top} = useFrame(), [t, setT] = useState<T>('str'), cw = w - PAD * 2;
+  return <View style={{flex: 1, backgroundColor: C.bg}}>
+    <LitScroll tone={t === 'str' ? 'todo' : t === 'body' ? 'tide' : 'gold'} h={h * 0.5} power={0.9} pad={{paddingTop: top + 10, paddingHorizontal: PAD, paddingBottom: 160}}>
+      <Segs value={t} set={setT} items={[['str', 'Strength'], ['body', 'Body'], ['hist', 'History']]} />
+      <View key={t} style={{marginTop: h < 740 ? 26 : 44}}>{t === 'str' ? <Strength cw={cw} /> : t === 'body' ? <Body cw={cw} /> : <History cw={cw} />}</View>
+    </LitScroll></View>;
 }
-function Volume({cw}: {cw: number}) {
-  const hist = useApp(s => s.hist), [m, setM] = useState<'8w' | 'wk'>('8w'), [i, setI] = useState<number | null>(null);
-  const data: BarD[] = useMemo(() => (m === '8w' ? weeks8(hist).map(q => ({l: q.k ? q.k + 'w' : 'Now', v: q.vol, name: q.k ? 'Week of ' + new Date(q.a).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) : 'This week'})) : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((n, k) => ({l: n[0], name: n, v: win(hist, +addDays(monday(), k), +addDays(monday(), k + 1)).vol}))), [hist, m]);
-  const pick = useCallback((k: number | null) => setI(k), []), cur = data[i ?? data.length - 1] || data[0];
-  return <View><Head t="Volume" /><Sq r={44} fill={C.panel} style={{padding: 22}}><Txt v="small" size={15} c={C.faint}>{cur.name}</Txt><Row style={{alignItems: 'baseline', gap: 7}}><Count to={cur.v} from={0} ms={420} size={46} f={v => nfmt(Math.round(v))} /><Txt v="label" size={16} c={C.faint}>kg</Txt></Row><View style={{marginTop: 18}}><BarChart data={data} w={cw - 44} onPick={pick} fmt={v => nfmt(Math.round(v)) + ' kg'} /></View><Segs style={{marginTop: 20}} value={m} set={setM} items={[['8w', '8 weeks'], ['wk', 'This week']]} /></Sq></View>;
-}
-function Muscles({cw}: {cw: number}) {
-  const hist = useApp(s => s.hist), M = useMemo(() => muscles(hist), [hist]), mx = Math.max(0.01, ...M.map(m => m.pc)), low = M.filter(m => m.pc < 0.1), none = !M.some(m => m.sets);
-  return <View><Head t="Muscle balance" right={<Txt v="small" size={15} c={C.faint}>4 weeks</Txt>} /><Sq r={44} fill={C.panel} style={{padding: 22, gap: 17}}>{M.map((m, i) => <Row key={m.k} style={{gap: 14}}><Txt v="med" style={{width: 86}}>{m.l}</Txt><View style={{flex: 1}}><Bar v={m.pc / mx} h={14} c={m.c} bg="rgba(255,255,255,.07)" d={i * 70} /></View><Txt v="num" size={18} style={{width: 42, textAlign: 'right'}}>{Math.round(m.pc * 100)}%</Txt></Row>)}<Txt v="small" size={15} c={C.soft} style={{marginTop: 4}}>{none ? 'Log a session and this fills in.' : low.length ? `${low.map(m => m.l).join(' and ')} could do with a little more love.` : 'Nicely balanced. Nothing is being left behind.'}</Txt></Sq></View>;
-}
-function Weight({cw}: {cw: number}) {
-  const L = useApp(s => s.logs), a = L[0], b = L[L.length - 1], d = L.length > 1 ? Math.round((b.kg - a.kg) * 10) / 10 : 0;
-  return <View><Head t="Bodyweight" right={<LinkTxt t="Log weight" onPress={() => openSheet(<WeightSheet />)} />} /><Sq r={44} fill={C.panel} style={{padding: 22}}>{L.length ? <><Row style={{alignItems: 'baseline', gap: 7}}><Count to={b.kg} from={a.kg} size={46} f={v => v.toFixed(1)} /><Txt v="label" size={16} c={C.faint}>kg</Txt></Row><Txt v="small" size={15} c={C.soft}>{L.length > 1 ? `${Math.abs(d)} kg ${d < 0 ? 'down' : 'up'} since ${parseYmd(a.d).toLocaleDateString('en-GB', {day: 'numeric', month: 'long'})}` : 'Your first weigh in. The line starts next time.'}</Txt>{L.length > 1 && <View style={{marginTop: 10}}><LineChart vals={L.map(q => q.kg)} w={cw - 44} h={132} /></View>}</> : <><Txt c={C.soft}>Weigh in once a week, same time, same scales. Adam uses it to set your food targets.</Txt><Btn small kind="dark" title="Log your first weight" onPress={() => openSheet(<WeightSheet />)} style={{marginTop: 16}} /></>}</Sq></View>;
+const Big = ({cap, n, unit, sub, sign}: {cap: string; n: number; unit: string; sub: string; sign?: boolean}) => <Rise><Txt v="cap" size={13} center>{cap}</Txt><Row style={{justifyContent: 'center', alignItems: 'baseline', gap: 6, marginTop: 6}}><Count to={n} size={68} f={v => (sign && v > 0 ? '+' : '') + (n % 1 ? v.toFixed(1) : String(Math.round(v)))} /><Txt v="h2" size={24} c={C.soft}>{unit}</Txt></Row><Txt center c={C.soft} style={{marginTop: 4}}>{sub}</Txt></Rise>;
+
+/* ---------- strength ---------- */
+function Strength({cw}: {cw: number}) {
+  const s = useApp(), S = useMemo(() => strength(s.hist), [s.hist]), v = S.filter(q => q.v !== null).map(q => q.v!), now = v[v.length - 1] ?? 0, trained = S.filter(q => q.n > 0).length;
+  if (s.hist.length < 3) return <Ladder />;
+  return <><Big cap="Strength" n={Math.round(now)} unit="%" sign sub={now > 0 ? `Stronger than your first ${trained > 1 ? 'week' : 'session'}.` : 'Your starting line is set. The next sessions move it.'} />
+    {v.length > 1 && <Rise d={160} style={{marginTop: 22}}><LineChart vals={v} w={cw} h={150} colors={['#FFFFFF', LIGHTS[s.light].ramp[3]]} /><Row style={{justifyContent: 'space-between', marginTop: 6}}><Txt v="small" c={C.faint}>8 weeks ago</Txt><Txt v="small" c={C.faint}>Now</Txt></Row></Rise>}
+    <View style={{gap: 40, marginTop: 36}}><Lifts cw={cw} /><Volume cw={cw} /><Muscles cw={cw} /></View></>;
 }
 function Lifts({cw}: {cw: number}) {
-  const s = useApp(), z = (cw - 12) / 2;
-  return <View><Head t="Best lifts" right={<LinkTxt t="Library" onPress={() => openSheet(<LibrarySheet />, true)} />} /><Row style={{flexWrap: 'wrap', gap: 12}}>{KEYLIFTS.map(k => { const x = exByName(libName(k, s.ans.kit))!, r = recOf(s.hist, x.id); return <Press key={k} onPress={() => openSheet(<ExSheet id={x.id} />, true)} label={`${x.n}, best ${r.best ? fmtSet(x.id, r.best) : 'not logged'}`}><Sq r={40} fill={C.panel} style={{width: z, padding: 18, height: 212, justifyContent: 'space-between'}}><View style={{alignItems: 'center'}}><Figure id={x.id} size={96} still /></View><View><Txt v="num" size={24}>{r.best ? (r.best.kg ? `${nfmt(r.best.kg)} kg` : fmtSet(x.id, r.best)) : 'Not yet'}</Txt><Txt v="small" size={15} c={C.faint} numberOfLines={1}>{x.n}</Txt></View></Sq></Press>; })}</Row></View>;
+  const s = useApp(), z = (cw - 10) / 2;
+  return <View><Head t="Best lifts" right={<LinkTxt t="All exercises" onPress={() => openSheet(<LibrarySheet />, true)} />} /><Row style={{flexWrap: 'wrap', gap: 10}}>{KEYLIFTS.map((k, i) => { const x = exByName(libName(k, s.ans.kit))!, r = recOf(s.hist, x.id); return <Rise key={k} i={i} d={200}><Press onPress={() => openSheet(<ExSheet id={x.id} />, true)} label={`${x.n}, best ${r.best ? fmtSet(x.id, r.best) : 'not logged'}`}><Sq r={36} style={{width: z, padding: 17, height: 176, justifyContent: 'space-between'}}><View style={{alignItems: 'flex-end', marginTop: -6, marginRight: -6}}><Figure id={x.id} size={84} still ground={false} /></View><View><Txt v="num" size={22}>{r.best ? (r.best.kg ? `${nfmt(r.best.kg)} kg` : fmtSet(x.id, r.best)) : 'Not yet'}</Txt><Txt v="small" c={C.faint} numberOfLines={1} style={{marginTop: 2}}>{x.n}</Txt></View></Sq></Press></Rise>; })}</Row></View>;
+}
+function Volume({cw}: {cw: number}) {
+  const hist = useApp(s => s.hist), light = useApp(s => s.light), [i, setI] = useState<number | null>(null), data: BarD[] = useMemo(() => weeks8(hist).map(q => ({l: q.k ? new Date(q.a).toLocaleDateString('en-GB', {day: 'numeric', month: 'numeric'}) : 'Now', v: q.vol, name: q.k ? 'Week of ' + new Date(q.a).toLocaleDateString('en-GB', {day: 'numeric', month: 'long'}) : 'This week so far'})), [hist]);
+  const pick = useCallback((k: number | null) => setI(k), []), cur = data[i ?? 7] || data[7];
+  return <View><Head t="Weight lifted" /><Sq r={36} style={{padding: 18}}><Row style={{alignItems: 'baseline', gap: 6}}><Count to={cur.v} ms={420} size={32} f={v => nfmt(Math.round(v))} /><Txt v="label" size={15} c={C.faint}>kg</Txt></Row><Txt v="small" c={C.faint}>{cur.name}</Txt><View style={{marginTop: 16}}><BarChart data={data} w={cw - 36} h={130} color={LIGHTS[light].ramp[3]} onPick={pick} fmt={v => nfmt(Math.round(v)) + ' kg'} /></View></Sq></View>;
+}
+function Muscles({cw}: {cw: number}) {
+  const hist = useApp(s => s.hist), M = useMemo(() => muscles(hist), [hist]), mx = Math.max(0.01, ...M.map(m => m.pc)), low = M.filter(m => m.pc < 0.1);
+  return <View><Head t="Where the work went" right={<Txt v="small" c={C.faint}>4 weeks</Txt>} /><Sq r={36} style={{padding: 18, gap: 15}}>{M.map((m, i) => <Row key={m.k} style={{gap: 12}}><Txt v="med" size={15} style={{width: 82}}>{m.l}</Txt><View style={{flex: 1}}><Bar v={m.pc / mx} h={8} c={m.c} bg="rgba(255,255,255,.06)" d={i * 70} /></View><Txt v="num" size={14} style={{width: 40, textAlign: 'right'}}>{Math.round(m.pc * 100)}%</Txt></Row>)}<Txt v="small" c={C.faint}>{low.length ? `${low.map(m => m.l).join(' and ')} had the least.` : 'Well balanced.'}</Txt></Sq></View>;
+}
+/* a new client sees what each step will unlock, not a page of empty charts */
+function Ladder() {
+  const s = useApp(), n = s.hist.length, R: [string, string, boolean][] = [['Finish your first session', 'Unlocks your best lifts', n >= 1], ['Log your weight', 'Unlocks your body chart', s.logs.length > 0], ['Finish three sessions', 'Unlocks your strength line', n >= 3], ['Train for four weeks', 'Shows where the work goes', false]], at = R.findIndex(r => !r[2]);
+  return <View><Metal max={44}>{'How this\nfills up'}</Metal><Rise d={160}><Txt c={C.soft} style={{marginTop: 12, marginBottom: 26}}>Every session you log adds a piece of this page.</Txt></Rise>{R.map(([t, b, ok], i) => <Rise key={t} i={i} d={220}><Row style={{gap: 16, alignItems: 'stretch'}}><View style={{width: 30, alignItems: 'center'}}><View style={{width: 30, height: 30, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: ok ? C.mint : i === at ? '#fff' : 'rgba(255,255,255,.08)'}}>{ok ? <Icon n="check" s={18} c={C.night} w={2.8} /> : <Txt v="num" size={14} c={i === at ? C.night : C.faint}>{i + 1}</Txt>}</View>{i < 3 && <View style={{flex: 1, width: 2, borderRadius: 2, marginVertical: 5, backgroundColor: ok ? C.mint : 'rgba(255,255,255,.12)'}} />}</View><View style={{flex: 1, paddingBottom: 28, paddingTop: 3}}><Txt v="h3" c={ok || i === at ? C.ink : C.soft}>{t}</Txt><Txt v="small" c={C.faint} style={{marginTop: 1}}>{b}</Txt></View><Txt v="small" c={ok ? C.mint : C.faint} style={{marginTop: 6}}>{ok ? 'Done' : i === 0 ? '' : i === 2 ? `${n} of 3` : ''}</Txt></Row></Rise>)}</View>;
 }
 
-/* medals turn over in your hand */
-function Medals({cw}: {cw: number}) {
-  const s = useApp(), n = s.hist.length, vol = s.hist.reduce((a, h) => a + stats(h).vol, 0), prs = s.hist.reduce((a, h) => a + stats(h).prs.length, 0), g = Math.max(s.bestGlow, glowCount(s.glow));
-  const M: [string, string, string, number, number, [string, string]][] = [['First rep', 'One session finished', 'dumbbell', n, 1, [C.lilac, C.violet]], ['Ten quiet hours', '10 sessions finished', 'clock', n, 10, [C.aqua, '#1E8DA8']], ['Three weeks lit', '21 day Glow', 'glow', g, 21, [C.gold, '#E79A6B']], ['Record keeper', '25 records', 'trophy', prs, 25, [C.peach, '#C76BA6']], ['Elephant', '6,000 kg lifted in total', 'kettlebell', vol, 6000, [C.mint, '#2F8F7F']], ['Fifty strong', '50 sessions finished', 'star', n, 50, ['#9CC7FF', '#5C67FF']]];
-  const got = M.filter(m => m[3] >= m[4]).length;
-  return <View><Head t="Medals" right={<Txt v="small" size={15} c={C.faint}>{got} of {M.length}</Txt>} /><Row style={{flexWrap: 'wrap', gap: 12}}>{M.map(m => <Medal key={m[0]} m={m} z={(cw - 24) / 3} />)}</Row></View>;
+/* ---------- body ---------- */
+function Body({cw}: {cw: number}) {
+  const s = useApp(), [r, setR] = useState<'m' | 'q' | 'y'>('q'), L = s.logs, days = {m: 31, q: 92, y: 366}[r], V = L.filter(q => +parseYmd(q.d) >= Date.now() - days * 864e5), b = kgOf(s), a = V[0], d = V.length > 1 ? Math.round((b - a.kg) * 10) / 10 : 0, g = s.goalKg, gap = g ? Math.round((b - g) * 10) / 10 : 0;
+  if (!L.length) return <View><Metal max={44}>{'Weigh in\nonce a week'}</Metal><Rise d={160}><Txt c={C.soft} style={{marginTop: 12, marginBottom: 24}}>Same day, same time, same scales. Your line starts with the first one, and it sets your protein target too.</Txt><Btn title="Log your first weight" onPress={() => openSheet(<WeightSheet />)} /></Rise></View>;
+  return <><Big cap="Weight" n={b} unit="kg" sub={V.length > 1 ? (d === 0 ? 'Steady over this time.' : `${Math.abs(d)} kg ${d < 0 ? 'down' : 'up'} since ${parseYmd(a.d).toLocaleDateString('en-GB', {day: 'numeric', month: 'long'})}.`) : 'One weigh in so far.'} />
+    {V.length > 1 && <Rise d={160} style={{marginTop: 20}}><LineChart key={r} vals={V.map(q => q.kg)} w={cw} h={160} colors={['#FFFFFF', C.aqua]} goal={g ?? undefined} /></Rise>}
+    <Segs style={{marginTop: 16}} value={r} set={setR} items={[['m', 'Month'], ['q', '3 months'], ['y', 'Year']]} />
+    <Row style={{gap: 9, marginTop: 16}}><View style={{flex: 1}}><Btn title="Log weight" onPress={() => openSheet(<WeightSheet />)} /></View><View style={{flex: 1}}><Btn kind="dark" title={g ? 'Change target' : 'Set a target'} onPress={() => openSheet(<GoalSheet />)} /></View></Row>
+    {!!g && <Txt v="small" c={C.soft} center style={{marginTop: 14}}>{Math.abs(gap) < 0.3 ? `You are at your target of ${g} kg.` : `${Math.abs(gap)} kg from your target of ${g} kg.`}</Txt>}
+    <View style={{marginTop: 34}}><Head t="Weigh-ins" /><Sq r={36} style={{paddingHorizontal: 18, paddingVertical: 4}}>{L.slice(-6).reverse().map((q, i, A) => { const pv = L[L.indexOf(q) - 1], k = pv ? Math.round((q.kg - pv.kg) * 10) / 10 : 0; return <Row key={q.d} style={{height: 54, justifyContent: 'space-between', borderTopWidth: i ? 1 : 0, borderColor: C.line}}><Txt c={C.soft}>{parseYmd(q.d).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'})}</Txt><Row style={{gap: 14}}><Txt v="small" c={C.faint}>{pv && k ? `${k > 0 ? '+' : ''}${k}` : ''}</Txt><Txt v="num" size={17}>{q.kg.toFixed(1)}</Txt></Row></Row>; })}</Sq></View></>;
 }
-function Medal({m: [t, b, i, v, goal, c], z}: {m: [string, string, string, number, number, [string, string]]; z: number}) {
-  const got = v >= goal, [f, setF] = useState(false), p = useSharedValue(0); useEffect(() => { p.value = withSpring(f ? 1 : 0, {damping: 16, stiffness: 110}); }, [f]);
-  const A = useAnimatedStyle(() => ({transform: [{perspective: 700}, {rotateY: p.value * 180 + 'deg'}], opacity: p.value < 0.5 ? 1 : 0})), B = useAnimatedStyle(() => ({transform: [{perspective: 700}, {rotateY: p.value * 180 - 180 + 'deg'}], opacity: p.value < 0.5 ? 0 : 1}));
-  return <Pressable accessibilityRole="button" accessibilityLabel={`${t}. ${b}. ${got ? 'Earned' : `${kfmt(v)} of ${kfmt(goal)}`}`} onPress={() => { hx.firm(); play('tap'); setF(!f); }} style={{width: z, alignItems: 'center'}}>
-    <View style={{width: z - 8, height: z - 8}}><Animated.View style={[{position: 'absolute', width: z - 8, height: z - 8}, A]}><Ring size={z - 8} v={Math.min(1, v / goal)} sw={5} colors={got ? [c[0]] : ['rgba(255,255,255,.5)']} track="rgba(255,255,255,.08)"><View style={{width: z - 30, height: z - 30, borderRadius: z, overflow: 'hidden'}}><Sq r={z} fill={got ? c : [C.panel2, C.panel2]} style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}><Icon n={i} s={z * 0.36} c={got ? '#fff' : '#8D82A8'} tint={got ? 0.3 : 0.1} w={1.7} /></Sq></View></Ring></Animated.View>
-      <Animated.View style={[{position: 'absolute', width: z - 8, height: z - 8, borderRadius: z, backgroundColor: C.panel3, alignItems: 'center', justifyContent: 'center', padding: 10}, B]}><Txt v="num" size={22}>{got ? 'Done' : `${Math.floor((v / goal) * 100)}%`}</Txt><Txt v="tiny" center c={C.soft} style={{marginTop: 2}}>{b}</Txt></Animated.View></View>
-    <Txt v="label" size={14} center style={{marginTop: 8, minHeight: 36}} c={got ? C.ink : C.faint}>{t}</Txt></Pressable>;
+
+/* ---------- history ---------- */
+function History({cw}: {cw: number}) {
+  const s = useApp(), [m, setM] = useState(0), now = new Date(), first = new Date(now.getFullYear(), now.getMonth() + m, 1), len = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), lead = dow(first), cell = (cw - 36 - 6 * 6) / 7, tr = useMemo(() => new Map(s.hist.map(h => [ymd(h.t0), h])), [s.hist]), cnt = [...tr.keys()].filter(k => k.startsWith(ymd(first).slice(0, 7))).length, old = s.hist.length ? new Date(s.hist[0].t0) : now, min = (old.getFullYear() - now.getFullYear()) * 12 + old.getMonth() - now.getMonth();
+  return <><Big cap="Sessions finished" n={s.hist.length} unit="" sub={s.hist.length ? `${kfmt(s.hist.reduce((a, h) => a + stats(h).vol, 0))} kg lifted in all.` : 'The first one is waiting on your Homepage.'} />
+    <Rise d={140} style={{marginTop: 24}}><Sq r={36} style={{padding: 18}}><Row style={{justifyContent: 'space-between', marginBottom: 12, marginTop: -6, marginRight: -6}}><View><Txt v="h3">{first.toLocaleDateString('en-GB', {month: 'long'})}</Txt><Txt v="small" c={C.faint}>{cnt === 1 ? '1 day trained' : `${cnt} days trained`}</Txt></View><Row style={{gap: 6}}><Round n="back" label="Month before" s={40} onPress={() => m > min && setM(m - 1)} c={m > min ? C.ink : C.ghost} bg="rgba(255,255,255,.06)" /><Round n="next" label="Month after" s={40} onPress={() => m < 0 && setM(m + 1)} c={m < 0 ? C.ink : C.ghost} bg="rgba(255,255,255,.06)" /></Row></Row>
+      <Row style={{flexWrap: 'wrap', gap: 6}}>{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <Txt key={'h' + i} v="tiny" c={C.faint} center style={{width: cell}}>{d}</Txt>)}{Array.from({length: lead}, (_, i) => <View key={'e' + i} style={{width: cell, height: cell}} />)}{Array.from({length: len}, (_, i) => { const k = ymd(addDays(first, i)), h = tr.get(k), g = s.glow[k], fut = k > ymd(now), td = k === ymd(now); return <Press key={i} disabled={!h} onPress={() => h && openSheet(<SessionSheet h={h} />, true)} label={`${i + 1}${h ? `, ${h.name}` : g === 'breath' ? ', breathed' : ''}`} scale={0.9}><Sq r={cell * 0.26} fill={h ? ['#FFE3A3', '#E29A78'] : g === 'breath' ? 'rgba(255,227,163,.17)' : g === 'soft' ? 'rgba(156,199,255,.17)' : 'rgba(255,255,255,.045)'} stroke={td ? '#fff' : 'transparent'} sw={1.5} style={{width: cell, height: cell, alignItems: 'center', justifyContent: 'center', opacity: fut ? 0.5 : 1}}><Txt v="label" size={13} c={h ? '#3A1E10' : g ? C.ink : C.faint}>{i + 1}</Txt></Sq></Press>; })}</Row>
+      <Row style={{gap: 16, marginTop: 14, flexWrap: 'wrap'}}>{[['#F0BF8C', 'Trained'], ['rgba(255,227,163,.34)', 'Breathed'], ['rgba(156,199,255,.36)', 'Cover day']].map(([c, l]) => <Row key={l} style={{gap: 7}}><View style={{width: 10, height: 10, borderRadius: 3, backgroundColor: c}} /><Txt v="small" size={13} c={C.faint}>{l}</Txt></Row>)}</Row></Sq></Rise>
+    <View style={{marginTop: 36}}><Miles /></View>
+    {s.hist.length > 0 && <View style={{marginTop: 36}}><Head t="Latest sessions" /><Sq r={36} style={{padding: 8}}>{s.hist.slice(-6).reverse().map(h => <Past key={h.id} h={h} />)}</Sq></View>}</>;
 }
-function History() {
-  const hist = useApp(s => s.hist);
-  return <View><Head t="Sessions" />{hist.length ? <Sq r={40} fill={C.panel} style={{padding: 8}}>{hist.slice(-6).reverse().map(h => { const S = stats(h), d = new Date(h.t0); return <Press key={h.id} onPress={() => openSheet(<SessionSheet h={h} />)} label={`${h.name}, ${d.toLocaleDateString('en-GB')}`} scale={0.98}><Row style={{padding: 12, gap: 15}}><Tile size={54} fill={C.panel2}><Txt v="num" size={21} style={{lineHeight: 23}}>{d.getDate()}</Txt><Txt v="tiny" size={11} c={C.faint} style={{lineHeight: 13}}>{d.toLocaleDateString('en-GB', {month: 'short'})}</Txt></Tile><View style={{flex: 1}}><Txt v="med" size={17}>{h.name}</Txt><Txt v="small" c={C.faint}>{Math.round(h.dur / 60)} min, {kfmt(S.vol)} kg</Txt></View>{S.prs.length > 0 && <View style={{height: 30, borderRadius: 99, backgroundColor: 'rgba(255,227,163,.16)', paddingHorizontal: 11, justifyContent: 'center'}}><Txt v="label" c={C.gold}>{S.prs.length} PR</Txt></View>}<Icon n="next" s={18} c={C.faint} /></Row></Press>; })}</Sq> : <Row style={{gap: 16}}><Buddy size={84} still /><Txt c={C.soft} style={{flex: 1}}>Your finished sessions gather here. The first one is waiting on Today.</Txt></Row>}</View>;
+function Past({h}: {h: Session}) {
+  const S = stats(h), d = new Date(h.t0);
+  return <Press onPress={() => openSheet(<SessionSheet h={h} />, true)} label={`${h.name}, ${d.toLocaleDateString('en-GB')}`} scale={0.98}><Row style={{padding: 9, gap: 14}}><Tile size={52} fill={C.panel2}><Txt v="num" size={18} style={{lineHeight: 21}}>{d.getDate()}</Txt><Txt v="tiny" size={11} c={C.faint} style={{lineHeight: 13}}>{d.toLocaleDateString('en-GB', {month: 'short'})}</Txt></Tile><View style={{flex: 1}}><Txt v="med">{h.name}</Txt><Txt v="small" c={C.faint}>{Math.round(h.dur / 60)} min, {kfmt(S.vol)} kg</Txt></View>{S.prs.length > 0 && <View style={{height: 28, borderRadius: 99, backgroundColor: 'rgba(255,227,163,.15)', paddingHorizontal: 11, justifyContent: 'center'}}><Txt v="label" c={C.gold}>{S.prs.length} PR</Txt></View>}<Icon n="next" s={17} c={C.faint} /></Row></Press>;
+}
+function Miles() {
+  const s = useApp(), n = s.hist.length, vol = s.hist.reduce((a, h) => a + stats(h).vol, 0), prs = s.hist.reduce((a, h) => a + stats(h).prs.length, 0);
+  const M: [string, string, number, number, LightId][] = [['1', 'First session', n, 1, 'dusk'], ['10', 'Sessions', n, 10, 'tide'], ['25', 'Personal bests', prs, 25, 'blossom'], ['10k', 'Kilos lifted', vol, 10000, 'moss'], ['50', 'Sessions', n, 50, 'solar'], ['100k', 'Kilos lifted', vol, 100000, 'ember'], ['100', 'Sessions', n, 100, 'silver']];
+  return <View><Head t="Milestones" right={<Txt v="small" c={C.faint}>{M.filter(m => m[2] >= m[3]).length} of {M.length}</Txt>} /><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{marginHorizontal: -PAD}} contentContainerStyle={{paddingHorizontal: PAD, gap: 10}}>{[...M].sort((a, b) => +(b[2] >= b[3]) - +(a[2] >= a[3])).map(([t, b, v, g, l]) => { const ok = v >= g; return <Sq key={t + b} r={32} style={{width: 124, padding: 16, alignItems: 'center'}}><Orb size={82} ramp={LIGHTS[l].ramp} off={!ok}><Txt v="num" size={t.length > 3 ? 17 : 23}>{t}</Txt></Orb><Txt v="label" size={13} center style={{marginTop: 11}} c={ok ? C.ink : C.soft} numberOfLines={1}>{b}</Txt>{ok ? <Txt v="small" size={13} c={C.mint}>Reached</Txt> : <Bar v={v / g} h={5} c="#fff" style={{width: 76, marginTop: 9, marginBottom: 5}} />}</Sq>; })}</ScrollView></View>;
 }

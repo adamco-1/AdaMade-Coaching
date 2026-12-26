@@ -56,11 +56,15 @@ export function win(hist: Session[], a: number, b: number) {
   return {n: H.length, vol, prs, sets, H};
 }
 /* Training score: the same sum as the website. Sessions, volume against the week before, and records. */
-export function score(hist: Session[], ans: Ans, k = 0, now = Date.now()) {
-  const w = win(hist, now - (k + 1) * 7 * DAY, now - k * 7 * DAY + 1), p = win(hist, now - (k + 2) * 7 * DAY, now - (k + 1) * 7 * DAY), pl = buildPlan(ans).length || 1;
-  const vt = p.vol ? Math.max(0, Math.min(1, 0.75 + (2.5 * (w.vol - p.vol)) / p.vol)) : w.vol ? 1 : 0;
-  const a = Math.min(1, w.n / pl), c = Math.min(1, w.prs / 5);
-  return {s: Math.round(55 * a + 25 * vt + 20 * c), sessions: a, volume: vt, records: c, w, p, target: pl};
+/* strength as one line: every lift is compared with your first try at it, then averaged. 0 means "where you started". */
+export function strength(hist: Session[]) {
+  const mon = +monday(), base: Record<string, number> = {}, cur: Record<string, number> = {};
+  const val = (id: string, q: SetLog) => { const t = EXI[id]?.t; return t === 't' ? q.sec || 0 : t === 'm' ? q.m || 0 : t === 'd' ? q.kg || 0 : q.kg ? q.kg * (1 + (q.r || 0) / 30) : q.r || 0; };
+  return Array.from({length: 8}, (_, i) => {
+    const a = +addDays(mon, (i - 7) * 7), b = +addDays(mon, (i - 6) * 7); let n = 0;
+    hist.forEach(h => { if (h.t0 < b && (h.t0 >= a || i === 0)) { n++; h.ex.forEach(e => { const v = Math.max(...e.sets.map(q => val(e.id, q))); if (!v) return; base[e.id] ??= v; cur[e.id] = Math.max(cur[e.id] || 0, v); }); } });
+    const k = Object.keys(base); return {a, n, v: k.length ? Math.round((k.reduce((q, id) => q + cur[id] / base[id], 0) / k.length - 1) * 1000) / 10 : null};
+  });
 }
 export function muscles(hist: Session[], days = 28) {
   const H = hist.filter(h => h.t0 > Date.now() - days * DAY), cnt: Record<string, number> = {};

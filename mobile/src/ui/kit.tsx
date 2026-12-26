@@ -1,12 +1,13 @@
 import React, {createContext, useContext, useEffect, useId, useMemo, useRef, useState} from 'react';
 import {LayoutChangeEvent, Platform, Pressable, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewStyle} from 'react-native';
-import Animated, {SharedValue, cancelAnimation, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming} from 'react-native-reanimated';
-import Svg, {Defs, LinearGradient, Path, RadialGradient, Stop} from 'react-native-svg';
-import {C, EASE, F, GRAD, SPRING} from '../theme';
+import Animated, {FadeIn, FadeOut, SharedValue, cancelAnimation, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming} from 'react-native-reanimated';
+import Svg, {Defs, LinearGradient, Path, RadialGradient, Stop, Text as SvgText} from 'react-native-svg';
+import {C, EASE, F, GRAD, PAD, SPRING} from '../theme';
 import {hx} from '../lib/haptics';
 import {play} from '../lib/sound';
 import {squircle} from '../lib/squircle';
 import {useApp} from '../lib/store';
+import {fit} from '../lib/wide';
 
 export const WEB = Platform.OS === 'web';
 /* layers that let touches through (compiled, because the web needs it that way) */
@@ -19,25 +20,31 @@ export const useUid = () => 'g' + useId().replace(/[^a-zA-Z0-9]/g, '');
 
 /* ---------- type ---------- */
 const V: Record<string, TextStyle> = {
-  hero: {fontFamily: F.display, fontSize: 44, lineHeight: 48, letterSpacing: -1.1},
-  h1: {fontFamily: F.display, fontSize: 34, lineHeight: 39, letterSpacing: -0.7},
-  h2: {fontFamily: F.display, fontSize: 26, lineHeight: 31, letterSpacing: -0.4},
-  h3: {fontFamily: F.semi, fontSize: 18, lineHeight: 24, letterSpacing: -0.2},
-  num: {fontFamily: F.num, fontSize: 40, lineHeight: 46, letterSpacing: -1},
-  body: {fontFamily: F.body, fontSize: 16, lineHeight: 24},
+  hero: {fontFamily: F.wide, fontSize: 36, lineHeight: 38, letterSpacing: -1.3},
+  h1: {fontFamily: F.wide, fontSize: 27, lineHeight: 31, letterSpacing: -0.9},
+  h2: {fontFamily: F.wide, fontSize: 20, lineHeight: 25, letterSpacing: -0.6},
+  h3: {fontFamily: F.semi, fontSize: 17, lineHeight: 23, letterSpacing: -0.2},
+  num: {fontFamily: F.wide, fontSize: 34, lineHeight: 38, letterSpacing: -1.2, fontVariant: ['tabular-nums']},
+  body: {fontFamily: F.body, fontSize: 16, lineHeight: 23},
   med: {fontFamily: F.med, fontSize: 16, lineHeight: 22},
   small: {fontFamily: F.body, fontSize: 14, lineHeight: 20},
   label: {fontFamily: F.semi, fontSize: 13, lineHeight: 18},
   tiny: {fontFamily: F.semi, fontSize: 12, lineHeight: 16},
-  btn: {fontFamily: F.semi, fontSize: 17, lineHeight: 22, letterSpacing: -0.1},
+  cap: {fontFamily: F.semi, fontSize: 11.5, lineHeight: 15, letterSpacing: 0.9, textTransform: 'uppercase'},
+  btn: {fontFamily: F.semi, fontSize: 17, lineHeight: 22, letterSpacing: -0.2},
 };
+const TRACK: Record<string, number> = {hero: -0.036, h1: -0.034, h2: -0.03, num: -0.036};
 export function Txt({v = 'body', c = C.ink, size, center, style, ...p}: TextProps & {v?: string; c?: string; size?: number; center?: boolean}) {
-  return <Text allowFontScaling={false} {...p} style={[V[v], {color: c}, size ? {fontSize: size, lineHeight: Math.round(size * 1.12)} : null, center && {textAlign: 'center'}, style]} />;
+  return <Text allowFontScaling={false} {...p} style={[V[v], {color: c}, size ? {fontSize: size, lineHeight: Math.round(size * (TRACK[v] ? 1.1 : 1.34)), ...(TRACK[v] ? {letterSpacing: size * TRACK[v]} : null)} : null, center && {textAlign: 'center'}, style]} />;
 }
-/* gradient ink for the one highlighted word */
-export function GradTxt({children, v = 'hero', size, style}: {children: string; v?: string; size?: number; style?: StyleProp<TextStyle>}) {
-  if (WEB) return <Txt v={v} size={size} style={[{fontFamily: F.italic, backgroundImage: `linear-gradient(100deg,${C.lilac},${C.aqua} 55%,${C.peach})`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', paddingRight: 4} as any, style]}>{children}</Txt>;
-  return <Txt v={v} size={size} c={C.lilac} style={[{fontFamily: F.italic}, style]}>{children}</Txt>;
+/* brushed metal headline: capitals that run from white to grey, always sized to fit the line */
+const METAL = {ink: ['#FFFFFF', '#E9E6F1', '#9E99AD'], gold: ['#FFF9E6', '#FFE3A3', '#D79A74'], mint: ['#FFFFFF', '#D6FFF1', '#74C9B6'], dark: ['#0B0812', '#0B0812', '#2A2440'], white: ['#FFFFFF', '#FFFFFF', '#F3EFFF']};
+export function Metal({children, max = 50, width, center, kind = 'ink', d = 0, still, lh = 0.95, caps = true}: {children: string; max?: number; width?: number; center?: boolean; kind?: keyof typeof METAL; d?: number; still?: boolean; lh?: number; caps?: boolean}) {
+  const f = useFrame(), id = useUid(), W = width || f.w - PAD * 2, lines = (caps ? children.toUpperCase() : children).split('\n'), size = fit(lines, W, max), M = METAL[kind], H = Math.ceil(size * lh), box = Math.ceil(size * 1.2);
+  return <View accessible accessibilityRole="header" accessibilityLabel={children.replace(/\n/g, ' ')} style={{alignItems: center ? 'center' : 'flex-start', width: W}}>{lines.map((l, i) => {
+    const t = WEB ? <Txt v="hero" numberOfLines={1} style={[{fontSize: size, lineHeight: box, height: box, letterSpacing: size * -0.036, paddingRight: size * 0.06}, {backgroundImage: `linear-gradient(104deg,${M[0]} 8%,${M[1]} 46%,${M[2]} 100%)`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', overflow: 'visible', whiteSpace: 'pre'} as any]}>{l}</Txt>
+      : <Svg width={W} height={box}><Defs><LinearGradient id={id + i} x1="0" y1="0" x2="1" y2=".3">{M.map((c, k) => <Stop key={k} offset={[0.05, 0.46, 1][k]} stopColor={c} />)}</LinearGradient></Defs><SvgText x={center ? W / 2 : 0} y={size * 0.95} textAnchor={center ? 'middle' : 'start'} fontFamily={F.wide} fontSize={size} letterSpacing={size * -0.036} fill={`url(#${id + i})`}>{l}</SvgText></Svg>;
+    return <View key={i} style={{height: H, justifyContent: 'center'}}><View style={{height: box, marginVertical: -(box - H) / 2}}>{still ? t : <Rise d={d + i * 90} y={16} soft>{t}</Rise>}</View></View>; })}</View>;
 }
 
 /* ---------- touch ---------- */
@@ -54,24 +61,26 @@ export function Press({children, onPress, onLongPress, style, scale = 0.97, soun
 export function Btn({title, onPress, kind = 'white', icon, right, style, disabled, small, sound}: {title: string; onPress?: () => void; kind?: 'white' | 'dark' | 'ghost' | 'warm'; icon?: React.ReactNode; right?: React.ReactNode; style?: StyleProp<ViewStyle>; disabled?: boolean; small?: boolean; sound?: 'tap' | 'tick' | null}) {
   const bg = {white: '#FFFFFF', dark: 'rgba(255,255,255,.1)', ghost: 'transparent', warm: C.peach}[kind], fg = kind === 'white' || kind === 'warm' ? C.night : C.ink;
   return (
-    <Press wrap={small ? undefined : {alignSelf: 'stretch'}} onPress={onPress} disabled={disabled} label={title} haptic="firm" sound={sound === undefined ? 'tap' : sound} style={[{height: small ? 46 : 60, borderRadius: 999, backgroundColor: bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: small ? 20 : 28, opacity: disabled ? 0.35 : 1}, style]}>
-      {icon}<Txt v="btn" c={fg} size={small ? 15 : 17} numberOfLines={1}>{title}</Txt>{right}
+    <Press wrap={small ? undefined : {alignSelf: 'stretch'}} onPress={onPress} disabled={disabled} label={title} haptic="firm" sound={sound === undefined ? 'tap' : sound} style={[{height: small ? 44 : 56, borderRadius: 999, backgroundColor: bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: small ? 20 : 28, opacity: disabled ? 0.35 : 1}, style]}>
+      {icon}<Morph k={title}><Txt v="btn" c={fg} size={small ? 15 : 17} numberOfLines={1} style={{textAlign: 'center'}}>{title}</Txt></Morph>{right}
     </Press>
   );
 }
 export const Row = ({style, ...p}: React.ComponentProps<typeof View>) => <View {...p} style={[{flexDirection: 'row', alignItems: 'center'}, style]} />;
 
 /* ---------- continuous-corner surface ---------- */
-export type Fill = string | readonly string[] | 'cool' | 'warm' | 'deep' | 'gold';
-const AUR: Record<string, {base: [string, string]; a: string; b: string; c: string}> = {
-  cool: {base: ['#4338A8', '#2A1E5C'], a: '#3FD0D4', b: '#9B7BEA', c: '#F2B5D4'},
-  warm: {base: ['#B0629E', '#5B3C9E'], a: '#FFC2A8', b: '#F2B5D4', c: '#7A5CFF'},
-  deep: {base: ['#2B2270', '#181038'], a: '#3FD0D4', b: '#7A5CFF', c: '#5C67FF'},
-  gold: {base: ['#8A5A86', '#3B2A6E'], a: '#FFE3A3', b: '#FFC2A8', c: '#F2B5D4'},
+export type Fill = string | readonly string[] | 'todo' | 'done' | 'gold' | 'night';
+/* lit cards: near black, with a light resting on the top right corner */
+const LIT: Record<string, {base: [string, string]; a: string; b: string; c: string}> = {
+  todo: {base: ['#1F1740', '#131119'], a: '#7A5CFF', b: '#D9A8FF', c: '#F2B5D4'},
+  done: {base: ['#0C2C2D', '#101416'], a: '#1FA89B', b: '#8FF0D6', c: '#3FD0D4'},
+  gold: {base: ['#3A2424', '#171216'], a: '#E2905F', b: '#FFE3A3', c: '#F2B5D4'},
+  night: {base: ['#121638', '#101117'], a: '#4650D8', b: '#9CC7FF', c: '#7A5CFF'},
 };
-export function Sq({r = 40, fill = C.panel, stroke, sw = 1, dash, style, children, onLayout, dots, glow}: {r?: number; fill?: Fill; stroke?: string; sw?: number; dash?: string; style?: StyleProp<ViewStyle>; children?: React.ReactNode; onLayout?: (e: LayoutChangeEvent) => void; dots?: boolean; glow?: string}) {
+const LINE = 'rgba(255,255,255,.07)';
+export function Sq({r = 36, fill = C.panel, stroke = LINE, sw = 1, dash, style, children, onLayout, dots, glow}: {r?: number; fill?: Fill; stroke?: string; sw?: number; dash?: string; style?: StyleProp<ViewStyle>; children?: React.ReactNode; onLayout?: (e: LayoutChangeEvent) => void; dots?: boolean; glow?: string}) {
   const [z, setZ] = useState({w: 0, h: 0}), id = useUid();
-  const aur = typeof fill === 'string' ? AUR[fill] : undefined, d = useMemo(() => squircle(z.w, z.h, r), [z.w, z.h, r]);
+  const aur = typeof fill === 'string' ? LIT[fill] : undefined, d = useMemo(() => squircle(z.w, z.h, r), [z.w, z.h, r]);
   const di = useMemo(() => (stroke ? squircle(z.w - sw, z.h - sw, r - sw / 2, sw / 2) : ''), [z.w, z.h, r, stroke, sw]);
   return (
     <View style={style} onLayout={e => { const {width: w, height: h} = e.nativeEvent.layout; if (Math.abs(w - z.w) > 0.4 || Math.abs(h - z.h) > 0.4) setZ({w, h}); onLayout?.(e); }}>
@@ -80,9 +89,9 @@ export function Sq({r = 40, fill = C.panel, stroke, sw = 1, dash, style, childre
           <Defs>
             {Array.isArray(fill) && <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">{fill.map((c, i) => <Stop key={i} offset={i / (fill.length - 1)} stopColor={c} />)}</LinearGradient>}
             {aur && <><LinearGradient id={id} x1="0" y1="0" x2=".4" y2="1"><Stop offset="0" stopColor={aur.base[0]} /><Stop offset="1" stopColor={aur.base[1]} /></LinearGradient>
-              <RadialGradient id={id + 'a'} cx=".1" cy="0" r=".75"><Stop offset="0" stopColor={aur.a} stopOpacity=".8" /><Stop offset="1" stopColor={aur.a} stopOpacity="0" /></RadialGradient>
-              <RadialGradient id={id + 'b'} cx=".95" cy=".05" r=".8"><Stop offset="0" stopColor={aur.b} stopOpacity=".9" /><Stop offset="1" stopColor={aur.b} stopOpacity="0" /></RadialGradient>
-              <RadialGradient id={id + 'c'} cx=".6" cy="1.15" r=".7"><Stop offset="0" stopColor={aur.c} stopOpacity=".7" /><Stop offset="1" stopColor={aur.c} stopOpacity="0" /></RadialGradient></>}
+              <RadialGradient id={id + 'a'} cx=".94" cy="0" r=".95"><Stop offset="0" stopColor={aur.a} stopOpacity=".95" /><Stop offset=".5" stopColor={aur.a} stopOpacity=".3" /><Stop offset="1" stopColor={aur.a} stopOpacity="0" /></RadialGradient>
+              <RadialGradient id={id + 'b'} cx=".98" cy="-.05" r=".5"><Stop offset="0" stopColor={aur.b} stopOpacity=".95" /><Stop offset="1" stopColor={aur.b} stopOpacity="0" /></RadialGradient>
+              <RadialGradient id={id + 'c'} cx=".08" cy="1.1" r=".6"><Stop offset="0" stopColor={aur.c} stopOpacity=".18" /><Stop offset="1" stopColor={aur.c} stopOpacity="0" /></RadialGradient></>}
           </Defs>
           <Path d={d} fill={Array.isArray(fill) || aur ? `url(#${id})` : (fill as string)} />
           {aur && ['a', 'b', 'c'].map(k => <Path key={k} d={d} fill={`url(#${id + k})`} />)}
@@ -100,13 +109,35 @@ export const Tile = ({size = 44, fill = C.panel2, children, style, stroke}: {siz
 export const Pill = ({children, style, bg = 'rgba(255,255,255,.1)'}: {children: React.ReactNode; style?: StyleProp<ViewStyle>; bg?: string}) => <Row style={[{height: 34, borderRadius: 999, backgroundColor: bg, paddingHorizontal: 14, gap: 7}, style]}>{children}</Row>;
 
 /* ---------- motion helpers ---------- */
-/* fades and lifts in, once */
-export function Rise({children, i = 0, d = 0, y = 18, style, on = true}: {children: React.ReactNode; i?: number; d?: number; y?: number; style?: StyleProp<ViewStyle>; on?: boolean}) {
+/* text and cards arrive out of a soft blur, once. On the web the browser's own animator does it, so it never drops a frame. */
+const KF = StyleSheet.create({
+  rise: {animationKeyframes: [{'0%': {opacity: 0, transform: [{translateY: 14}], filter: 'blur(9px)'}, '100%': {opacity: 1, transform: [{translateY: 0}], filter: 'blur(0px)'}}], animationDuration: '720ms', animationTimingFunction: 'cubic-bezier(.22,1,.36,1)', animationFillMode: 'backwards'},
+  fade: {animationKeyframes: [{'0%': {opacity: 0}, '100%': {opacity: 1}}], animationDuration: '200ms', animationFillMode: 'backwards'},
+  inn: {animationKeyframes: [{'0%': {opacity: 0, transform: [{translateY: 5}, {scale: 0.94}], filter: 'blur(7px)'}, '100%': {opacity: 1, transform: [{translateY: 0}, {scale: 1}], filter: 'blur(0px)'}}], animationDuration: '380ms', animationTimingFunction: 'cubic-bezier(.22,1,.36,1)', animationFillMode: 'backwards'},
+  out: {animationKeyframes: [{'0%': {opacity: 1, transform: [{translateY: 0}, {scale: 1}], filter: 'blur(0px)'}, '100%': {opacity: 0, transform: [{translateY: -5}, {scale: 1.04}], filter: 'blur(7px)'}}], animationDuration: '240ms', animationTimingFunction: 'ease-out', animationFillMode: 'forwards'},
+} as any);
+type RiseP = {children: React.ReactNode; i?: number; d?: number; y?: number; style?: StyleProp<ViewStyle>; on?: boolean; soft?: boolean};
+export function Rise(p: RiseP) { return WEB ? <RiseWeb {...p} /> : <RiseNative {...p} />; }
+function RiseWeb({children, i = 0, d = 0, style, on = true}: RiseP) { const calm = useCalm(); return <View style={[style, on ? (calm ? KF.fade : KF.rise) : {opacity: 0}, on && ({animationDelay: d + i * 65 + 'ms'} as any)]}>{children}</View>; }
+function RiseNative({children, i = 0, d = 0, y = 14, style, on = true}: RiseP) {
   const calm = useCalm(), p = useSharedValue(0);
-  useEffect(() => { p.value = on ? withDelay(d + i * 70, withTiming(1, {duration: calm ? 180 : 620, easing: EASE})) : 0; return () => cancelAnimation(p); }, [on]);
-  const st = useAnimatedStyle(() => ({opacity: p.value, transform: [{translateY: calm ? 0 : (1 - p.value) * y}]}));
+  useEffect(() => { p.value = on ? withDelay(d + i * 65, withTiming(1, {duration: calm ? 200 : 720, easing: EASE})) : 0; return () => cancelAnimation(p); }, [on]);
+  const st = useAnimatedStyle(() => ({opacity: p.value, transform: [{translateY: calm ? 0 : (1 - p.value) * y}], ...(Platform.OS === 'android' && p.value < 0.98 ? {filter: [{blur: (1 - p.value) * 8}]} : null)}));
   return <Animated.View style={[style, st]}>{children}</Animated.View>;
 }
+/* when `k` changes, the old words blur away as the new ones arrive */
+export function Morph({k, children, style, align = 'center'}: {k: string | number; children: React.ReactNode; style?: StyleProp<ViewStyle>; align?: 'center' | 'flex-start' | 'flex-end'}) {
+  const calm = useCalm(), now = useRef({k, node: children}), [old, setOld] = useState<{k: string | number; node: React.ReactNode} | null>(null), first = useRef(k);
+  if (now.current.k === k) now.current.node = children;
+  useEffect(() => { if (now.current.k !== k) { const o = now.current; now.current = {k, node: children}; setOld(o); const t = setTimeout(() => setOld(null), 240); return () => clearTimeout(t); } }, [k]);
+  const go = first.current !== k || !!old;
+  return <View style={[{justifyContent: 'center'}, style]}>
+    <View key={k} style={go ? (WEB ? (calm ? KF.fade : KF.inn) : undefined) : undefined}>{WEB || !go ? children : <Animated.View entering={FadeIn.duration(320)}>{children}</Animated.View>}</View>
+    {old && !calm && <View aria-hidden style={[StyleSheet.absoluteFill, {alignItems: align, justifyContent: 'center', pointerEvents: 'none'}, WEB && KF.out]}>{WEB ? old.node : <Animated.View exiting={FadeOut.duration(200)}>{old.node}</Animated.View>}</View>}
+  </View>;
+}
+/* a number whose digits change one by one, each through a blur */
+export const Ticker = ({t, size, c = C.ink}: {t: string; size: number; c?: string}) => <Row accessible accessibilityLabel={t}>{[...t].map((x, i) => { const n = /\d/.test(x); return <Morph key={t.length - i} k={x} style={{width: size * (n ? 0.684 : 0.25), alignItems: 'center'}}><Txt v="num" size={size} c={c} center style={{width: size * (n ? 0.74 : 0.3)}}>{x}</Txt></Morph>; })}</Row>;
 /* springs in, for rewards */
 export function Pop({children, d = 0, style, from = 0.4}: {children: React.ReactNode; d?: number; style?: StyleProp<ViewStyle>; from?: number}) {
   const calm = useCalm(), p = useSharedValue(0), o = useSharedValue(0);
@@ -130,12 +161,12 @@ export function Roll({to, from, size = 120, c = C.ink, d = 0, go = true}: {to: n
   const s = String(to), a = String(from).padStart(s.length, '0').slice(-s.length);
   return <Row accessible accessibilityLabel={s} style={{height: size * 1.12, overflow: 'hidden'}}>{[...s].map((x, i) => <Digit key={i + '-' + s.length} from={+a[i]} to={+x} size={size} c={c} d={d + (s.length - 1 - i) * 110} go={go} ghost={i < s.length - String(from).length} />)}</Row>;
 }
-const DW = [0.606, 0.389, 0.546, 0.506, 0.539, 0.519, 0.56, 0.473, 0.55, 0.559];
+const DW = 0.684;
 function Digit({from, to, size, c, d, go, ghost}: {from: number; to: number; size: number; c: string; d: number; go: boolean; ghost: boolean}) {
   const calm = useCalm(), h = size * 1.12, end = to >= from ? to : to + 10, v = useSharedValue(from), o = useSharedValue(ghost ? 0 : 1);
   useEffect(() => { if (go) { v.value = withDelay(d, calm ? withTiming(end, {duration: 1}) : withSpring(end, {damping: 17, stiffness: 90, mass: 1})); o.value = withDelay(d, withTiming(1, {duration: 200})); } }, [go, end]);
   const st = useAnimatedStyle(() => ({opacity: o.value, transform: [{translateY: -v.value * h}]}));
-  return <View style={{height: h, width: size * (DW[to] - 0.005), overflow: 'hidden'}}><Animated.View style={st}>{Array.from({length: 20}, (_, k) => <Txt key={k} v="num" size={size} c={c} center style={{height: h, lineHeight: h}}>{k % 10}</Txt>)}</Animated.View></View>;
+  return <View style={{height: h, width: size * DW, overflow: 'hidden'}}><Animated.View style={st}>{Array.from({length: 20}, (_, k) => <Txt key={k} v="num" size={size} c={c} center style={{height: h, lineHeight: h}}>{k % 10}</Txt>)}</Animated.View></View>;
 }
 /* a line that fills: xp, volume, hearts */
 export function Bar({v, h = 10, c = C.aqua, bg = 'rgba(255,255,255,.12)', d = 0, from = 0, grad = false, style}: {v: number; h?: number; c?: string; bg?: string; d?: number; from?: number; grad?: boolean; style?: StyleProp<ViewStyle>}) {

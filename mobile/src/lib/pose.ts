@@ -112,7 +112,7 @@ const XMO={chest:[['t','f',.0,.48,.72]],upperback:[['t','b',-.04,.36,.62]],lats:
   glutes:[['t','b',.84,1.12,.8],['th','b',0,.24,.55]],shoulders:[['ua','cap',.36]],biceps:[['ua','f',.2,.92,.72]],triceps:[['ua','b',.1,.86,.72]],forearms:[['fa','f',.04,.66,.9]],
   quads:[['th','f',.06,.94,.92,'line']],hamstrings:[['th','b',.12,.9,.78]],adductors:[['th','c',.08,.6,.5]],calves:[['sh','b',.05,.62,.9]]};
 XMO.full=[...XMO.quads,...XMO.glutes,...XMO.calves,...XMO.chest,...XMO.shoulders,...XMO.abs];
-export const PAL={light:{INK:'#2B2160',FAR:'#A59CD3',EQ:'#2B2160',PAD:'#B9ADEA',HAIR:'#160E33',LN:'#4C4196',S1:'#7C70C4',S2:'#CFC8EE',GND:'#2B2160',EAR:'#4B3F92'},dark:{INK:'#E9E3FF',FAR:'#6C60A6',EQ:'#FFFFFF',PAD:'#3B3066',HAIR:'#8E7BEA',LN:'#B8ABF0',S1:'#7A5CFF',S2:'#4B3F86',GND:'#FFFFFF',EAR:'#C9BCFF'}};
+export const PAL={light:{INK:'#2B2160',FAR:'#A59CD3',EQ:'#2B2160',PAD:'#B9ADEA',HAIR:'#160E33',LN:'#4C4196',S1:'#7C70C4',S2:'#CFC8EE',GND:'#2B2160',EAR:'#4B3F92'},dark:{INK:'#D8D5DF',FAR:'#4C4957',EQ:'#6E6A7C',PAD:'#2B2933',HAIR:'#4A4755',LN:'#77738A',S1:'#3E3B48',S2:'#2B2933',GND:'#FFFFFF',EAR:'#9A96A8'}};
 function posePrims(o,k,mus,imp,pal){
   const Q0=PAL[pal]||PAL.light,MO=[];(mus||[]).forEach(m=>(XMO[m]||[]).forEach(x=>MO.push(x)));
   const{INK,FAR,EQ,PAD,HAIR,LN,S1,S2,EAR}=Q0,GR='url(#xg)';
@@ -251,7 +251,7 @@ export function poseFrames(k,mus,imp,pal='dark',n=20){
       else if(q.k==='wall'){const x=X([q.x,0])[0];P(z,`M${f1(x)} 8V${f1(gy??92)}`,{fill:'none',stroke:q.c,sw:4,op:1})}
       else if(q.k==='rail'){P(z,`M12 ${f1((gy??92)-2)}H88`,{fill:'none',stroke:q.c,sw:4,op:1})}
       else if(q.k==='c'){const u=X(q.p);P(z,circ(u[0],u[1],q.r*s),{fill:q.c,op:1})}
-      else{const u=X(q.p),r=(RADS[q.k]||4)*s,hub=pal==='dark'?'#7A5CFF':'#ECE6FF';
+      else{const u=X(q.p),r=(RADS[q.k]||4)*s,hub=pal==='dark'?'#D8D5DE':'#ECE6FF';
         if(q.k==='kb'){P(z,circ(u[0],u[1]+5.2*s,6*s),{fill:q.c,op:1});P(z,circ(u[0],u[1]-.2*s,3.2*s),{fill:'none',stroke:q.c,sw:2.4*s,op:1})}
         else{P(z,circ(u[0],u[1],r),{fill:q.c,op:1});P(z,circ(u[0],u[1],r*.3),{fill:hub,op:1})}}});
     return out.map((q,i)=>[q,i]).sort((x,y)=>x[0].z-y[0].z||x[1]-y[1]).map(x=>x[0])});

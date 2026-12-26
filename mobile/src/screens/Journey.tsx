@@ -1,62 +1,37 @@
-import React, {useEffect, useMemo, useRef} from 'react';
-import {ScrollView, View} from 'react-native';
-import Animated, {useAnimatedStyle, useSharedValue, withRepeat, withTiming} from 'react-native-reanimated';
-import Svg, {Path} from 'react-native-svg';
-import {C, EASE_IO, PAD} from '../theme';
-import {addDays, dow, kfmt, monday, win} from '../lib/stats';
+import React from 'react';
+import {View} from 'react-native';
+import {C, LIGHTS, MEAN, PAD} from '../theme';
+import {addDays, dow, monday} from '../lib/stats';
 import {tierOf, todayOf, useApp, weekNo} from '../lib/store';
-import {Aurora} from '../ui/Aurora';
-import {BubbleArt} from '../ui/bits';
-import {Buddy} from '../ui/Buddy';
+import {go} from '../nav';
+import {Cloud} from '../ui/Cloud';
 import {Icon} from '../ui/Icon';
-import {openSheet, toast} from '../ui/fx';
-import {Pop, Press, Rise, Row, Sq, Txt, useCalm, useFrame} from '../ui/kit';
-import {DaySheet} from '../ui/sheets';
+import {LitScroll} from '../ui/LitScroll';
+import {openSheet} from '../ui/fx';
+import {Metal, Press, Rise, Row, Sq, Txt, useFrame} from '../ui/kit';
+import {DAYN, DayMenu} from '../ui/sheets';
 
 const PHASE = [['Foundations', 'Learn the shapes, slowly'], ['Building', 'A little more each week'], ['Strength', 'Heavier, still calm'], ['Finish strong', 'Bring it all together']];
-const DN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-type Node = {k: 'week' | 'day' | 'bubble' | 'phase' | 'end'; x: number; y: number; wk?: number; d?: number; ph?: number};
+const WORD = ['', 'One', 'Two', 'Three', 'Four', 'Five'];
+/* Journey: the plan ahead. This week's sessions, then the road to the last week. */
 export function Journey() {
-  const s = useApp(), {w, h, top} = useFrame(), wk = weekNo(s), T = tierOf(s), tot = T.weeks, t = todayOf(s), ref = useRef<any>(null), cx = w / 2, A = Math.min(96, w * 0.24);
-  const {nodes, H, cur} = useMemo(() => {
-    const out: Node[] = []; let y = 0, a = 0; const per = tot / 4; let now = 0; const wx = (q: number) => cx + Math.sin(q) * A;
-    for (let i = 1; i <= tot; i++) {
-      if ((i - 1) % per === 0) { y += i === 1 ? 20 : 34; out.push({k: 'phase', x: cx, y, ph: (i - 1) / per}); y += 108; }
-      if (i === wk) { now = y; for (let d = 0; d < t.plan.length; d++) { out.push({k: 'day', x: wx(a), y, d, wk: i}); a += 0.82; y += 122; } out.push({k: 'bubble', x: wx(a), y: y + 10, wk: i}); a += 0.82; y += 148; }
-      else { out.push({k: 'week', x: wx(a), y, wk: i}); a += 0.82; y += 88; }
-    }
-    out.push({k: 'end', x: cx, y: y + 50}); return {nodes: out, H: y + 260, cur: now};
-  }, [wk, tot, t.plan.length, w]);
-  const cut = new Set(nodes.map((n, i) => (n.k === 'phase' ? nodes[i + 1] : null))), pts = nodes.filter(n => n.k !== 'phase'), path = (p: Node[]) => p.map((n, i) => { if (!i || cut.has(n)) return `M${n.x} ${n.y}`; const q = p[i - 1], m = (q.y + n.y) / 2; return `C${q.x} ${m} ${n.x} ${m} ${n.x} ${n.y}`; }).join('');
-  const liveDay = t.doneMap.findIndex(d => !d), lit = pts.filter(n => (n.wk || 99) < wk || (n.k === 'day' && (liveDay < 0 || n.d! <= liveDay)) || (n.k === 'bubble' && liveDay < 0));
-  useEffect(() => { const id = setTimeout(() => ref.current?.scrollTo({y: Math.max(0, cur + Math.max(0, liveDay < 0 ? t.plan.length : liveDay) * 122 - h * 0.34), animated: true}), 420); return () => clearTimeout(id); }, [cur, liveDay]);
-  const mon = monday();
+  const s = useApp(), {w, h, top} = useFrame(), wk = weekNo(s), tot = tierOf(s).weeks, t = todayOf(s), open = t.plan.length - t.doneN, left = open && Math.max(1, Math.min(open, 7 - dow() - +t.doneToday)), sm = h < 740, R = LIGHTS[s.light].ramp, D = MEAN.done, z = Math.min(230, h * 0.27), mon = monday(), per = tot / 4;
+  /* a day that slipped by is not a failure: that session simply stays open */
+  const late = (d: number) => !t.doneMap[d] && s.wd[d] < dow(), order = t.plan.map((_, i) => i).sort((a, b) => +t.doneMap[a] - +t.doneMap[b] || +late(a) - +late(b) || s.wd[a] - s.wd[b]), cols = left ? ['#FFFFFF', R[4], R[3], '#FFFFFF', R[4], '#FFFFFF'] : ['#FFFFFF', D[3], D[4], '#FFFFFF', D[3], '#FFFFFF'];
   return (
     <View style={{flex: 1, backgroundColor: C.bg}}>
-      <Aurora hue="night" h={360} dim={0.9} />
-      <ScrollView ref={ref} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop: top + 104, paddingBottom: 60}}>
-        <View style={{height: H}}>
-          <Svg width={w} height={H} style={{position: 'absolute'}}><Path d={path(pts)} stroke="rgba(255,255,255,.1)" strokeWidth="12" fill="none" strokeLinecap="round" /><Path d={path(lit)} stroke={C.gold} strokeWidth="12" fill="none" strokeLinecap="round" /></Svg>
-          {nodes.map((n, i) => {
-            const at = (z: number) => ({position: 'absolute' as const, left: n.x - z / 2, top: n.y - z / 2, width: z, height: z});
-            if (n.k === 'phase') return <View key={i} style={{position: 'absolute', left: PAD, right: PAD, top: n.y - 24, alignItems: 'center'}}><View style={{alignItems: 'center'}}><Txt v="h2" size={25}>{PHASE[n.ph!][0]}</Txt><Txt v="small" c={C.faint}>{PHASE[n.ph!][1]}</Txt></View></View>;
-            if (n.k === 'end') return <View key={i} style={{position: 'absolute', left: 0, right: 0, top: n.y - 20, alignItems: 'center'}}><View style={{backgroundColor: C.bg, borderRadius: 120, padding: 10}}><Buddy size={130} mood="proud" still aura="midnight" /></View><Txt v="h2">Week {tot}, and a new you</Txt></View>;
-            if (n.k === 'week') { const done = n.wk! < wk, z = done ? 58 : 50, v = done ? win(s.hist, +addDays(mon, (n.wk! - wk) * 7), +addDays(mon, (n.wk! - wk) * 7 + 7)) : null, side = n.x > cx;
-              return <React.Fragment key={i}><View style={[at(z)]}><Press label={`Week ${n.wk}${done ? ', done' : ''}`} haptic="soft" onPress={() => toast(done ? (v!.n ? `Week ${n.wk}: ${v!.n} sessions, ${kfmt(v!.vol)} kg lifted.` : `Week ${n.wk}: complete.`) : `Week ${n.wk} opens in ${n.wk! - wk} ${n.wk! - wk === 1 ? 'week' : 'weeks'}.`, done ? 'check' : 'lock')} style={{width: z, height: z, borderRadius: z, backgroundColor: done ? C.gold : C.panel3, alignItems: 'center', justifyContent: 'center'}}>{done ? <Icon n="check" s={28} c="#4A2E00" w={2.8} /> : <Txt v="num" size={21} c={C.faint}>{n.wk}</Txt>}</Press></View>
-                <View style={{position: 'absolute', top: n.y - 20, height: 40, justifyContent: 'center', ...(side ? {right: w - n.x + z / 2 + 14} : {left: n.x + z / 2 + 14}), pointerEvents: 'none'}}><Txt v="label" size={15} c={done ? C.soft : C.ghost}>Week {n.wk}</Txt>{done && v!.vol > 0 && <Txt v="small" c={C.faint} style={{textAlign: side ? 'right' : 'left'}}>{kfmt(v!.vol)} kg</Txt>}</View></React.Fragment>; }
-            if (n.k === 'bubble') { const got = liveDay < 0; return <View key={i} style={at(104)}><Press label="Week bubble" onPress={() => toast(got ? 'This week’s bubble is yours.' : `Finish all ${t.plan.length} sessions and this bubble is yours.`, 'bubble')}><View style={{opacity: got ? 0.35 : 1}}><BubbleArt size={104} k={2} /></View></Press></View>; }
-            const d = n.d!, done = t.doneMap[d], now = d === liveDay, z = now ? 92 : 74, today = s.wd[d] === dow(), side = n.x > cx;
-            return <React.Fragment key={i}>{now && <Halo x={n.x} y={n.y} />}<View style={at(z)}><Press label={`${t.plan[d].name}, ${done ? 'done' : DN[s.wd[d]]}`} scale={0.9} onPress={() => openSheet(<DaySheet day={d} />, true)} style={{width: z, height: z, borderRadius: z, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? C.gold : now ? '#fff' : C.panel3}}><Icon n={done ? 'check' : t.plan[d].name.startsWith('Lower') ? 'kettlebell' : t.plan[d].name === 'Conditioning' ? 'heart' : 'dumbbell'} s={now ? 44 : 32} c={done ? '#4A2E00' : now ? C.violet : C.faint} w={done ? 2.8 : 1.8} /></Press></View>
-              <View style={{position: 'absolute', top: n.y - 26, height: 52, justifyContent: 'center', ...(side ? {right: w - n.x + z / 2 + (now ? 26 : 16), left: 16, alignItems: 'flex-end'} : {left: n.x + z / 2 + (now ? 26 : 16), right: 16}), pointerEvents: 'none'}}><Txt v="h3" size={17} c={done ? C.soft : now ? C.ink : C.faint} style={{textAlign: side ? 'right' : 'left'}}>{t.plan[d].name}</Txt><Txt v="small" c={now ? C.gold : C.faint}>{done ? 'Done' : today ? 'Today' : DN[s.wd[d]]}</Txt></View></React.Fragment>;
-          })}
-        </View>
-      </ScrollView>
-      <Head wk={wk} tot={tot} />
+      <LitScroll tone={left ? 'todo' : 'done'} h={h * 0.6} power={0.82} pad={{paddingTop: top + (sm ? 0 : 20), paddingBottom: 160}}>
+        <View accessible accessibilityLabel={`${left} sessions to go this week`} style={{alignItems: 'center', height: z}}><Cloud shape={left ? (`n:${left}` as const) : 'ring'} size={z} n={1700} cols={cols} sway={0.4} spin={0.7} /></View>
+        <View style={{paddingHorizontal: PAD, marginTop: 6}}><Metal key={left} center max={42}>{left ? 'To go this week' : 'Week complete'}</Metal><Rise d={160}><Txt center c={C.soft} style={{marginTop: 9}}>{left ? `${t.doneN ? `${WORD[t.doneN]} done. ` : ''}Week ${wk} of ${tot}.` : `Week ${wk} of ${tot} is behind you. Rest well.`}</Txt></Rise></View>
+        <Rise d={240}><Row style={{marginTop: sm ? 20 : 28, paddingHorizontal: PAD, gap: 6}}>{DAYN.map((n, i) => { const k = s.wd.indexOf(i), today = i === dow(), done = k >= 0 && t.doneMap[k]; return <View key={n} style={{flex: 1}}><Press disabled={k < 0} onPress={() => go('Plan', {d: k})} label={`${n}. ${k < 0 ? 'Rest' : `${t.plan[k].name}${done ? ', done' : ''}`}`} scale={0.93}><View style={{height: 78, borderRadius: 99, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: today ? '#fff' : k < 0 ? 'transparent' : 'rgba(255,255,255,.075)', borderWidth: 1.5, borderColor: done ? C.mint : today ? '#fff' : k < 0 ? 'rgba(255,255,255,.07)' : 'transparent'}}><Txt v="tiny" size={11.5} c={today ? 'rgba(11,8,18,.6)' : C.faint}>{n[0]}</Txt><Txt v="num" size={16} c={today ? C.night : k < 0 ? C.faint : C.ink}>{addDays(mon, i).getDate()}</Txt><View style={{width: 6, height: 6, borderRadius: 6, backgroundColor: done ? (today ? '#1F9E86' : C.mint) : k >= 0 && !late(k) ? (today ? C.violet : R[3]) : 'transparent'}} /></View></Press></View>; })}</Row></Rise>
+        <View style={{paddingHorizontal: PAD, gap: 10, marginTop: 16}}>{order.map((d, i) => { const p = t.plan[d], done = t.doneMap[d], today = s.wd[d] === dow(); return <Rise key={d} i={i} d={300}><Press onPress={() => go('Plan', {d})} label={`${p.name}, ${DAYN[s.wd[d]]}${done ? ', done' : ''}`} scale={0.98}>
+          {done ? <Sq r={30} style={{height: 64, paddingLeft: 18, paddingRight: 16, flexDirection: 'row', alignItems: 'center', gap: 12}}><Txt v="med" c={C.soft} style={{flex: 1}}>{p.name}</Txt><Txt v="small" c={C.faint}>{DAYN[s.wd[d]].slice(0, 3)}</Txt><View style={{width: 28, height: 28, borderRadius: 28, backgroundColor: C.mint, alignItems: 'center', justifyContent: 'center'}}><Icon n="check" s={17} c={C.night} w={2.8} /></View></Sq>
+            : <Sq r={36} fill={today ? 'todo' : C.panel} style={{padding: 18, paddingRight: 64}}><Txt v="cap" c={today ? '#fff' : C.faint}>{today ? 'Today' : late(d) ? 'Any time' : DAYN[s.wd[d]]}</Txt><Txt v="h2" size={today ? 25 : 20} style={{marginTop: today ? 26 : 7}}>{p.name}</Txt><Txt v="small" c={C.soft} style={{marginTop: 4}}>{p.focus}, {p.ex.length} exercises</Txt></Sq>}</Press>
+          {!done && <Press onPress={() => openSheet(<DayMenu d={d} />)} label={`${p.name} options`} scale={0.9} wrap={{position: 'absolute', right: 10, top: 10}} style={{width: 48, height: 48, alignItems: 'center', justifyContent: 'center'}}><Icon n="more" s={22} c={C.soft} /></Press>}</Rise>; })}</View>
+        <View style={{paddingHorizontal: PAD, marginTop: 44}}><Metal max={30} still>{`${tot} weeks`}</Metal><Txt c={C.soft} style={{marginTop: 6, marginBottom: 20}}>Four phases, {per} weeks each.</Txt>
+          {PHASE.map(([n, b], i) => { const a = i * per + 1, z2 = (i + 1) * per, past = wk > z2, now = wk >= a && wk <= z2; return <Row key={n} style={{gap: 16, alignItems: 'stretch'}}><View style={{width: 20, alignItems: 'center'}}><View style={{width: 14, height: 14, borderRadius: 14, marginTop: 4, backgroundColor: past ? C.mint : now ? '#fff' : 'transparent', borderWidth: 2, borderColor: past ? C.mint : now ? '#fff' : 'rgba(255,255,255,.22)'}} />{i < 3 && <View style={{flex: 1, width: 2, borderRadius: 2, marginVertical: 5, backgroundColor: past ? C.mint : 'rgba(255,255,255,.12)'}} />}</View>
+            <View style={{flex: 1, paddingBottom: i < 3 ? 26 : 0}}><Row style={{justifyContent: 'space-between'}}><Txt v="h3" c={past ? C.soft : now ? C.ink : C.faint}>{n}</Txt><Txt v="small" c={C.faint}>Weeks {a} to {z2}</Txt></Row><Txt v="small" c={C.faint} style={{marginTop: 1}}>{b}</Txt>{now && <Row style={{gap: 5, marginTop: 11}}>{Array.from({length: per}, (_, k) => <View key={k} style={{flex: 1, height: 5, borderRadius: 5, backgroundColor: a + k < wk ? '#fff' : a + k === wk ? R[3] : 'rgba(255,255,255,.14)'}} />)}</Row>}</View></Row>; })}</View>
+      </LitScroll>
     </View>
   );
-}
-function Halo({x, y}: {x: number; y: number}) { const calm = useCalm(), p = useSharedValue(0); useEffect(() => { if (!calm) p.value = withRepeat(withTiming(1, {duration: 2200, easing: EASE_IO}), -1, true); }, [calm]); const st = useAnimatedStyle(() => ({opacity: 0.16 + p.value * 0.16, transform: [{scale: 1 + p.value * 0.14}]})); return <Animated.View style={[{position: 'absolute', left: x - 62, top: y - 62, width: 124, height: 124, borderRadius: 124, backgroundColor: '#fff'}, st]} />; }
-function Head({wk, tot}: {wk: number; tot: number}) {
-  const {top, w} = useFrame();
-  return <View style={{position: 'absolute', left: 0, right: 0, top: 0, paddingTop: top + 8, paddingHorizontal: 14, pointerEvents: 'none'}}><Sq r={36} fill="cool" style={{padding: 18, paddingHorizontal: 22}}><Row style={{justifyContent: 'space-between'}}><Txt v="h2" size={25}>Week {wk} of {tot}</Txt><Txt v="label" size={15} c={C.soft}>{Math.round(((wk - 1) / tot) * 100)}% there</Txt></Row><Row style={{gap: 4, marginTop: 12}}>{Array.from({length: tot}, (_, i) => <View key={i} style={{flex: 1, height: 6, borderRadius: 6, backgroundColor: i < wk - 1 ? '#fff' : i === wk - 1 ? C.gold : 'rgba(255,255,255,.24)'}} />)}</Row></Sq></View>;
 }
