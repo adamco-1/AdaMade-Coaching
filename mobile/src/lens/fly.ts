@@ -24,10 +24,22 @@ function breeze(o: Net, P: number, S: number, a: Air) {
   const tip = 0.55 * ss(0.05, 0.4, P) * (1 - 0.4 * ss(0.7, 1, P)), ct = cos(tip), st = sin(tip), X = (NX + 1) * 3;
   for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const qx = mix(-HW - 1.5, HW + 1.5, i / NX), qy = mix(-HH - 1.5, HH + 1.5, j / NY), q = qx * S, u = q * ex + qy * ey, v = q * bx + qy * by, U = clamp((u / LEAD + 1) / 2) * UN, V = clamp((v / LEAD + 1) / 2) * VN, ui = min(UN - 1, U | 0), vi = min(VN - 1, V | 0), uf = U - ui, vf = V - vi, c = (o: number) => mix(mix(run[(vi * (UN + 1) + ui) * 2 + o], run[(vi * (UN + 1) + ui + 1) * 2 + o], uf), mix(run[((vi + 1) * (UN + 1) + ui) * 2 + o], run[((vi + 1) * (UN + 1) + ui + 1) * 2 + o], uf), vf);
     const al = c(0), hi = c(1), w = 2 * PI * ss(0.1, 0.92, P + (u / LEAD) * 0.075), cw = cos(w), sw = sin(w), ac = v * cw - hi * sw, z = v * sw + hi * cw, x = al * ex + ac * bx, y = al * ey + ac * by, n = j * X + i * 3; pts[n] = (x + px * m) * S; pts[n + 1] = y * ct - z * st + py * m; pts[n + 2] = y * st + z * ct + z0; }
-  const put = (i: number, j: number) => { const n = j * X + i * 3, l = i ? n - 3 : n, r = i < NX ? n + 3 : n, t = j ? n - X : n, b = j < NY ? n + X : n, ax = pts[r] - pts[l], ay = pts[r + 1] - pts[l + 1], az = pts[r + 2] - pts[l + 2], cx = pts[b] - pts[t], cy = pts[b + 1] - pts[t + 1], cz = pts[b + 2] - pts[t + 2]; let x = ay * cz - az * cy, y = az * cx - ax * cz, z = ax * cy - ay * cx; const h = hypot(x, y, z) || 1; add(o, pts[n], pts[n + 1], pts[n + 2], mix(-HW - 1.5, HW + 1.5, i / NX), mix(-HH - 1.5, HH + 1.5, j / NY), x / h, y / h, z / h); };
+  mesh(o);
+}
+/* the points of the sheet, and how the sheet leans at each one */
+function mesh(o: Net) {
+  const X = (NX + 1) * 3, put = (i: number, j: number) => { const n = j * X + i * 3, l = i ? n - 3 : n, r = i < NX ? n + 3 : n, t = j ? n - X : n, b = j < NY ? n + X : n, ax = pts[r] - pts[l], ay = pts[r + 1] - pts[l + 1], az = pts[r + 2] - pts[l + 2], cx = pts[b] - pts[t], cy = pts[b + 1] - pts[t + 1], cz = pts[b + 2] - pts[t + 2]; let x = ay * cz - az * cy, y = az * cx - ax * cz, z = ax * cy - ay * cx; const h = hypot(x, y, z) || 1; add(o, pts[n], pts[n + 1], pts[n + 2], mix(-HW - 1.5, HW + 1.5, i / NX), mix(-HH - 1.5, HH + 1.5, j / NY), x / h, y / h, z / h); };
   for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { put(i, j); put(i + 1, j); put(i, j + 1); put(i + 1, j); put(i + 1, j + 1); put(i, j + 1); }
 }
 
+/* ---------- silk: the tile keeps its place on the wheel, but it is soft. It bends round the wheel, and waves run through it as fast as it moves ---------- */
+function silk(o: Net, P: number, S: number, a: Air, tail: number) {
+  const X = (NX + 1) * 3, go = a.air, amp = 0.15 * ss(0, 0.3, P) + 0.58 * go, bow = (0.0034 * ss(0, 0.8, P) + 0.0016 * tail), ph = a.wind * 8 * a.role, N = 32, ds = (2 * HW + 3) / N;
+  for (let j = 0; j <= NY; j++) { const qy = mix(-HH - 1.5, HH + 1.5, j / NY), f = (u: number) => bow * (u + HW * S) + amp * sin(u * 0.0225 - ph + qy * 0.0075) * (0.55 + 0.45 * abs(qy) / HH); let x = 0, z = 0; run[N] = 0; const xs = run, M = N / 2; xs[M * 2] = xs[M * 2 + 1] = 0;
+    for (const d of [1, -1]) { x = z = 0; for (let n = 1; n <= M; n++) { const q = f(d * (n - 0.5) * ds); x += d * cos(q) * ds; z += d * sin(q) * ds; xs[(M + d * n) * 2] = x; xs[(M + d * n) * 2 + 1] = z; } }
+    for (let i = 0; i <= NX; i++) { const U = (i / NX) * N, k = min(N - 1, U | 0), g = U - k, n = j * X + i * 3; pts[n] = mix(xs[k * 2], xs[k * 2 + 2], g); pts[n + 1] = qy; pts[n + 2] = mix(xs[k * 2 + 1], xs[k * 2 + 3], g); } }
+  mesh(o);
+}
 /* ---------- plane: a real dart. The sheet is cut along its folds once, and each piece turns about each fold that it lies beyond ---------- */
 type P2 = [number, number]; type Bit = {q: P2[]; p: P2[]; f: boolean[]};
 const FOLDS = [PI / 4, PI / 8, 0.17], bits: Bit[] = (() => {
@@ -75,6 +87,7 @@ function flock(o: Net, P: number, S: number, a: Air) {
     for (const s of [1, -1]) { const wing: P2 = [s * hx, -s * hy * (ux * uy > 0 ? 1 : -1)]; const fold = (q: P2, j: number): V3 => { const al = q[0] * ux + q[1] * uy - (j === 1 ? back : 0) + (j === 2 ? inn : 0), ac = -q[0] * uy + q[1] * ux, x = (al * ux - ac * cf * uy) * k, y = (al * uy + ac * cf * ux) * k, z = -abs(ac) * sf * k, x1 = x * c1 - y * s1, y1 = x * s1 + y * c1, x2 = x1 * c2 + z * s2, z2 = -x1 * s2 + z * c2, y3 = y1 * c3 - z2 * s3, z3 = y1 * s3 + z2 * c3; return [x2 + cx * S, y3 + cy, z3 + cz]; };
       const T = [nose, wing, tail], V = T.map(fold), [A, B, C] = V, ax = B[0] - A[0], ay = B[1] - A[1], az = B[2] - A[2], bx = C[0] - A[0], by = C[1] - A[1], bz = C[2] - A[2], area = (T[1][0] - T[0][0]) * (T[2][1] - T[0][1]) - (T[1][1] - T[0][1]) * (T[2][0] - T[0][0]); let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; const h = (hypot(nx, ny, nz) || 1) * Math.sign(area || 1); T.forEach((q, i) => add(o, V[i][0], V[i][1], V[i][2], q[0] + b.x, q[1] + b.y, nx / h, ny / h, nz / h)); } }
 }
+export const SILK = silk;
 export const FLY: Record<Fly, {net: (o: Net, P: number, S: number, a: Air, tail: number) => void; /* how fast it catches up with the day */ k: number; d: number; /* how early the leaving tile clears the middle */ pow: number}> = {
   breeze: {net: breeze, k: 24, d: 8.6, pow: 1.9}, plane: {net: plane, k: 13, d: 6.6, pow: 1.55}, flock: {net: flock, k: 20, d: 8.2, pow: 1.9},
 };
