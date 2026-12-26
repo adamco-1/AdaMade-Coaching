@@ -106,3 +106,15 @@ Sam is the sample client from the website demo. The history is an example. The w
 ## Fonts
 
 Fraunces and Onest, both under the SIL Open Font License 1.1. The app carries four fixed cuts of Fraunces (display, numbers with equal widths, text and italic) because React Native cannot use a variable font on every phone. The licence is in `assets/fonts/OFL.txt`.
+
+## Lens: the design Adam chose
+
+Adam chose Lens from the ten designs. `designs/lens/` is the playable study of it (open `designs/lens/index.html` through a small web server). It has one dial for the amount of glass (1 to 10) and one for the light (Light, Ink, Lantern, Dusk). The real app does not use it yet: Adam picks the level and the dark theme first.
+
+- **The week.** The lens slides over the days one to one with the finger, and the workout tiles move with it. A swipe on the tile does the same. A tap turns the tile over to its list of exercises. From level 6, hold the tile and the glass shows the exercises through it.
+- **The tile.** Foil lines light up where the light falls and move with the tilt. It has one large number, a handwritten line that writes itself, and Adam as an engraving made from pictures that are already in `film/d/`. A finished day has the kilograms lifted. A coming day has the minutes. A rest day has a foil moon.
+- **The rest clock** (from level 5). The liquid falls for 90 seconds and breathes, 4 seconds in and 6 out. The time changes colour at the waterline, so it can be read all the way down. The wave in `app.js` (`line()`) must stay the same as the wave in `glass.js` (`sy`).
+- **Levels.** 1 welcome, 2 finish, 3 schedule, 4 sets, 5 rest, 6 look inside a tile, 7 progress and journey, 8 tabs, 9 buttons, 10 the edge of the screen and the change of page. Each level keeps the ones before it. Up to 7 there is one piece of glass on a screen, and it always shows something that cannot be seen without it.
+- **Dark themes.** Ink is true black and the bright rim shows the glass. Lantern makes the glass the lamp. Dusk is an evening sky, so the glass has colour to bend.
+- **Files.** `kit.js` (the shared engine), `glass.js` (the picture in three passes; it draws only when something changes), `tiles.js` (the week and the tiles), `app.js` (screens, themes and levels), `page.js` (the list and the player bar). `shots/` holds the pictures of the list.
+- The handwriting is the font "Nothing You Could Do" (SIL Open Font License 1.1). The numbers and the notes are samples.

@@ -1,0 +1,40 @@
+/* The page round the app: the list of ten, the four lights, and the player. */
+{
+const $ = i => document.getElementById(i), T = K.THEMES, L = K.LEVELS, IDS = Object.keys(T), PICK = {level: 7, theme: 'lantern'}, view = $('view'), stage = $('stage'), rootCss = document.documentElement;
+let th = 'light', lv = 7, app = null, open = false, tok = 0;
+const sample = t => t === 'dusk' ? 'linear-gradient(160deg,#1B1046,#7A3FA8 60%,#FFB08E)' : t === 'lantern' ? 'radial-gradient(circle at 50% 42%,#FFE2C6 0 16%,#FF9F6E 34%,#2A1626 72%)' : t === 'ink' ? 'radial-gradient(circle at 50% 50%,#000 0 56%,#B9A2FF 60% 66%,#000 70%)' : 'radial-gradient(circle at 40% 34%,#FFF 0 20%,#EFE9FF 52%,#B79CFF)';
+$('themes').innerHTML = IDS.map(t => `<button role="radio" data-t="${t}"><i style="background:${sample(t)}"></i>${T[t].name}</button>`).join('');
+$('sw').innerHTML = IDS.map(t => `<button role="radio" data-t="${t}" aria-label="${T[t].name}"><i style="background:${sample(t)}"></i></button>`).join('');
+$('grid').innerHTML = L.map(([n, d], i) => `<button class="card" data-i="${i + 1}"><span class="pic"><img alt="" decoding="async"></span><b><span>${i + 1}</span>${n}${i + 1 === PICK.level ? '<span class="pick">My pick</span>' : ''}</b><small>${d}</small></button>`).join('');
+/* continuous corners for the pictures, 60 per cent smoothing */
+const sq = (w, h, r) => { const s = 0.6, p = Math.min((1 + s) * r, w / 2, h / 2), a = (Math.PI / 180) * 45 * s, th = (Math.PI / 2) * (1 - s), arc = Math.sin(th / 2) * r * Math.SQRT2, c = r * Math.tan((((90 - 90 * (1 - s)) / 2) * Math.PI) / 360) * Math.cos(a), d = c * Math.tan(a), b = (p - arc - c - d) / 3, q = 2 * b; return `path('M${p} 0H${w - p}c${q} 0 ${q + b} 0 ${q + b + c} ${d}a${r} ${r} 0 0 1 ${arc} ${arc}c${d} ${c} ${d} ${c + b} ${d} ${c + b + q}V${h - p}c0 ${q} 0 ${q + b} ${-d} ${q + b + c}a${r} ${r} 0 0 1 ${-arc} ${arc}c${-c} ${d} ${-(c + b)} ${d} ${-(c + b + q)} ${d}H${p}c${-q} 0 ${-(q + b)} 0 ${-(q + b + c)} ${-d}a${r} ${r} 0 0 1 ${-arc} ${-arc}c${-d} ${-c} ${-d} ${-(c + b)} ${-d} ${-(c + b + q)}V${p}c0 ${-q} 0 ${-(q + b)} ${d} ${-(q + b + c)}a${r} ${r} 0 0 1 ${arc} ${-arc}c${c} ${-d} ${c + b} ${-d} ${c + b + q} ${-d}Z')`; };
+const shape = () => document.querySelectorAll('.pic').forEach(e => { const r = Math.min(38, e.clientWidth * 0.2), im = e.querySelector('img'); e.style.clipPath = sq(e.clientWidth, e.clientHeight, r); if (im) im.style.clipPath = sq(e.clientWidth - 2, e.clientHeight - 2, r - 1); }); new ResizeObserver(shape).observe($('grid')); document.fonts.ready.then(shape);
+
+const skin = t => { th = t; const q = T[t]; for (const [k, v] of Object.entries({pbg: q.bg, pink: q.ink, pmute: q.mute, pacc: q.acc, pline: q.faint, pon: q.dark ? q.bg : '#fff'})) rootCss.style.setProperty('--' + k, v); rootCss.style.colorScheme = q.dark ? 'dark' : 'light';
+  document.querySelectorAll('[data-t]').forEach(b => { const on = b.dataset.t === t; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); $('tline').innerHTML = `${q.line}${t === PICK.theme ? ' <b>My pick for dark.</b>' : ''}`;
+  document.querySelectorAll('.card img').forEach((m, i) => { const src = `shots/${t}-${i + 1}.webp`; if (m.getAttribute('src') === src) return; const n = new Image(); n.onload = () => { if (th !== t) return; m.src = src; if (!K.calm) m.animate([{opacity: 0.35}, {opacity: 1}], {duration: 320, easing: 'ease-out'}); }; n.src = src; }); };
+const label = () => { const [n, d] = L[lv - 1]; $('lv').textContent = lv; $('now').innerHTML = `<b>${n}</b><span>${d}</span>`; $('b-less').disabled = lv <= 1; $('b-more').disabled = lv >= 10; };
+/* opening a level adds one step to the history, so Back on the phone returns to the list */
+let pushed = false, stay = false;
+const url = () => { const h = open ? `#${lv}-${th}` : `#${th}`; if (location.hash === h) return; if (open && !/^#\d/.test(location.hash)) { history.pushState(null, '', h); pushed = true; } else history.replaceState(null, '', h); };
+
+async function start(o) { const me = ++tok; app?.end(); app = null; stage.replaceChildren(); const el = K.el('<div class="scene"></div>'); stage.append(el);
+  /* a short screen gets the same layout, drawn a little smaller */
+  const z = Math.min(1, stage.clientHeight / 700); if (z < 1) el.style.cssText += `right:auto;bottom:auto;width:${Math.round(stage.clientWidth / z)}px;height:${Math.round(stage.clientHeight / z)}px;transform:scale(${z});transform-origin:0 0`; el.style.background = T[th].bg;
+  const a = K.app(el, {level: lv, theme: th}); a.sw = stage.clientWidth; a.sh = stage.clientHeight; app = K.now = a; await a.ready; if (me !== tok) return; if (!a.dead) a.show(o || L[lv - 1][2], {plain: true}); }
+const play = async (n, s) => { lv = n; open = true; label(); view.classList.add('on'); document.body.style.overflow = 'hidden'; url(); await start(s); };
+const close = () => { open = false; tok++; app?.end(); app = null; view.classList.remove('on'); document.body.style.overflow = ''; if (pushed) { pushed = false; stay = true; history.back(); } else url(); document.querySelector(`.card[data-i="${lv}"]`)?.focus({preventScroll: true}); };
+const level = n => { n = K.clamp(n, 1, 10); if (n === lv) return; const r = $('lv'); lv = n; label(); if (!K.calm) r.animate([{transform: 'scale(1.35)'}, {transform: 'none'}], {duration: 340, easing: 'cubic-bezier(.22,1,.36,1)'}); url(); app?.level(n, {from: [app.S ? app.R?.W / 2 : 0, app.R?.H]}); };
+const pickTheme = (t, b) => { if (t === th) return; K.snd.tap(); K.buzz(); skin(t); url(); if (open) app?.theme(t, {from: [app.R?.W * 0.7, app.R?.H]}); };
+
+for (const g of [$('themes'), $('sw')]) { g.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) pickTheme(b.dataset.t); }); g.addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const n = IDS[(IDS.indexOf(th) + d + 4) % 4]; pickTheme(n); g.querySelector(`[data-t="${n}"]`).focus(); }); }
+$('grid').addEventListener('click', e => { const b = e.target.closest('.card'); if (!b) return; K.snd.tap(); const p = b.querySelector('.pic'), r = p.getBoundingClientRect(), pic = p.querySelector('img');
+  play(+b.dataset.i); if (K.calm) return; /* the card opens into its own page */
+  const v = view.getBoundingClientRect(), o = pic.cloneNode(); o.style.cssText = `position:fixed;z-index:9;object-fit:cover;pointer-events:none;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:38px`; document.body.append(o); view.animate([{clipPath: `inset(${r.top}px ${v.width - r.right}px ${v.height - r.bottom}px ${r.left}px round 38px)`}, {clipPath: 'inset(0 0 0 0 round 0)'}], {duration: 420, easing: 'cubic-bezier(.22,1,.36,1)'}); o.animate([{opacity: 1}, {opacity: 0}], {duration: 260, easing: 'ease-out', fill: 'forwards'}).onfinish = () => o.remove(); });
+$('b-all').onclick = () => { K.snd.tap(); close(); }; $('b-less').onclick = () => { K.snd.tick(0.85); K.buzz(); level(lv - 1); }; $('b-more').onclick = () => { K.snd.tick(1.15); K.buzz(); level(lv + 1); };
+$('b-snd').onclick = () => { K.mute = !K.mute; $('b-snd').setAttribute('aria-pressed', !K.mute); $('b-snd').querySelector('.wv').style.opacity = K.mute ? 0.15 : 1; if (!K.mute) K.snd.tap(); };
+addEventListener('keydown', e => { if (open && e.key === 'Escape') close(); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (app && open && (Math.abs(app.sw - stage.clientWidth) > 2 || Math.abs(app.sh - stage.clientHeight) > 60)) start(app.st?.scr); }, 200); });
+const route = () => { const m = location.hash.slice(1).match(/^(?:(\d{1,2})-?)?([a-z]+)?$/), back = !m?.[1] && (open || stay), t = !back && m && T[m[2]] ? m[2] : th; stay = false; if (back) { pushed = false; if (open) close(); else url(); return; } if (t !== th || !rootCss.style.getPropertyValue('--pbg')) skin(t); if (m?.[1] && +m[1] >= 1 && +m[1] <= 10) { if (!open || +m[1] !== lv) play(+m[1]); } };
+addEventListener('hashchange', route); label(); route();
+}

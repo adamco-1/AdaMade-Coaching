@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>AdaMade: Lens, how much glass?</title>
+<meta name="claude:search" content="A playable phone app prototype for a calm strength coaching brand, built round a liquid glass lens. Ten levels of glass, from the welcome screen only to the whole interface, in one light theme and three dark themes (Ink, Lantern, Dusk). The week schedule scrolls with tilting foil workout tiles that show kilograms lifted, a handwritten coach note and every exercise. Also: dark mode options, liquid glass UI, holographic cards, prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="list">
+  <h1 class="f">How much <i>glass?</i></h1>
+  <p class="lead">Your Lens app at ten strengths, in four lights. Pick a light, then tap a number to play it. Every screen works.</p>
+  <div id="themes" role="radiogroup" aria-label="Light"></div>
+  <p id="tline" aria-live="polite"></p>
+  <div id="grid"></div>
+  <footer>The numbers and the handwritten notes are samples. The pictures are from your website.</footer>
+</main>
+<section id="view" aria-label="Lens app">
+  <div id="stage"></div>
+  <div id="bar">
+    <div class="row">
+      <button id="b-all" aria-label="All ten levels"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
+      <p id="now" aria-live="polite"><b></b><span></span></p>
+      <button id="b-snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 9.500v5h3l4.500 3.500V6L8 9.500z"/><path class="wv" d="M16 9.200a4 4 0 010 5.600M18.500 6.700a7.500 7.500 0 010 10.600"/></svg></button>
+    </div>
+    <div class="row">
+      <div id="step" role="group" aria-label="Glass, 1 to 10"><button id="b-less" aria-label="Less glass"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><output id="lv">7</output><button id="b-more" aria-label="More glass"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>
+      <div id="sw" role="radiogroup" aria-label="Light"></div>
+    </div>
+  </div>
+</section>
+<script src="kit.js"></script>
+<script src="glass.js"></script>
+<script src="tiles.js"></script>
+<script src="app.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
