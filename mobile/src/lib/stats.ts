@@ -84,22 +84,23 @@ export function weeks8(hist: Session[]) {
   return Array.from({length: 8}, (_, i) => { const k = 7 - i, a = +addDays(mon, -k * 7), b = +addDays(mon, -k * 7 + 7); const v = win(hist, a, b); return {k, a, vol: v.vol, n: v.n, prs: v.prs}; });
 }
 
-/* ---------- sample client ---------- */
+/* ---------- sample client. Sam finished one program, kept going, and is now in week 8 of the next. That is more than 100 sessions, so every milestone is reached ---------- */
+const PAST = 25;
 const BASE: Record<string, number> = {goblet: 20, dbrdl: 22, rlunge: 10, floorpress: 20, dbohp: 12, dbrow: 22, pullover: 12, suitcase: 20, thruster: 10, squat: 60, rdl: 60, bench: 50, ohp: 30, cablerow: 45, pulldown: 45, wlunge: 14, farmer: 24};
 export function seedHist(ans: Ans, wd: number[]): Session[] {
   const plan = buildPlan(ans), mon = monday(), today = dow(), H: Session[] = [];
-  for (let w = 7; w >= 0; w--) plan.forEach((d, i) => {
+  for (let w = PAST; w >= 0; w--) plan.forEach((d, i) => {
     if (w === 0 && wd[i] >= today) return;
-    const k = 7 - w, dt = addDays(mon, -w * 7 + wd[i]); dt.setHours(18, 10 + ((i * 7 + w * 3) % 20), 0, 0);
+    const old = w > 7, k = old ? w % 2 : 7 - w, q = old ? (PAST - w) / (PAST - 7) : 1, less = Math.round((1 - q) * 3), dt = addDays(mon, -w * 7 + wd[i]); dt.setHours(18, 10 + ((i * 7 + w * 3) % 20), 0, 0);
     const ex = d.ex.map(({id, rx}) => {
       const x = EXI[id], p = parseRx(rx), b = BASE[id] || 14, sets: SetLog[] = [];
       for (let j = 0; j < p.n; j++) {
-        const s: SetLog = {}, lo = p.lo || 10, hi = p.hi || lo, kg = b + 2 * Math.floor(k / 2);
+        const s: SetLog = {}, lo = p.lo || 10, hi = p.hi || lo, kg = old ? b - 2 * Math.round(((1 - q) * b * 0.22) / 2) : b + 2 * Math.floor(k / 2);
         if (x.t === 'w') { s.kg = kg; s.r = (k % 2 ? hi : lo) - (j === p.n - 1 && k % 2 ? 1 : 0); }
-        if (x.t === 'b') s.r = (k % 2 ? hi : lo) + (k >> 1);
-        if (x.t === 't') s.sec = (p.sec || 30) + (k > 2 ? 5 : 0);
+        if (x.t === 'b') s.r = old ? Math.max(4, lo - less) : (k % 2 ? hi : lo) + (k >> 1);
+        if (x.t === 't') s.sec = (p.sec || 30) + (old ? -5 * less : k > 2 ? 5 : 0);
         if (x.t === 'd') { s.kg = kg; s.m = p.m || 40; }
-        if (x.t === 'm') s.m = (p.m || 20) + k * 2;
+        if (x.t === 'm') s.m = (p.m || 20) + (old ? -2 * less : k * 2);
         const pr = prOf(id, s, recOf(H, id, sets)); if (pr) s.pr = pr[0];
         sets.push(s);
       }

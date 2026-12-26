@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {create} from 'zustand';
 import {createJSONStorage, persist} from 'zustand/middleware';
-import type {LightId} from '../theme';
+import {LIGHTS, LightId} from '../theme';
 import {Ans, DAYS, EXI, PlanDay, TierId, TIERS, buildPlan, parseRx} from './data';
 import {DAY, Session, SetLog, addDays, daysFromToday, daysWithToday, dow, lastSets, lvl, monday, parseYmd, prOf, recOf, seedHist, seedLogs, stats, ymd} from './stats';
 
@@ -58,18 +58,20 @@ const base = () => ({
   live: null as Live | null, last: null as Session | null, goalDays: 7,
   status: 'active' as const,
 });
+/* the sample client: every milestone reached and every light earned */
+function sam(ans: Ans = DEF, wd = daysWithToday(ans.days)) {
+  const hist = seedHist(ans, wd), glow: Record<string, GlowKind> = {}, dials: Record<string, Dials> = {}, tr = new Set(hist.map(h => ymd(h.t0))), mon = ymd(monday()), done: Record<string, number> = {}, start = ymd(addDays(monday(), -49)), full: Record<string, number> = {};
+  for (let i = 34; i >= 1; i--) { const k = ymd(addDays(Date.now(), -i)); glow[k] = tr.has(k) ? 'train' : i === 23 ? 'soft' : 'breath'; if (glow[k] === 'train') dials[k] = {breathe: true, move: true, fuel: true}; full[k.slice(0, 7)] = (full[k.slice(0, 7)] || 0) + 1; }
+  wd.forEach((d, i) => { if (d < dow()) done[mon + '.' + i] = 1; });
+  return {onboarded: true, sample: true, name: 'Sam', ans, wd, hist, xp: hist.reduce((a, h) => a + h.xp, 0) + 340, logs: seedLogs(), done, glow, dials, bestGlow: 34, joined: start, planned: start, goalDays: 14, goalKg: 80, waiting: 0, opened: POOL.length, lights: Object.keys(LIGHTS) as LightId[], monthly: Object.keys(full).filter(m => full[m] >= MONTH_GOAL)};
+}
 export const useApp = create<State>()(
   persist(
     (set, get) => ({
       ready: false, ...base(), restSecs: 60, tips: 0, pack: 'soft', soundOn: true, hapticsOn: true, calm: false,
       set: p => set(p),
       startSample: () => {
-        const ans = DEF, wd = daysWithToday(ans.days), hist = seedHist(ans, wd), xp = hist.reduce((a, h) => a + h.xp, 0) + 340;
-        const glow: Record<string, GlowKind> = {}, tr = new Set(hist.map(h => ymd(h.t0)));
-        for (let i = 12; i >= 1; i--) { const k = ymd(addDays(Date.now(), -i)); glow[k] = tr.has(k) ? 'train' : i === 9 ? 'soft' : 'breath'; }
-        const mon = ymd(monday()), done: Record<string, number> = {};
-        wd.forEach((d, i) => { if (d < dow()) done[mon + '.' + i] = 1; });
-        set({...base(), onboarded: true, sample: true, name: 'Sam', ans, wd, hist, xp, logs: seedLogs(), done, glow, bestGlow: 21, joined: ymd(addDays(monday(), -49)), planned: ymd(addDays(monday(), -49)), goalDays: 14, goalKg: 80, waiting: 0});
+        set({...base(), ...sam()});
       },
       finishOnboarding: (name, ans, goalDays) => {
         const wd = daysFromToday(ans.days);
@@ -151,9 +153,12 @@ export const useApp = create<State>()(
       },
       logWeight: kg => { const t = ymd(Date.now()); set({logs: [...get().logs.filter(l => l.d !== t), {d: t, kg}]}); },
     }),
-    {name: 'adamade-app-2', version: 1,
+    {name: 'adamade-app-2', version: 2,
       /* Lantern joined in version 1. Whoever was still on the first light moves to it, and keeps every light they have */
-      migrate: (o: any, v) => (v < 1 && o ? {...o, restSecs: 60, tips: 0, lights: ['lantern', ...(o.lights || []).filter((l: string) => l !== 'lantern')], light: !o.light || o.light === 'dusk' ? 'lantern' : o.light} : o),
+      migrate: (old: any, v) => { const o = (v < 1 && old ? {...old, restSecs: 60, tips: 0, lights: ['lantern', ...(old.lights || []).filter((l: string) => l !== 'lantern')], light: !old.light || old.light === 'dusk' ? 'lantern' : old.light} : old);
+        /* version 2: Sam has reached every milestone. What you did yourself as Sam stays: seeded sessions start on a whole minute, real ones do not */
+        if (v < 2 && o?.sample) { const S = sam(o.ans, o.wd), own = (o.hist || []).filter((h: Session) => h.t0 % 60000); return {...o, ...S, hist: [...S.hist, ...own].sort((a, b) => a.t0 - b.t0), xp: S.xp + own.reduce((a: number, h: Session) => a + h.xp, 0), logs: o.logs, goalKg: o.goalKg, done: {...S.done, ...o.done}, glow: {...S.glow, ...o.glow}, dials: {...S.dials, ...o.dials}, waiting: o.waiting || 0}; }
+        return o; },
       storage: createJSONStorage(() => AsyncStorage), partialize: ({ready, ...s}) => s as State, onRehydrateStorage: () => () => useApp.setState({ready: true})},
   ),
 );
