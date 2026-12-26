@@ -13,7 +13,7 @@ export type Spring = {x: number; v: number; t: number; to: (t: number, v?: numbe
 type Drag = {start?: (x: number, y: number) => boolean | void; move?: (dx: number, dy: number, x: number, y: number) => void; end?: (dx: number, dy: number, vx: number, vy: number, far: number, x: number, y: number) => void};
 export type Stage = NonNullable<ReturnType<typeof stage>>;
 export function stage(root: HTMLElement, W: number, H: number, o: {calm: boolean; light: LightId; top?: number; fadeT?: number; fadeB?: number; lost: () => void}) {
-  const cv = document.createElement('canvas'), dpr = Math.min(2.5, window.devicePixelRatio || 1), R = glass(cv, W, H, dpr, o.calm); if (!R) return null;
+  const cv = document.createElement('canvas'), dpr = Math.min(3, window.devicePixelRatio || 1), R = glass(cv, W, H, dpr, o.calm); if (!R) return null;
   cv.setAttribute('aria-hidden', 'true'); const m = o.fadeT || o.fadeB ? `linear-gradient(transparent,#000 ${o.fadeT || 0}px,#000 calc(100% - ${o.fadeB || 0}px),transparent)` : ''; cv.style.cssText = `position:absolute;left:0;top:${o.top || 0}px;width:${W}px;height:${H}px;display:block;pointer-events:none;${m ? `mask-image:${m};-webkit-mask-image:${m}` : ''}`; root.prepend(cv);
   const off: (() => void)[] = [], live = new Set<(dt: number) => void>(), {pal, lamp} = foil(o.light), c3 = (() => { const m: Record<string, number[]> = {}; return (c: string) => (m[c] ||= hex(c)); })(); let raf = 0, last = 0, dead = false, fresh = 0;
   const loop = (t: number) => { const dt = Math.min(0.034, (t - last) / 1000 || 0.016); last = t; if (cv.offsetParent === null) fresh = 4; else { if (fresh > 0) { fresh--; R.wake(); } for (const f of [...live]) f(dt); } raf = live.size && !dead ? requestAnimationFrame(loop) : 0; };

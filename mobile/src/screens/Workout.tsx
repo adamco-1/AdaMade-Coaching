@@ -10,7 +10,7 @@ import {suggest, useApp} from '../lib/store';
 import {fit, wide} from '../lib/wide';
 import {LensRest} from '../lens/Lens';
 import {back, swap} from '../nav';
-import {Bubbled} from '../nav/bubble';
+import {Over} from '../nav/bubble';
 import {Round} from '../ui/bits';
 import {Ticks} from '../ui/Dial';
 import {Figure} from '../ui/Figure';
@@ -66,7 +66,7 @@ function Live() {
         {si < 0 ? <View style={{flex: 1, paddingHorizontal: PAD}}><View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}><Metal center max={40} kind="mint">{over ? 'Every set\n*done*' : 'Exercise\n*done*'}</Metal><Rise d={160}><Txt c={C.soft} center style={{marginTop: 12}}>{over ? 'Nothing left in the plan. Lovely work.' : `${exLeft} ${exLeft === 1 ? 'exercise' : 'exercises'} to go.`}</Txt></Rise></View><Btn title={over ? 'Finish session' : 'Next exercise'} onPress={over ? finish : () => s.setLive({xi: L.ex.findIndex(q => q.sets.some(z => !z.ok))})} /></View>
           : <Logger key={`${xi}${e.id}${si}`} xi={xi} si={si} log={log} />}
       </View>
-      <Bubbled on={restOn}><Rest key={just?.id || 0} just={just} min={() => setMini(true)} xi={xi} undo={undo} /></Bubbled>
+      <Over on={restOn}><Rest key={just?.id || 0} just={just} min={() => setMini(true)} xi={xi} undo={undo} /></Over>
       {pr && <Best text={pr} name={just?.ex || x.n} />}
     </View>
   );

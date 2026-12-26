@@ -52,6 +52,7 @@ What makes it AdaMade and not a copy: the breath (the light, the rest timer and 
 Inspired by the opening of Wabi. "Stop Starting Over." waits on a black screen, and a large piece of glass rests at the bottom edge. You pull it up. It follows the finger exactly, gets smaller as it rises, and lights up only while it leaves the edge. "Start Making *Progress.*" can be read only through the glass, where the letters bend, flip at the rim and split into colour. Let go early and it falls back. Pull it a third of the way, flick it, or tap, and it settles above the words as a small round button that you can drag as a magnifier.
 
 - `src/lib/glass.ts` holds one shader for both worlds: WebGL in the browser (`Glass.web.tsx`), Skia in the installed app (`Glass.tsx`).
+- The words are drawn at every pixel that the screen has. Only the light behind them may get fewer pixels (`lib/pace.ts`). A phone in low power mode, or a page inside another page, runs at 30 frames a second. That is not a slow phone, so do not take pixels away for it.
 - No WebGL: a plain version with the same words. Reduced motion: one crossfade. Keyboard and screen readers: one button.
 
 ## Movement in numbers
@@ -60,7 +61,8 @@ Inspired by the opening of Wabi. "Stop Starting Over." waits on a black screen, 
 | --- | --- |
 | Press | Answers in 30 ms, sinks to 0.98, springs back |
 | Words of a headline | One by one out of a blur, 85 ms apart |
-| A page, a tab, the rest | The bubble: 960 ms open, 820 ms closed (iPhone and Android builds: crossfade, 200 ms) |
+| Homepage, Journey, Progress | The bubble with the wave, 960 ms. Only here: Adam does not want it on any other button (iPhone and Android builds: crossfade, 200 ms) |
+| Every other page, and the rest | Comes 44 px from the right or from below out of a fade, 340 ms. Leaves the same way, 240 ms |
 | Message at the edge | Stays 4.1 seconds and is read aloud |
 | Drag | One to one, and it keeps the speed of the finger |
 | Hint that moves | Twice, then it rests |
@@ -86,6 +88,8 @@ What we left out on purpose: guilt messages, countdown pressure, leagues, paid s
 - New things arrive out of a soft blur. Movement uses four springs: press, soft, settle, joy.
 - Every sound has a matching tap in the hand.
 - "Calmer motion" in Profile, and the phone's own reduced motion setting, remove the loops.
+- A headline colours each piece by itself. Never put a coloured piece inside another one: Safari does not paint it, and the italic word is lost.
+- A question with a text field keeps the question, the field and the button together at the top, above the keyboard. Answers start under the question, in large boxes with one icon each.
 - Exercise figures are brushed metal. The working muscles light up in your own colour.
 
 ## What is sample content
@@ -119,7 +123,7 @@ Adam chose Lens, the Lantern theme and glass at level 10 without: looking throug
 | The tile | Foil lines light up where the lamp falls. One large number, a handwritten line, and Adam as an engraving made from pictures that are already in `film/d/` (`public/figures.webp`). A finished day has the kilograms, a coming day the minutes, a rest day a foil moon |
 | Logging a set | Weight on the left edge, reps on the right, both upright (`ui/Ruler`). Push up for more, as in Pour. Marks swell near the needle. A ring marks last time, gold marks a best. Tap a mark to go there, tap the number to type it (62.5 works). The name of the exercise slides sideways to change it |
 | Rest | One minute (`restSecs`). Pull the light in the glass up or down, 5 seconds to 3 minutes. "Use 1:40 for every rest" keeps it. The number changes colour at the waterline |
-| The bubble | A page opens from the point you touched. Its edge is a sound wave: three soft waves, one behind the other (`nav/bubble`). Reduced motion: a crossfade of 160 ms |
+| The bubble | Homepage, Journey and Progress open from the point you touched. The edge is a sound wave: three soft waves, one behind the other (`nav/bubble`). Reduced motion: a crossfade of 160 ms |
 | Finish | The tile of the day turns to foil. Tap it to see the sets |
 
 - `src/lens/gl.ts` draws (three passes, and only when something changed), `stage.ts` holds springs and touch, `scenes.ts` the screens, `week.ts` the words, `plates.ts` the pictures of the tiles.

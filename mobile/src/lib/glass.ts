@@ -3,7 +3,8 @@
    near the middle things are a little larger, towards the rim they bend, flip over and split into colours.
    ask(p)  the words behind the glass at p. r = the first headline, g = the second one, b = which word it is, 0 to 1.
    Units are points, y runs down. */
-export const GLASS = `
+/* the room behind everything: light and beads, no words. It is soft, so a small picture of it is enough */
+const ROOM = `
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec3 ramp(float v){
   v = clamp(v, 0.0, 1.0) * 4.0;
@@ -33,7 +34,10 @@ vec3 beads(vec2 p){
     o += (mix(uC3, uC4, hash(vec2(f, 5.0))) * (0.14 * body + 0.62 * rim) + uC2 * 0.22 * exp(-max(d - r, 0.0) / 9.0)) * smoothstep(1.0, 0.62, k) * uBead;
   }
   return o;
-}
+}`;
+const LIVE = `
+vec3 room(vec2 p){ return ramp(pool(p)) + beads(p); }`;
+const GLASS = `
 /* a headline: each word comes out of a blur a moment after the one before it, and leaves the same way */
 float say(vec2 p, float v, float second){
   if (v < 0.004) return 0.0;
@@ -47,7 +51,7 @@ float say(vec2 p, float v, float second){
   return c * w;
 }
 vec3 scene(vec2 p, vec2 w){
-  vec3 c = ramp(pool(p)) + beads(p);
+  vec3 c = room(p);
   return mix(c, vec3(0.965, 0.914, 0.894), clamp(say(p, w.x, 0.0) + say(p, w.y, 1.0), 0.0, 1.0));
 }
 /* where the ball sends the eye, for a point rr from its middle (0) to its rim (1) */
@@ -97,16 +101,23 @@ vec3 shade(vec2 p){
 export const UNI = {uRes: 2, uC: 2, uV: 2, uR: 1, uTime: 1, uRise: 1, uPow: 1, uA: 1, uB: 1, uIn: 1, uOn: 1, uGlow: 1, uSplit: 1, uBead: 1, uMag: 1, uClear: 1, uC0: 3, uC1: 3, uC2: 3, uC3: 3, uC4: 3} as const;
 export type Uni = Record<keyof typeof UNI, number | number[]>;
 const decl = (pre: string) => Object.entries(UNI).map(([k, n]) => `uniform ${pre}${n === 1 ? 'float' : 'vec' + n} ${k};`).join('\n');
-export const webFrag = `precision highp float;
+const WEB = `precision highp float;
 ${decl('')}
-uniform sampler2D uTex; uniform float uDpr; uniform vec2 uPx;
+uniform float uDpr; uniform vec2 uPx;`, AT = 'vec2(gl_FragCoord.x, uPx.y - gl_FragCoord.y) / uDpr';
+/* in the browser it takes two passes: the room at a low resolution, then the words and the glass at every pixel the screen has */
+export const webRoom = `${WEB}${ROOM}${LIVE}
+void main(){ vec2 p = ${AT}; gl_FragColor = vec4(room(p) * 0.8 + (hash(p + fract(uTime)) - 0.5) / 255.0, 1.0); }`;
+export const webFrag = `${WEB}
+uniform sampler2D uTex, uRoom;
 vec3 ask(vec2 p){ vec2 q = p / uRes; if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) return vec3(0.0); return texture2D(uTex, q).rgb; }
+float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+vec3 room(vec2 p){ vec2 q = clamp(p / uRes, 0.0, 1.0); return texture2D(uRoom, vec2(q.x, 1.0 - q.y)).rgb * 1.25; }
 ${GLASS}
-void main(){ vec2 p = vec2(gl_FragCoord.x, uPx.y - gl_FragCoord.y) / uDpr; gl_FragColor = vec4(shade(p), 1.0); }`;
+void main(){ vec2 p = ${AT}; gl_FragColor = vec4(shade(p), 1.0); }`;
 export const skiaFrag = `${decl('')}
 uniform shader uTex; uniform float uDpr;
 vec3 ask(vec2 p){ if (p.x < 0.0 || p.y < 0.0 || p.x > uRes.x || p.y > uRes.y) return vec3(0.0); return uTex.eval(p * uDpr).rgb; }
-${GLASS}
+${ROOM}${LIVE}${GLASS}
 vec4 main(vec2 p){ return vec4(shade(p), 1.0); }`;
 
 /* Where everything is for a glass centre at (x, y). s = 0 while it is loose, 1 when it has become the small button.

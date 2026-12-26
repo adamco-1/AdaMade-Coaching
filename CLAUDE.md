@@ -119,7 +119,7 @@ Adam sent four videos and the app Wabi, and wants every technique from them in n
 
 ## Phone app
 
-The app is in `mobile/` (Expo: iPhone, Android and the phone browser) on the working branch `claude/dazzling-curie-n3sh7d` until Adam asks to add it to `main`. Read `mobile/DESIGN.md` before you change it. The glass welcome is `mobile/src/lib/glass.ts` with `mobile/src/ui/Glass.tsx`. Adam chose the design Lens in the theme Lantern: the glass is in `mobile/src/lens/`, sets use two upright rulers, the rest is a glass of light (1 minute), and pages open in a bubble with the edge of a sound wave. More designs that Adam can play are in `mobile/designs/`. Messages and video reviews happen on WhatsApp, so the app has no coach tab.
+The app is in `mobile/` (Expo: iPhone, Android and the phone browser) on the working branch `claude/dazzling-curie-n3sh7d` until Adam asks to add it to `main`. Read `mobile/DESIGN.md` before you change it. The glass welcome is `mobile/src/lib/glass.ts` with `mobile/src/ui/Glass.tsx`. Adam chose the design Lens in the theme Lantern: the glass is in `mobile/src/lens/`, sets use two upright rulers, the rest is a glass of light (1 minute), and only the three tabs open in a bubble with the edge of a sound wave (other pages move quietly). More designs that Adam can play are in `mobile/designs/`. Messages and video reviews happen on WhatsApp, so the app has no coach tab.
 
 ## Inspiration websites
 

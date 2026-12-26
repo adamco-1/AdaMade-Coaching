@@ -33,7 +33,7 @@ const SCREENS: Record<TabId, React.ComponentType> = {home: Home, journey: Journe
 /* places on the tab bar. On the web the new one opens in the bubble, over the old one. On a phone they crossfade. */
 function Pane({on, under, lone, children, done}: {on: boolean; under: boolean; lone: boolean; children: React.ReactNode; done: () => void}) {
   const o = useSharedValue(on ? 1 : 0), st = useAnimatedStyle(() => ({opacity: o.value})), box = useRef<any>(null), first = useRef(true);
-  useLayoutEffect(() => { if (first.current) { first.current = false; if (on && lone) { o.value = 1; return; } } if (bubble) { o.value = 1; if (on && box.current) bubble(box.current, 'in', done); } else o.value = on ? withTiming(1, {duration: 200}) : 0; }, [on]);
+  useLayoutEffect(() => { if (first.current) { first.current = false; if (on && lone) { o.value = 1; return; } } if (bubble) { o.value = 1; if (on && box.current) bubble(box.current, done); } else o.value = on ? withTiming(1, {duration: 200}) : 0; }, [on]);
   return <View ref={box} style={[StyleSheet.absoluteFill, {display: on || under ? 'flex' : 'none', zIndex: on ? 1 : 0, backgroundColor: C.bg}]}><Animated.View style={[{flex: 1}, st]}>{children}</Animated.View></View>;
 }
 function Tabs() {

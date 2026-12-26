@@ -4,8 +4,9 @@ import {hex} from '../lens/stage';
 import {play} from '../lib/sound';
 import {C, LIGHTS} from '../theme';
 
-/* A page opens inside a bubble that starts where your finger was. Its edge is a sound wave: three soft waves in your colours, one behind the other.
-   The page itself is cut along the same line (front), so its words and the edge always agree. Going back runs the bubble open over the page that leaves. */
+/* Homepage, Journey and Progress open inside a bubble that starts where your finger was. Its edge is a sound wave: three soft waves in your
+   colours, one behind the other. The page itself is cut along the same line (front), so its words and the edge always agree.
+   Adam wants the wave for these three only: every other button uses move() below. */
 const FRAG = `precision highp float;uniform vec2 uRes,uPx;uniform float uDpr;uniform vec4 uW,uF;uniform vec3 uPal[4]; /* uW: centre, size. uF: clock, height of the wave, how far it is open, strength */
 vec3 pal(float a){float t=fract(a)*4.;return t<1.?mix(uPal[0],uPal[1],smoothstep(0.,1.,t)):t<2.?mix(uPal[1],uPal[2],smoothstep(0.,1.,t-1.)):t<3.?mix(uPal[2],uPal[3],smoothstep(0.,1.,t-2.)):mix(uPal[3],uPal[0],smoothstep(0.,1.,t-3.));}
 float lobe(float a,float t,float k){return .55*sin((4.+k)*a+(2.1+k*.5)*t+k*2.)+.45*sin((7.+k)*a-(2.9-k*.4)*t+k);}
@@ -29,36 +30,46 @@ const make = () => {
   g.linkProgram(p); g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
   cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:none'; host.append(cv); const L: Record<string, WebGLUniformLocation | null> = {}; return (gl = {g, cv, u: n => (n in L ? L[n] : (L[n] = g.getUniformLocation(p, n)))});
 };
-/* el is cut to the inside of the bubble (a page that comes), or to the outside of it (a page that leaves) */
-export function bubble(el: HTMLElement, way: 'in' | 'out', done?: () => void) {
-  stopNow?.(); if (way === 'in') el.style.visibility = ''; const calm = useApp.getState().calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (calm) { const a = el.animate(way === 'in' ? [{opacity: 0}, {opacity: 1}] : [{opacity: 1}, {opacity: 0}], {duration: 160, easing: 'ease-out', fill: way === 'in' ? 'none' : 'forwards'}); a.onfinish = () => done?.(); return; }
+/* el is cut to the inside of the bubble */
+export function bubble(el: HTMLElement, done?: () => void) {
+  stopNow?.(); const calm = useApp.getState().calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (calm) { const a = el.animate([{opacity: 0}, {opacity: 1}], {duration: 160, easing: 'ease-out'}); a.onfinish = () => done?.(); return; }
   const r = (host || el).getBoundingClientRect(), w = r.width, h = r.height; let x = tap.x - r.left, y = tap.y - r.top; if (performance.now() - tap.t > 1500 || x < 0 || y < 0 || x > w || y > h) { x = w / 2; y = h / 2; }
-  const far = Math.max(Math.hypot(x, y), Math.hypot(w - x, y), Math.hypot(x, h - y), Math.hypot(w - x, h - y)) + 40, G = make(), ms = way === 'in' ? BUBBLE.open : BUBBLE.close, R = LIGHTS[useApp.getState().light], P = useApp.getState().light === 'lantern' ? ['#FFA36B', '#FFD9A0', '#FF8FB4', '#A98BFF'] : [R.ramp[3], R.ramp[4], R.ramp[2], R.ramp[3]];
+  const far = Math.max(Math.hypot(x, y), Math.hypot(w - x, y), Math.hypot(x, h - y), Math.hypot(w - x, h - y)) + 40, G = make(), ms = BUBBLE, R = LIGHTS[useApp.getState().light], P = useApp.getState().light === 'lantern' ? ['#FFA36B', '#FFD9A0', '#FF8FB4', '#A98BFF'] : [R.ramp[3], R.ramp[4], R.ramp[2], R.ramp[3]];
   if (G) { const d = Math.min(2, window.devicePixelRatio || 1); G.cv.width = Math.round(w * d); G.cv.height = Math.round(h * d); G.cv.style.display = 'block'; const {g, u} = G; g.viewport(0, 0, G.cv.width, G.cv.height); g.uniform1f(u('uDpr'), d); g.uniform2f(u('uPx'), G.cv.width, G.cv.height); g.uniform2f(u('uRes'), w, h); g.uniform3fv(u('uPal[0]'), P.flatMap(hex)); }
-  play('whoosh', {vol: 0.22, rate: way === 'in' ? 0.9 : 1.1}); let raf = 0, t0 = 0;
+  play('whoosh', {vol: 0.22, rate: 0.9}); let raf = 0, t0 = 0;
   const frame = (k: number) => { const s = ease(k), rad = 6 + (far - 6) * s, z = Math.max(0, Math.min(1, (k - 0.55) / 0.45)), amp = Math.min(rad * 0.09, 26) * (0.25 + 0.75 * (1 - z * z * (3 - 2 * z))), t = (k * 1050) / 1000, pt: string[] = [];
     for (let i = 0; i < 96; i++) { const a = (i / 96) * Math.PI * 2 - Math.PI, l = Math.max(0, rad + amp * lobe(a, t)); pt.push(`${(x + Math.cos(a) * l).toFixed(1)} ${(y + Math.sin(a) * l).toFixed(1)}`); }
-    el.style.clipPath = way === 'in' ? `path("M${pt.join('L')}Z")` : `path(evenodd,"M0 0H${Math.ceil(w)}V${Math.ceil(h)}H0ZM${pt.join('L')}Z")`;
+    el.style.clipPath = `path("M${pt.join('L')}Z")`;
     if (G) { const {g, u} = G; g.uniform4f(u('uW'), x, y, rad, 0); g.uniform4f(u('uF'), t, amp, s, 1 - s * s); g.drawArrays(g.TRIANGLES, 0, 3); } };
-  const end = () => { cancelAnimationFrame(raf); stopNow = null; if (G) G.cv.style.display = 'none'; if (way === 'in') el.style.clipPath = ''; else el.style.visibility = 'hidden'; done?.(); };
+  const end = () => { cancelAnimationFrame(raf); stopNow = null; if (G) G.cv.style.display = 'none'; el.style.clipPath = ''; done?.(); };
   const go = (n: number) => { if (!t0) t0 = n; const k = Math.min(1, (n - t0) / ms); frame(k); if (k < 1) raf = requestAnimationFrame(go); else end(); }; stopNow = end; frame(0); raf = requestAnimationFrame(go);
 }
-export const BUBBLE = {open: 960, close: 820};
+const BUBBLE = 960;
 /* the waves are drawn above the pages and below sheets and messages */
 export function BubbleHost() { const r = useRef<HTMLDivElement>(null); useEffect(() => { host = r.current; return () => { gl?.g.getExtension('WEBGL_lose_context')?.loseContext(); gl = null; host = null; }; }, []); return <div ref={r} aria-hidden style={{position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 5}} />; }
 
+/* Every other page, and the rest, moves quietly: deeper comes from the right or from below, back goes the same way out. No wave. */
+const CURVE = 'cubic-bezier(.22,1,.36,1)', AWAY = {side: 'translate3d(44px,0,0)', up: 'translate3d(0,44px,0)', fade: 'none'};
+export type Way = keyof typeof AWAY;
+function move(el: HTMLElement, to: 'in' | 'out', way: Way, done?: () => void) {
+  const calm = useApp.getState().calm || matchMedia('(prefers-reduced-motion: reduce)').matches, off = {opacity: 0, transform: calm ? 'none' : AWAY[way]}, on = {opacity: 1, transform: 'none'};
+  el.getAnimations().forEach(a => { a.onfinish = null; a.cancel(); });
+  el.animate(to === 'in' ? [off, on] : [on, off], {duration: calm ? 160 : to === 'in' ? PAGE.open : PAGE.close, easing: to === 'in' ? CURVE : 'cubic-bezier(.4,0,.7,.6)', fill: to === 'in' ? 'none' : 'forwards'}).onfinish = () => done?.();
+}
+export const PAGE = {open: 340, close: 240};
+const WAY: Record<string, Way> = {Workout: 'up', Plan: 'up', Me: 'side'};
 /* every page of the stack is wrapped in this */
 let begun = false;
-function Layer({children, navigation}: {children: ReactNode; navigation: any}) {
+function Layer({children, navigation, way}: {children: ReactNode; navigation: any; way: Way}) {
   const r = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => { if (begun && r.current) bubble(r.current, 'in'); begun = true; return navigation.addListener('beforeRemove', (e: any) => { if (/POP|GO_BACK/.test(e.data.action.type) && r.current) bubble(r.current, 'out'); }); }, []);
+  useLayoutEffect(() => { if (begun && r.current) move(r.current, 'in', way); begun = true; return navigation.addListener('beforeRemove', (e: any) => { if (/POP|GO_BACK/.test(e.data.action.type) && r.current) move(r.current, 'out', way); }); }, []);
   return <div ref={r} data-page style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', backgroundColor: C.bg}}>{children}</div>;
 }
-export const layer = (p: any) => <Layer navigation={p.navigation}>{p.children}</Layer>;
-/* the same bubble for a layer inside a page. It keeps the last thing it showed until it has closed */
-export function Bubbled({on, children}: {on: boolean; children: ReactNode}) {
+export const layer = (p: any) => <Layer navigation={p.navigation} way={WAY[p.route.name] || 'fade'}>{p.children}</Layer>;
+/* the same for a layer inside a page, like the rest. It keeps the last thing it showed until it has gone */
+export function Over({on, children}: {on: boolean; children: ReactNode}) {
   const r = useRef<HTMLDivElement>(null), [up, setUp] = useState(on), keep = useRef(children), now = useRef(on); if (on) keep.current = children; now.current = on; if (on && !up) setUp(true);
-  useLayoutEffect(() => { if (!r.current) return; if (on) bubble(r.current, 'in'); else bubble(r.current, 'out', () => { if (!now.current) setUp(false); }); }, [on, up]);
+  useLayoutEffect(() => { if (!r.current) return; if (on) move(r.current, 'in', 'up'); else move(r.current, 'out', 'up', () => { if (!now.current) setUp(false); }); }, [on, up]);
   return up ? <div ref={r} style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', backgroundColor: C.bg, zIndex: 3, pointerEvents: on ? 'auto' : 'none'}}>{keep.current}</div> : null;
 }

@@ -1,3 +1,4 @@
+import {pace} from '../lib/pace';
 /* Liquid glass for the Lens screens, in the browser (WebGL 2). One shader draws all that the glass can bend: the page and the foil tiles.
    The page is painted twice. Page A is what you see. Page B is what you can only read through the glass.
    The plain versions for iPhone and Android are in Plain.tsx. */
@@ -108,8 +109,10 @@ export function glass(cv: HTMLCanvasElement, W: number, H: number, DPR: number, 
     const m: Record<string, [WebGLUniformLocation, number]> = {}, n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = g.getActiveUniform(p, i)!; m[a.name] = [g.getUniformLocation(p, a.name)!, a.type]; } P.push(p); U.push(m); g.useProgram(p); TEX.forEach((t, i) => m[t] && g.uniform1i(m[t][0], i));
   }
   const T = TEX.map((_, i) => { const x = g.createTexture()!; g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, x); const mip = i > 1 && i < 5; for (const [k, v] of [[g.TEXTURE_MIN_FILTER, mip ? g.LINEAR_MIPMAP_LINEAR : g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 1, 1, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); if (mip) g.generateMipmap(g.TEXTURE_2D); return x; }), F = [5, 6].map(() => g.createFramebuffer());
-  let d = DPR, slow = 0, n = 0, clock = 3, last = '', was = 0;
+  let d = DPR, clock = 3, last = '', was = 0;
   const size = () => { cv.width = Math.round(W * d); cv.height = Math.round(H * d); g.viewport(0, 0, cv.width, cv.height); [5, 6].forEach((t, i) => { g.activeTexture(g.TEXTURE0 + t); g.bindTexture(g.TEXTURE_2D, T[t]); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, cv.width, cv.height, 0, g.RGBA, g.UNSIGNED_BYTE, null); g.bindFramebuffer(g.FRAMEBUFFER, F[i]); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, T[t], 0); }); g.bindFramebuffer(g.FRAMEBUFFER, null); last = ''; }; size();
+  /* a phone that cannot keep up gets a few pixels less, never so few that the words turn soft */
+  const step = pace(DPR, Math.min(DPR, Math.max(1.75, DPR * 0.62)), v => { d = v; size(); });
   const put = (i: number, u: Uniforms, x: Uniforms = {}) => { g.useProgram(P[i]); const m = U[i], S: Uniforms = {uRes: [W, H], uPx: [cv.width, cv.height], uDpr: d, uTime: clock % 1000, ...u, ...x}; for (const k in S) { const l = m[k]; if (!l) continue; const v = S[k]; if (typeof v === 'number') g.uniform1f(l[0], v); else if (l[1] === g.FLOAT_MAT3) g.uniformMatrix3fv(l[0], false, v); else if (l[1] === g.FLOAT_VEC4) g.uniform4fv(l[0], v); else if (l[1] === g.FLOAT_VEC3) g.uniform3fv(l[0], v); else g.uniform2fv(l[0], v); } }, tri = (f: WebGLFramebuffer | null) => { g.bindFramebuffer(g.FRAMEBUFFER, f); g.drawArrays(g.TRIANGLES, 0, 3); };
   return {
     get time() { return clock % 1000; },
@@ -117,7 +120,7 @@ export function glass(cv: HTMLCanvasElement, W: number, H: number, DPR: number, 
     /* draws only when something changed. The colour inside the glass moves only while the glass moves */
     draw(u: Uniforms, dt: number) {
       const key = JSON.stringify(u); if (key === last) { was = 0; return; } last = key; clock += still ? 0 : dt;
-      const now = performance.now(), ms = now - was; if (was && n++ > 30 && ms < 200) { slow = slow * 0.93 + (ms > 24 ? 0.07 : 0); if (slow > 0.62 && d > 1) { d = Math.max(1, d * 0.8); slow = n = 0; size(); last = key; } } was = now;
+      const now = performance.now(); if (was) step(now - was); was = now; last = key;
       put(0, u, {uIns: 0}); tri(F[0]);
       /* what the glass sees is only drawn where there is glass */
       const G = u.uG as number[]; if (G[3] > 0.5) { const a = G[2] * 1.12 + 14, x = Math.max(0, Math.floor((G[0] - a) * d)), y = Math.max(0, Math.floor((H - G[1] - a) * d)), w = Math.min(cv.width, Math.ceil((G[0] + a) * d)) - x, h = Math.min(cv.height, Math.ceil((H - G[1] + a) * d)) - y; if (w > 0 && h > 0) { put(0, u, {uIns: 1}); g.enable(g.SCISSOR_TEST); g.scissor(x, y, w, h); tri(F[1]); g.disable(g.SCISSOR_TEST); } }
