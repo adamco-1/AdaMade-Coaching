@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>AdaMade: three ways to fly away</title>
+<meta name="claude:search" content="Three playable strengths of a scroll animation for workout tiles in a calm dark coaching app: a soft thin roll, only a lifting corner, or one slim roll. The tile also rolls open to show the exercises on its other side. Also: page transition, paper curl, card carousel, WebGL prototype, options to compare.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C0813">
+<style>
+@font-face{font-family:FrauncesDisplay;src:url(fonts/FrauncesDisplay.ttf)}@font-face{font-family:FrauncesItalic;src:url(fonts/FrauncesItalic.ttf)}@font-face{font-family:FrauncesNum;src:url(fonts/FrauncesNum.ttf)}@font-face{font-family:FrauncesText;src:url(fonts/FrauncesText.ttf)}@font-face{font-family:Hand;src:url(fonts/Hand.ttf)}@font-face{font-family:OnestMedium;src:url(fonts/Onest-Medium.ttf)}@font-face{font-family:Onest;src:url(fonts/Onest-Regular.ttf)}@font-face{font-family:OnestSemi;src:url(fonts/Onest-SemiBold.ttf)}@font-face{font-family:OnestBold;src:url(fonts/Onest-Bold.ttf)}
+:root{color-scheme:dark;--ink:#EFE6E4;--mute:#A79BA7;--btn:#FFD3B4;--on:#1A1020}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0C0813;color:var(--ink)}
+body{font:16px/1.5 Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+main{max-width:430px;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+#stage{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+.lens-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid #FFC9A3;outline-offset:3px;border-radius:99px}
+#ways{display:flex;gap:4px;margin:16px 16px 0;padding:4px;border-radius:99px;background:#17101E;overflow-x:auto;scrollbar-width:none}
+#ways::-webkit-scrollbar{display:none}
+#ways button{flex:1 0 auto;height:44px;padding:0 12px;border-radius:99px;font:15px/1 OnestMedium;color:var(--mute);transition:background .2s,color .2s}
+#ways button[aria-pressed=true]{background:rgba(255,232,224,.13);color:var(--ink)}
+.info{padding:20px 24px 0;min-height:112px}
+h1{font:28px/1.1 FrauncesDisplay,serif;letter-spacing:-.02em;margin:0;display:flex;align-items:center;gap:12px}
+#pick{font:13px/1 OnestSemi;letter-spacing:0;color:var(--on);background:#FFC9A3;border-radius:99px;padding:7px 11px}
+#pick[hidden]{display:none}
+.info p{margin:8px 0 0;color:var(--mute)}
+#copy{display:block;width:calc(100% - 32px);height:52px;margin:16px 16px 0;border-radius:99px;background:var(--btn);color:var(--on);font:17px/1 OnestSemi;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+#copy:active{transform:scale(.98);transition-duration:.03s}
+</style>
+</head>
+<body>
+<main>
+  <div id="stage"></div>
+  <div id="ways" role="group" aria-label="How the tile flies away"></div>
+  <div class="info" aria-live="polite"><h1><span id="name"></span><span id="pick" hidden>My pick</span></h1><p id="text"></p></div>
+  <button id="copy"></button>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
