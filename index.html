@@ -3950,13 +3950,13 @@ function holdBtn(b,fn,ms=900){
 }
 /* the thread of light in the hero. gust: a breath of the ASMR word sends a glint along it. blow: the light asks the word for a breath */
 const light={gust(){},blow(){}};
-/* ASMR word: tingle dust. A soft breath blows the specks away and back every few seconds, and the finger pushes them aside. Between breaths the word rests and nothing is drawn */
+/* ASMR word: tingle dust. A soft breath blows the specks away and back every few seconds, and the finger pushes them aside. Between breaths the word rests and nothing is drawn. Solid letters (ink) lie under the specks, so the word is easy to read at rest. Each letter fades while its specks are away */
 {
   const host=$('asmr'),word=host&&host.querySelector('.dw'),cv=host&&host.querySelector('canvas'),ctx=cv&&cv.getContext('2d');
   if(host&&(still||!ctx))host.classList.add('static');
   else if(host){
     const PL=24,PR=70,PY=26,REST=2.4,STOPS=[[190,166,255],[143,227,207],[242,181,212]],R=(a,b)=>a+Math.random()*(b-a);
-    let W=0,H=0,dpr=1,P=[],ptr=null,gust=0,nextGust=1.6,raf=0,last=0,acc=0,clock=0,seen=false,awake=4,nap=0,sz0='';
+    let W=0,H=0,dpr=1,P=[],ptr=null,gust=0,nextGust=1.6,raf=0,last=0,acc=0,clock=0,seen=false,awake=4,nap=0,sz0='',ink=null,L=[];
     const col=u=>{const t=u*2,i=Math.min(1,Math.floor(t)),f=t-i,a=STOPS[i],b=STOPS[i+1];return `rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(',')})`};
     const build=f=>{
       const hr=host.getBoundingClientRect();if(!hr.width)return;const sz=[Math.round(hr.width),Math.round(hr.height),devicePixelRatio].join();if(!f&&sz===sz0&&P.length)return;sz0=sz;/* the bar of the phone browser changes only the height of the window: the word stays as it is */
@@ -3966,10 +3966,12 @@ const light={gust(){},blow(){}};
       o.scale(S,S);o.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;o.textBaseline='middle';o.fillStyle='#fff';
       word.querySelectorAll('i').forEach(l=>{const r=l.getBoundingClientRect();o.fillText(l.textContent,r.left-hr.left+PL,r.top-hr.top+PY+r.height/2)});
       const d=o.getImageData(0,0,oc.width,oc.height).data,step=5,old=P;P=[];/* one speck every 1.25 px */
+      const g=o.createLinearGradient(PL,0,PL+hr.width,0);STOPS.forEach((c,i)=>g.addColorStop(i/2,`rgb(${c})`));o.globalCompositeOperation='source-in';o.fillStyle=g;o.fillRect(0,0,W,H);ink=oc;
+      L=[...word.querySelectorAll('i')].map(l=>{const r=l.getBoundingClientRect();return{x:r.left-hr.left+PL,w:r.width,n:0,d:0}});
       for(let y=0;y<oc.height;y+=step)for(let x=0;x<oc.width;x+=step){
         if(d[(y*oc.width+x)*4+3]<170)continue;
         const hx=x/S,hy=y/S,u=Math.min(1,Math.max(0,(hx-PL)/hr.width)),sp=Math.random()<.07;
-        P.push({hx,hy,x:hx,y:hy,vx:0,vy:0,u,c:sp?'#fff':col(u),sp,s:sp?1.5:1.15,a:sp?1:R(.88,1),f:R(1.5,3.5),tw:R(2,6),ph:R(0,6.28),w:R(.7,1.15)})}
+        P.push({hx,hy,x:hx,y:hy,vx:0,vy:0,u,l:Math.max(0,L.filter(l=>hx>=l.x).length-1),c:sp?'#fff':col(u),sp,s:sp?1.5:1.15,a:sp?1:R(.88,1),f:R(1.5,3.5),tw:R(2,6),ph:R(0,6.28),w:R(.7,1.15)})}
       if(old.length)P.forEach((p,i)=>{const q=old[i%old.length];p.x=q.x;p.y=q.y});
       draw();if(seen)wake();/* a canvas with a new size is empty until the next picture */
     };
@@ -3985,6 +3987,8 @@ const light={gust(){},blow(){}};
     };
     const draw=()=>{
       ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);const t=clock,sz=Math.max(1,Math.round(1.15*dpr));
+      for(const l of L)l.n=l.d=0;for(const p of P){const l=L[p.l];l.n++;l.d+=Math.hypot(p.x-p.hx,p.y-p.hy)}
+      for(const l of L){ctx.globalAlpha=l.n?.7*Math.max(0,1-Math.max(0,l.d/l.n-.4)/3):0;if(ctx.globalAlpha)ctx.drawImage(ink,l.x*4,0,l.w*4,ink.height,l.x*dpr,0,l.w*dpr,cv.height)}
       for(const p of P){
         const d=Math.hypot(p.x-p.hx,p.y-p.hy),tw=p.sp?.5+.5*Math.abs(Math.sin(t*p.tw+p.ph)):.86+.14*Math.sin(t*p.tw+p.ph);
         ctx.globalAlpha=p.a*tw*Math.max(.22,1-d/60);ctx.globalCompositeOperation=p.sp?'lighter':'source-over';ctx.fillStyle=p.c;
