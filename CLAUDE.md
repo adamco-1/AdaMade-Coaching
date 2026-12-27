@@ -119,7 +119,7 @@ Adam sent four videos and the app Wabi, and wants every technique from them in n
 
 ## Phone app
 
-The app is in `mobile/` (Expo: iPhone, Android and the phone browser) on the working branch `claude/dazzling-curie-n3sh7d` until Adam asks to add it to `main`. Read `mobile/DESIGN.md` before you change it. The glass welcome is `mobile/src/lib/glass.ts` with `mobile/src/ui/Glass.tsx`. Ten more designs that Adam can play are in `mobile/designs/`. Messages and video reviews happen on WhatsApp, so the app has no coach tab.
+The app is not in this repository. It is in Adam's separate private repository `AdaMade-App`, on `main`. Attach that repository before you work on the app, and read its `CLAUDE.md` and `DESIGN.md` first. This repository is public, so do not put code, designs or pictures of the app here. Messages and video reviews happen on WhatsApp, so the app has no coach tab.
 
 ## Inspiration websites
 
