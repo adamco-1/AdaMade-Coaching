@@ -4,15 +4,39 @@ The website is one file: `index.html`. Its fonts are in `fonts/`. The scroll fil
 
 ## Publish rule
 
-Adam gives standing permission to update the live site. When a change that Adam asked for is finished and tested:
-
-1. Commit it and push it to the working branch.
-2. Push it to `main` without asking first. Do not force-push. If `main` has newer commits, merge them first and test again.
-3. Make sure that the "pages build and deployment" run succeeds, then tell Adam that the change is live.
+1. Start from the newest `main`. If the working branch is older, merge `main` into it before you look at the site or change it.
+2. Change only what Adam asked for. If something else must go, move or come back, tell him first.
+3. Test, then show Adam before and after pictures at iPhone size (390 px) of each screen that changed.
+4. Push to `main` only after he says yes. If he says "publish it" in his request, that is his yes. Do not force-push. If `main` has newer commits, merge them first and test again.
+5. Make sure that the "pages build and deployment" run succeeds, then tell Adam that the change is live.
 
 ## Words
 
 Adam chose these words for all text on the site: "program" (not "programme"), "48 HRS" (not "48 hours") and "Try the app". Use British spelling for all other words.
+
+## UI rules
+
+These rules are for every new or changed screen. If a rule conflicts with another part of this file, the other part wins.
+
+1. No coloured left borders. If a colour has a meaning, say it in text.
+2. No helper text that repeats a label or a button, unless people get it wrong without it.
+3. No sheet or dialog on top of a sheet. Do the small task inside the row. A confirmation before something is deleted or cancelled is an exception. Adam also kept one that exists: the exercise information opens on top of the exercise library.
+4. Headings name the thing ("Payments"). Buttons name the action ("Start workout"). One action has one name on all screens. Every action that deletes or cancels has a confirmation or an Undo.
+5. Before you finish, look at the screen and delete more: welcome lines, spare filters, stat tiles, a number that shows twice. Keep a number if it is the point of the page. The headlines and the film of the home page stay.
+6. A badge is for an exception only ("Payment failed", not "Paid"). Never show a count that has nothing behind it.
+7. Nothing moves when content loads or changes. Keep room for the longest text.
+8. The full row reacts to a tap. A row that goes to a page is a real link. A row that opens a sheet is a button. Both work with a keyboard. Adam kept one exception: in "Your coaching" on Program only the button reacts, not the row. Its buttons always stay on the right of the text and never drop to a new line.
+9. For a new screen, look at the same screen in 2 or 3 good real apps first. Name them to Adam and follow the pattern that they share.
+10. While something loads, show one skeleton with the shape of the final layout. Never show an empty state while it loads.
+
+**Deleted on purpose (Adam approved this on 27 December 2026). Do not bring these back:**
+- Program: the two welcome lines, the buddy card (the buddy in the workout stays), the three tiles under the training score, the tip card, and the comment lines in the charts.
+- Account: the plan, status and week rows that repeat the card at the top, the "Active" badge, the "Paid" column.
+- Menu and bottom buttons: the badge with a number of messages.
+- Checkout: "Last step" and the note about Stripe.
+- Home: "Try it now", the closing line of each step in "How it works", and the second "48 HRS" and "8 places" in the last section.
+- Quiz: a plan name before the visitor chooses a plan.
+- Workout: "Beat it for a record", the muscle labels and the legend in the exercise sheet, the second praise in the summary.
 
 ## Rounded boxes: the rule for every new box
 
