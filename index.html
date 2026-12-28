@@ -50,7 +50,7 @@ if(/[?&]app\b/.test(location.search)){document.documentElement.classList.add('ap
   --violet:#7A5CFF;--blue:#3B44B8;--aqua:#3FD0D4;--peach:#F2B5D4;--coral:#B79CFF;--mint:#8FE3CF;--sun:#FFE9B8;
   --grad:linear-gradient(112deg,var(--violet),var(--aqua) 50%,var(--peach));
   --gbtn:linear-gradient(90deg,#6B4BFF,#5C67FF 34%,#3AAFD4);
-  --hot:linear-gradient(120deg,#6E62F0,#9B7BEA 55%,#C98BC0);
+  --hot:linear-gradient(120deg,#5A4CE0,#7652D0 55%,#A4508F);
   --r:22px;--r2:30px}
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px}
@@ -148,7 +148,7 @@ header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 7
 .banner .icon{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.2);display:grid;place-items:center}
 .banner .icon svg{width:36px;height:36px}
 .banner b{font-family:Fraunces,Georgia,serif;font-size:clamp(1.3rem,1.1rem + 1vw,1.9rem);font-weight:750;display:block;line-height:1.05}
-.banner::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.banner::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
 @media(max-width:600px){.banner{grid-template-columns:auto minmax(0,1fr)}.banner .btn{grid-column:1/-1}}
 
 /* featured */
@@ -161,7 +161,7 @@ header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 7
 .seg{display:inline-flex;flex-wrap:wrap;gap:.3rem;padding:5px;border:1px solid var(--line);border-radius:100px;background:rgba(255,255,255,.04)}
 .seg button,.seg a{border:0;background:transparent;min-height:42px;padding:.5em 1.3em;border-radius:100px;cursor:pointer;font-size:.9rem;font-weight:500;color:var(--soft);white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
 .seg [aria-pressed=true],.seg .cur{background:var(--gbtn);color:#fff}
-.save{background:var(--coral);color:#fff;font-size:.72rem;font-weight:700;padding:.15em .55em;border-radius:100px;margin-left:.45rem}
+.save{background:var(--coral);color:#120b20;font-size:.72rem;font-weight:700;padding:.15em .55em;border-radius:100px;margin-left:.45rem}
 .grid{display:grid;gap:1.4rem;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;margin-top:clamp(40px,5vw,60px)}
 @media(max-width:980px){.grid{grid-template-columns:1fr;gap:2rem}}
 .plan{position:relative;display:flex;flex-direction:column;border-radius:var(--r2);background:var(--panel);border:1px solid var(--line);overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.3,1.3)}
@@ -447,7 +447,7 @@ html{scroll-padding-top:96px}
 /* glossy solid buttons */
 .b1,.bhot{box-shadow:inset 0 1px .5px rgba(255,255,255,.6),inset 0 -2px 6px rgba(40,20,90,.35),0 12px 30px -12px rgba(110,98,240,.9)}
 .b1{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 52%),var(--gbtn)}
-.bhot{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 52%),var(--hot)}
+.bhot{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 44%),var(--hot)}
 /* segmented control: glass pill for the choice */
 .seg [aria-pressed=true],.seg .cur{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.06) 60%),linear-gradient(120deg,rgba(122,92,255,.75),rgba(63,208,212,.55));box-shadow:inset 0 1px .5px rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.18),0 6px 16px -8px rgba(122,92,255,.9)}
 /* glass panels on the 3D cards (no backdrop blur inside 3D) */
@@ -1165,7 +1165,7 @@ header{transition:opacity .8s}
 [aria-expanded=true]>.mbi i:nth-child(1){transform:translateY(7px) rotate(45deg)}[aria-expanded=true]>.mbi i:nth-child(2){transform:scaleX(0);opacity:0}[aria-expanded=true]>.mbi i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 /* the quiz button. It always has the gradient of the main buttons */
 .hcta{position:relative;z-index:1;display:inline-flex;align-items:center;gap:.45rem;flex:none;height:46px;margin-left:.75rem;padding:0 1.350rem;border-radius:100px;color:#fff;font-size:.95rem;font-weight:600;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;
-  background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 52%),var(--hot);box-shadow:inset 0 1px .5px rgba(255,255,255,.6),inset 0 -2px 6px rgba(40,20,90,.35);transition:transform .5s var(--spring),opacity .25s,visibility .25s}
+  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 44%),var(--hot);box-shadow:inset 0 1px .5px rgba(255,255,255,.6),inset 0 -2px 6px rgba(40,20,90,.35);transition:transform .5s var(--spring),opacity .25s,visibility .25s}
 .hcta[hidden]{display:none}.hcta:active{transform:scale(.94);transition-duration:.12s}
 html.menuon .hcta{opacity:0;visibility:hidden}
 @media(max-width:760px){.hcta,.mbtn{height:44px}.mbtn{width:44px;margin-left:0}.hcta{margin-left:0;padding:0 1.150rem;font-size:.92rem}}
@@ -2265,7 +2265,7 @@ html.sqf .vtip{background:none}html.sqf .vtip::before,html.sqf .vtip::after{back
     <div class="stories" id="stories"><button type="button" class="story" data-story="0"><span class="ring"><div style="background:linear-gradient(150deg,#8B6BFF,#3D2BB8)"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-kb"></use></svg></div></span>Monday drop</button><button type="button" class="story" data-story="1"><span class="ring"><div style="background:linear-gradient(150deg,#9D8CF5,#5B4FD6)"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-cam"></use></svg></div></span>Form tip</button><button type="button" class="story" data-story="2"><span class="ring"><div style="background:linear-gradient(150deg,#2A8FB8,#13355E)"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-moon"></use></svg></div></span>Wind-down</button><button type="button" class="story" data-story="3"><span class="ring"><div style="background:linear-gradient(150deg,#3FD0D4,#1E8DA8)"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-bub"></use></svg></div></span>Check in</button><button type="button" class="story" data-story="4"><span class="ring"><div style="background:linear-gradient(150deg,#8FD3C7,#3F93A8)"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-db"></use></svg></div></span>Fuel</button><button type="button" class="story" data-story="5"><span class="ring"><div style="background:linear-gradient(150deg,#5C67FF,#2B2F9E)"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-hp"></use></svg></div></span>Mindset</button></div>
     <a class="banner" href="#join" style="margin-top:40px">
       <span class="icon"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 22h72a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8H44L26 88V74H14a8 8 0 0 1-8-8V30a8 8 0 0 1 8-8Z" fill="#fff"/><g class="vb0" fill="#7A5CFF"><rect x="26" y="42" width="5" height="12" rx="2.5"/><rect x="36" y="36" width="5" height="24" rx="2.5"/><rect x="46" y="40" width="5" height="16" rx="2.5"/><rect x="56" y="33" width="5" height="30" rx="2.5"/><rect x="66" y="41" width="5" height="14" rx="2.5"/></g></svg></span>
-      <span><b>Not sure where to start?</b><span style="opacity:.92">6 quick questions. A program built around you.</span></span>
+      <span><b>Not sure where to start?</b><span>6 quick questions. A program built around you.</span></span>
       <span class="btn bw">Build my program</span>
     </a>
   </div></section>
