@@ -12,7 +12,7 @@ The website is one file: `index.html`. Its fonts are in `fonts/`. The scroll fil
 
 ## Words
 
-Adam chose these words for all text on the site: "program" (not "programme"), "48 HRS" (not "48 hours") and "Try the app". Use British spelling for all other words.
+Adam chose these words for all text on the site: "program" (not "programme"), "48 hrs" (not "48 hours") and "Try the app". Use British spelling for all other words.
 
 ## UI rules
 
@@ -34,7 +34,7 @@ These rules are for every new or changed screen. If a rule conflicts with anothe
 - Account: the plan, status and week rows that repeat the card at the top, the "Active" badge, the "Paid" column.
 - Menu and bottom buttons: the badge with a number of messages.
 - Checkout: "Last step" and the note about Stripe.
-- Home: "Try it now", the closing line of each step in "How it works", and the second "48 HRS" and "8 places" in the last section.
+- Home: "Try it now", the closing line of each step in "How it works", and the second "48 hrs" and "8 places" in the last section.
 - Quiz: a plan name before the visitor chooses a plan.
 - Workout: "Beat it for a record", the muscle labels and the legend in the exercise sheet, the second praise in the summary.
 
