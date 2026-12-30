@@ -2190,6 +2190,8 @@ html.sqf .vtip{background:none}html.sqf .vtip::before,html.sqf .vtip::after{back
    d.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px')}
   </script>
   <section class="sfilm" id="film" aria-label="Online ASMR fitness coaching"><i class="fsv" aria-hidden="true"></i><i class="lume fball rest" id="fball" aria-hidden="true"><b><u></u></b></i>
+   <script>/* the tall layout of the phone from the first paint. film.js sets it again, but it comes later: without this the words and buttons jump, and "ASMR" is drawn too small */
+   document.getElementById('film').classList.toggle('port',matchMedia('(max-aspect-ratio:95/100)').matches)</script>
    <div class="fpin" id="fpin">
     <div class="fhalo" id="fhalo" aria-hidden="true"></div>
     <canvas class="fgl" id="fgl" role="img" aria-label="Your coach turns and flexes as you scroll"></canvas>
