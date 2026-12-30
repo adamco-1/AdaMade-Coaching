@@ -1412,6 +1412,8 @@ html.filming :is(header,.dock){-webkit-backdrop-filter:none;backdrop-filter:none
 .breathing .aura{transform:scale(var(--as,1));transition-duration:var(--at,4s)}
 .breath>div:first-child{transition:opacity 1.2s}
 .breathing .breath>div:first-child{opacity:.28}
+/* on a phone the orb moves to the middle, so the words above it go under the header. They fade out, or they show through the logo */
+@media(max-width:760px){.breath>div:first-child{transition:opacity 1.2s,visibility 1.2s}.breathing .breath>div:first-child{opacity:0;visibility:hidden}}
 /* the sections below the breath (the plans first) step back too */
 #calm~.sec{transition:opacity 1.2s}.breathing #calm~.sec{opacity:.22}
 /* the end of the breath: one soft ring leaves the orb, then a quiet light rests behind the button. Only transform and opacity move */
