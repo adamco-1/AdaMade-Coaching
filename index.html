@@ -1415,7 +1415,9 @@ html.filming :is(header,.dock){-webkit-backdrop-filter:none;backdrop-filter:none
 /* on a phone the orb moves to the middle, so the words above it go under the header. They fade out, or they show through the logo */
 @media(max-width:760px){.breath>div:first-child{transition:opacity 1.2s,visibility 1.2s}.breathing .breath>div:first-child{opacity:0;visibility:hidden}}
 /* the sections below the breath (the plans first) step back too */
-#calm~.sec{transition:opacity 1.2s}.breathing #calm~.sec{opacity:.22}
+#calm~.sec{transition:opacity .7s,visibility .7s}.breathing #calm~.sec{opacity:.22;transition-duration:1.2s}
+/* on a phone they go out fully, like the words above the orb. They come back when the orb touches the header (over) */
+@media(max-width:760px){.breathing #calm~.sec{opacity:0;visibility:hidden}}
 /* the end of the breath: one soft ring leaves the orb, then a quiet light rests behind the button. Only transform and opacity move */
 .oring{position:absolute;inset:0;border-radius:50%;pointer-events:none;border:2px solid rgba(214,200,255,.9);box-shadow:0 0 28px rgba(155,123,234,.55),inset 0 0 28px rgba(63,208,212,.3);opacity:0}
 .breath .row{position:relative;isolation:isolate}
@@ -3950,6 +3952,9 @@ function holdBtn(b,fn,ms=900){
     /* a session needs the orb in view: bring it to the middle at the start, and stop if the visitor scrolls on */
     if(window.IntersectionObserver)new IntersectionObserver(e=>{if(e[e.length-1].intersectionRatio<.5&&orb.classList.contains('go'))end()},{threshold:[0,.5]}).observe(orb);/* less than half of the orb in view: the visitor has left, so the page gets its light back */
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&orb.classList.contains('go'))end()});
+    /* the visitor scrolls on, and the ball (at its full size) touches the header: the page comes back while the breath goes on. Back at the orb, the page goes dim again */
+    const hd=document.querySelector('header'),over=()=>{const r=orb.getBoundingClientRect();return r.top+r.height*.2<hd.getBoundingClientRect().bottom&&r.top+r.height/2<innerHeight*.45};
+    addEventListener('scroll',()=>{if(orb.classList.contains('go'))de.classList.toggle('breathing',!over())},{passive:true});
     orb.addEventListener('click',()=>{if(orb.classList.contains('go'))return end();orb.classList.add('go');de.classList.add('breathing');let t=0;
       const r=orb.getBoundingClientRect(),oy=(r.top+r.height/2)/innerHeight;if(oy>.6||oy<.3)orb.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});
       for(let n=1;n<=3;n++){
