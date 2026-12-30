@@ -1306,6 +1306,12 @@ html.film .hgrid{grid-template-columns:minmax(0,1fr)}html.film #hero .fan{width:
 .sfilm:not(.port) .fcta{top:auto;bottom:4.6vh}.sfilm:not(.port) .fcta .row{display:flex;width:auto;max-width:none}.sfilm:not(.port) .fcta .btn{padding-inline:1.5em}
 .sfilm:not(.port) .fb1{font-size:min(3.5vw,6.4vh);right:auto;left:64vw;top:max(17vh,86px)}.sfilm:not(.port) .fb2{font-size:min(4vw,7.2vh);left:max(24px,calc(50vw - 46vw));top:50vh}.sfilm:not(.port) .fb{--s:1.4}
 .sfilm:not(.port) .promise{top:auto;bottom:calc(4.6vh + 92px);width:max-content;max-width:none;display:flex;gap:44px;font-size:.98rem}.sfilm:not(.port) .promise::before{display:none}.sfilm:not(.port) .promise span{display:grid;grid-template-columns:48px auto;column-gap:14px;align-content:center;text-shadow:0 1px 10px rgba(14,10,23,.9)}.sfilm:not(.port) .promise i{grid-row:1/3;margin:0}.sfilm:not(.port) .promise b{align-self:end}
+/* what the first button starts. It sits in the free space under that button, so nothing else moves */
+.row:has(>.qn){position:relative}.qn{position:absolute;grid-column:1/2;left:0;right:0;top:calc(100% + 9px);text-align:center;white-space:nowrap;font-size:.8rem;line-height:1.3;color:var(--soft)}
+.sfilm:not(.port) .fcta .row:has(>.qn){display:grid;grid-template-columns:auto auto}
+@media(min-width:601px){.hero .row:has(>.qn){display:grid;grid-template-columns:auto auto;justify-content:start}}
+.hero .row:has(>.qn)+.promise{margin-top:52px}/* the plain hero: room for the line */
+@media(max-height:520px){.fcta .qn{display:none}}
 @media(max-width:350px){.fcta .btn{font-size:.88rem}.fcta .bhot svg{flex:none;width:15px;height:15px}}
 /* a phone on its side: the promises stand on the left and the buttons on the right */
 @media(max-height:520px){.sfilm:not(.port) .fb{--s:1}.sfilm:not(.port) .promise{left:24px;right:auto;top:104px;bottom:auto;flex-direction:column;gap:18px;font-size:.84rem}.sfilm:not(.port) .promise span{grid-template-columns:40px auto;column-gap:12px}.sfilm:not(.port) .promise i{width:40px;height:40px}.sfilm:not(.port) .fcta:last-child{bottom:28px;justify-content:flex-end;padding-right:24px}.sfilm:not(.port) .fcta:last-child .row{display:grid;grid-template-columns:1fr}}
@@ -2196,7 +2202,7 @@ html.sqf .vtip{background:none}html.sqf .vtip::before,html.sqf .vtip::after{back
     <p class="ffp" aria-hidden="true"><span>Stop Starting Over.</span></p>
     <div class="fl">
      <div class="fkick" id="fkick" data-s="0 0 .06 .34" data-o="0 -40" data-z="-.4"></div>
-     <div class="fcta" data-s="0 0 .10 .38" data-o="0 60" data-z="-.8"><div class="row"><a class="btn bhot" href="#join">Build my program<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></a><button class="btn bg" type="button" data-demo>Try the app</button></div></div>
+     <div class="fcta" data-s="0 0 .10 .38" data-o="0 60" data-z="-.8"><div class="row"><a class="btn bhot" href="#join">Build my program<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></a><button class="btn bg" type="button" data-demo>Try the app</button><span class="qn">6 questions, about 1 minute</span></div></div>
      <div class="fb fb1" aria-hidden="true" data-s="1.9 2.04 2.88 3.02" data-on="2.12" data-f="-40 40" data-o="0 -70" data-zoom=".5" data-z="-1.4"><span class="tp"><i></i><i></i><i></i></span><div class="tx"><span><span class="lo">plus</span> <em>a real</em><br><em>coach</em> <span class="me">- me</span></span></div></div>
      <div class="fb fb2" aria-hidden="true" data-s="2.24 2.38 2.9 3.04" data-on="2.46" data-f="60 50" data-o="0 -80" data-zoom=".5" data-z="-2.6"><span class="tp"><i></i><i></i><i></i></span><div class="tx"><span><b>checking in</b><br><span class="lo">every week,</span><span class="fweeks"><i style="--i:0"><svg viewBox="0 0 24 24"><path d="M5 12.500l5 5L19.500 7"/></svg></i><i style="--i:1"><svg viewBox="0 0 24 24"><path d="M5 12.500l5 5L19.500 7"/></svg></i><i style="--i:2"><svg viewBox="0 0 24 24"><path d="M5 12.500l5 5L19.500 7"/></svg></i><i style="--i:3"><svg viewBox="0 0 24 24"><path d="M5 12.500l5 5L19.500 7"/></svg></i></span></span></div></div>
      <div class="promise" id="fprom" data-s="5.34 5.5 9 9" data-on="5.44" data-f="0 34" data-z="-.6">
@@ -2226,6 +2232,7 @@ html.sqf .vtip{background:none}html.sqf .vtip::before,html.sqf .vtip::after{back
         <div class="row">
           <a class="btn bhot" href="#join">Build my program<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></a>
           <button class="btn bg" type="button" id="demoBtn">Try the app</button>
+          <span class="qn">6 questions, about 1 minute</span>
         </div>
         <div class="promise" id="promise">
           <span><i><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#B79CFF"/><circle cx="50" cy="50" r="29" fill="#2B1F52"/><circle class="lpa" cx="50" cy="50" r="34.500" pathLength="100"/><g class="lph"><path d="M50 50V29"/></g><path class="lpm" d="M50 50h14"/><circle cx="50" cy="50" r="5" fill="#fff"/></svg></i><b>Your program</b> in 48 hrs</span>
