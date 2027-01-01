@@ -31,9 +31,9 @@ const near=(k,c=kf)=>Math.abs(k-c);
 function initFrames(){gen++;M=port||Math.min(vw,vh)<620?MAN.m:MAN.d;base=base0+M.dir;N=M.f.length;blobs=Array(N).fill(null);loading.clear();done=new Set();got=0;TW=Math.max(...M.f.map(f=>f[5]));TH=Math.max(...M.f.map(f=>f[6]+f[4]/4));slots.forEach(q=>{q.k=-1;q.want=null});if(gl)room()}
 /* the frames come in a few animated WebP files. File 0 holds the first pose and every eighth frame, so all of the film can play early.
    Each frame is ready as soon as its bytes arrive: the page does not wait for the end of a file */
-let done=new Set(),bad=0,go=false;/* go: the visitor scrolls the film. Before that, only files 0 to 3 load (the first part of the film), to save mobile data */
+let done=new Set(),bad=0,go=false,near1=true;/* near1: the film is on the screen or less than one screen away. When the visitor goes past it, no new file starts. go: the visitor scrolls the film. Before that, only files 0 to 3 load (the first part of the film), to save mobile data */
 function pump(){const g=gen;while(loading.size<3){let n=-1,best=1e9;if(!done.has(0)&&!loading.has(0))n=0;else if(got<4)return;else M.g.forEach((ids,j)=>{if(done.has(j)||loading.has(j)||!go&&j>3)return;const a=ids[0],b=ids[ids.length-1],d=kf<a?(a-kf)*(dirn>0?1:1.6):kf>b?(kf-b)*(dirn>0?1.6:1):-1;if(d<best){best=d;n=j}});
-  if(n<0)return;loading.add(n);load(n,g).then(()=>{if(g!==gen)return;done.add(n);loading.delete(n);pump()}).catch(()=>{if(g!==gen)return;if(!got&&++bad>2)return fail('no pictures');setTimeout(()=>{loading.delete(n);pump()},1500)})}}
+  if(n<0||go&&!near1)return;loading.add(n);load(n,g).then(()=>{if(g!==gen)return;done.add(n);loading.delete(n);pump()}).catch(()=>{if(g!==gen)return;if(!got&&++bad>2)return fail('no pictures');setTimeout(()=>{loading.delete(n);pump()},1500)})}}
 async function load(n,g){const r=await fetch(`${base}/${n}.webp?v=2`);if(!r.ok)throw 0;const ids=M.g[n];let buf=new Uint8Array(0),i=0,at=12;
  const read=()=>{for(;;){if(buf.length<at+8)return;const v=new DataView(buf.buffer,buf.byteOffset+at),sz=v.getUint32(4,true),end=at+8+sz+(sz&1);if(buf.length<end)return;
   if(v.getUint32(0)===0x414E4D46){const c=buf.slice(at+24,at+8+sz),h=new Uint8Array(12),d=new DataView(h.buffer);d.setUint32(0,0x52494646);d.setUint32(4,c.length+4,true);d.setUint32(8,0x57454250);const k=ids[i++];if(!blobs[k]){blobs[k]=new Blob([h,c],{type:'image/webp'});got++}if(got===4)pump()}at=end}};
@@ -316,6 +316,7 @@ function boot(){let ok=false;try{vw=pin.clientWidth||innerWidth;vh=pin.clientHei
  pin.addEventListener('pointerdown',e=>{at(e);if(e.target.closest('a,button'))return;held=true;lx=e.clientX;lt=e.timeStamp;dv=0;pin.classList.add('grab')});
  addEventListener('pointermove',e=>{at(e);if(!held)return;const d=(e.clientX-lx)/(vw*.42),t=Math.max(8,e.timeStamp-lt)/1000;drag+=d;dv=mix(dv,d/t,.5);lx=e.clientX;lt=e.timeStamp},{passive:true});
  const off=e=>{if(held){held=false;pin.classList.remove('grab');dv=clamp(dv,-9,9)}if(e.pointerType!=='mouse')px=py=-1e4};addEventListener('pointerup',off);addEventListener('pointercancel',off);
+ new IntersectionObserver(E=>{near1=E[E.length-1].isIntersecting;if(near1)pump()},{rootMargin:'100% 0px'}).observe(scene);
  new IntersectionObserver(E=>{on=E[0].isIntersecting;root.classList.toggle('filming',on);if(on&&!raf){size();lastT=performance.now();raf=requestAnimationFrame(tick)}},{rootMargin:'60px'}).observe(scene);
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();on=false});cv.addEventListener('webglcontextrestored',()=>{initGL();X={};copy();on=true;if(!raf)raf=requestAnimationFrame(tick)});raf=requestAnimationFrame(tick)}
 /* a direct link to the quiz or the plans page opens with the home page hidden, so there is nothing to measure yet: the film starts when the home page first shows */
