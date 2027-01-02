@@ -214,7 +214,7 @@ details p{margin-top:.7rem;color:var(--soft);max-width:64ch}
 /* big blue close */
 .blue{background:linear-gradient(165deg,#3B44B8 0%,#5547C4 55%,#7A5CC8 100%);color:#fff;position:relative;overflow:hidden}
 .blue .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:2rem;align-items:center}
-.blue h2{font-size:clamp(3rem,2rem + 5vw,6.4rem);font-weight:850;line-height:.92}
+.blue h2{font-size:clamp(3rem,2rem + 5vw,6.4rem);font-weight:460;letter-spacing:-.02em;line-height:1}/* the quiet voice of .ln.quiet */
 .blue svg.hp{width:100%;max-width:440px;justify-self:end;transform:rotate(-8deg)}
 .blue::before{content:"";position:absolute;left:-10%;right:-10%;top:-90px;height:180px;background:var(--bg);border-radius:0 0 50% 50%}
 @media(max-width:800px){.blue .wrap{grid-template-columns:1fr;gap:1rem}.blue svg.hp{justify-self:end;max-width:170px;margin-top:-.5rem}}
@@ -2364,7 +2364,7 @@ html.sqf .vtip{background:none}html.sqf .vtip::before,html.sqf .vtip::after{back
 
   <section class="blue sec" style="padding-top:140px"><div class="wrap">
     <div>
-      <h2>Your plan, ready<br>in 48 hrs.</h2>
+      <h2>Your plan, <em>ready</em><br>in 48 hrs.</h2>
       <p style="margin:24px 0 32px;font-size:1.15rem;max-width:40ch;opacity:.92">Answer six quick questions now. You can switch plans or cancel whenever you like.</p>
       <div class="row"><a class="btn bw" href="#join">Build my program</a><a class="btn" style="color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)" href="#home" data-go="plans">Compare plans</a></div>
     </div>
